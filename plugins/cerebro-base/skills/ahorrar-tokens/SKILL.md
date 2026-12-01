@@ -18,6 +18,7 @@ La regla de oro: **se ahorra quitando ruido, nunca quitando pensamiento ni verif
 
 ### Al leer
 - Busca antes de abrir: `grep -rn`/Glob para ubicar, luego Read con `offset`/`limit` solo de la parte relevante.
+- Para docs, datos de skills y skills: prefiere `arana biblioteca buscar "<tema>"` (pasajes cortos, corre en la PC) y `arana leer <id> --seccion "<texto>"` antes que leer archivos o skills enteros.
 - No releas un archivo que acabas de editar ni uno que ya está en el contexto sin cambios.
 - Archivos generados (lockfiles, `dist/`, `node_modules/`, minificados, `.min.js`, CSV gigantes) no se leen completos: `head`, `wc -l`, o un script que resuma.
 - Si existe un plugin LSP (typescript-lsp, pyright-lsp), úsalo para "ir a la definición" en vez de leer archivos candidatos.

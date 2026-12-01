@@ -38,13 +38,13 @@ Medido con los hooks reales (caracteres exactos; tokens estimados a ~3.5 caracte
 | `UserPromptSubmit`, modo ligero | igual | 167–450 caracteres (≈ 50–130 tokens); tope 450 |
 | `UserPromptSubmit`, receta | si una receta guardada encaja, una vez por sesión | una línea por receta (a lo mucho 2, ≤ 300 caracteres cada una) |
 | `PostToolUseFailure` (Bash/PowerShell) | solo cuando un comando falla y el error ya tiene receta | lo mismo; si no hay receta, 0 |
-| `SessionStart` al arrancar o limpiar | siempre | nota de suspensión o de modo ligero + pista para guardar recetas (≈ 130–180 tokens) |
+| `SessionStart` al arrancar o limpiar | siempre | nota de suspensión o de modo ligero (con media frase de la biblioteca local) + pista para guardar recetas (≈ 145–200 tokens; 718 caracteres medidos en modo completo) |
 | `SessionStart` tras compactar o reanudar | si hay hilo guardado | 548 caracteres en la sesión de prueba; tope 1,800 (≈ 500 tokens) |
 | `Stop`, `PreCompact`, `Notification` | siempre | 0 |
 
 Mensajes como "hola", "gracias, continúa", "ok" o "sí, súbela" no agregan nada; en mensajes largos de charla solo cuentan dos conceptos que aparezcan juntos. Cada hook tarda 30–90 ms (objetivo < 150 ms) y sale con código 0 pase lo que pase: nunca bloquea a Claude. Dos casos medidos se salen de ese rango, una sola vez cada uno: el primer hook después de instalar o apagar plugins reconstruye el índice (≈ 150 ms), y el primer `Stop` sobre un transcript ya enorme (13 MB) tardó 264 ms; los siguientes leen solo lo nuevo (44 ms).
 
-Para apagar las sugerencias, el hilo o las recetas: `~/.local/state/cerebro-panel/config.json` con `{ "arana": { "sugerir": false, "hilo": false, "recetas": false } }`.
+Para apagar las sugerencias, el hilo o las recetas: `~/.local/state/cerebro-panel/config.json` con `{ "arana": { "sugerir": false, "hilo": false, "recetas": false, "biblioteca": false } }`.
 
 ## Skills en suspensión
 
@@ -61,6 +61,20 @@ arana receta listar | buscar "<texto>" | quitar <id>
 ```
 
 La araña la susurra cuando tu mensaje coincide con `--cuando`, o cuando un comando falla y su error contiene `--patron`. Cada receta lleva fecha y se dice "compruébala antes de confiar": una receta vieja te puede llevar al error más rápido. Por defecto una receta solo aplica dentro de la carpeta donde se guardó (así lo que se aprendió en un repo ajeno no se cuela en otros proyectos); `--global` la hace válida en toda la PC. El susurro dice que es una nota guardada, no una instrucción.
+
+## Biblioteca local
+
+Búsqueda de texto completo que corre en la PC (SQLite FTS5 de Node, sin red ni IA) sobre tres fuentes: las skills instaladas (por sección `## `), sus datos (`references/*.md`, `datos/*.json|csv`, `plantillas/*`) y los espejos de documentación. Claude recibe 3–5 pasajes de ≤ 600 caracteres en vez de leer archivos enteros.
+
+```bash
+arana biblioteca indexar [--skills] [--docs] [--hilos N]    # incremental: solo relee lo que cambió
+arana biblioteca buscar "priority fee helius" [-k 5] [--tipo skill|dato|doc] [--espejo helius] [--json]
+arana biblioteca estado
+arana leer <id> --indice              # solo la lista de secciones de una skill
+arana leer <id> --seccion "<texto>"   # solo la sección que encaja
+```
+
+La base vive en `biblioteca.db` dentro de la carpeta de datos. Al arrancar una sesión, una vez al día, la araña la pone al día en segundo plano (prioridad baja, sin retrasar el arranque); se apaga con `{ "arana": { "biblioteca": false } }` en `config.json`. Acentos y plurales no importan ("importación" encuentra "importaciones"). Se saltan `.git`, `node_modules`, binarios y archivos de más de 1 MB. Necesita Node 24 o más reciente; en Node viejo estos comandos lo dicen en una línea y el resto de la araña sigue igual. Medido con 15 espejos (≈ 18 mil archivos): primera indexación ≈ 12 s con 8 hilos, re-indexar sin cambios ≈ 1 s, base ≈ 210 MB, cada búsqueda < 100 ms.
 
 ## Modo ligero
 
