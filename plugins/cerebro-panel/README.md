@@ -87,6 +87,33 @@ arana citas informe.md --red                   # además HEAD/GET a cada URL (m�
 
 Marca: archivos o líneas que no existen (`ruta/x.md:123`, `C:\ruta\x.md`, enlaces markdown locales), skills que no están en el índice (`arana leer <id>`, `` `plugin:skill` ``), cifras que no aparecen literal en el archivo citado en esa línea o la siguiente (normaliza miles y coma/punto decimal), y "verificado <mes> <año>" o fechas ISO de hace más de 90 días. Ignora bloques de código. Sin `--red` no toca la red. Sale con 2 si hay problemas.
 
+## Modelo local
+
+Para cuando Claude solo necesita la idea de un archivo, log o página largos: un modelo que corre en tu PC (Ollama) lo resume o contesta sobre él, y a Claude solo le llega el resultado corto. Es lo único del plugin con IA, y es opcional.
+
+```
+arana local estado | prender | apagar        ¿Ollama arriba?, modelo cargado, ¿en GPU o CPU?, ¿vigilante vivo?
+arana resumir <archivo|-> [--palabras 150] [--enfoque "<qué importa>"]
+arana preguntar <archivo|-> "<pregunta>"     contesta SOLO con el texto y cita las líneas (o dice "no está en el texto")
+arana vigilante estado | iniciar | detener   el que apaga todo al cerrar Claude (bitácora: vigilante.log)
+```
+
+- `resumir` parte lo largo por encabezados y párrafos, resume cada trozo y luego une los resúmenes (map-reduce). Al final imprime tamaño, trozos, segundos, tokens/s y la nota "resumen de modelo local: verifica en el original lo que sea crítico".
+- `preguntar` elige primero los trozos que comparten palabras con la pregunta; las líneas de apoyo se copian del archivo, no de lo que diga el modelo, y las citas a líneas que no le mostró se descartan.
+- Ambos aceptan `-` (stdin), tienen tope de 2 MB y solo hablan con `127.0.0.1:11434`.
+- **El resumen de un modelo chico se equivoca.** No sirve para código que vas a editar, dinero, temas legales o de seguridad: para eso se leen las líneas originales.
+
+**Regla dura: nada sobrevive a Claude.** Ollama no arranca con Windows ni al abrir sesión; se prende solo cuando un comando lo necesita. Cada vez que se usa (y cada vez que se abre el panel) se asegura un **vigilante** de una sola instancia que cada 20 s busca a Claude (`tasklist`: `claude.exe`, la app de escritorio y Claude Code; en macOS/Linux `pgrep -if claude`, sin contar procesos node). Si Claude falta en 2 revisiones seguidas: descarga el modelo, detiene los Ollama que arrancó (en Windows además cualquier `ollama.exe` / `ollama app.exe`), cierra el panel y su ventana, detiene `biblioteca indexar` / `aprender` si corren, y sale. También sale solo tras 10 minutos sin nada que vigilar. Para probarlo sin cerrar Claude: `arana vigilante correr --simular-cerrado --intervalo 3`. Para apagar a mano: `arana local apagar`.
+
+Configuración en `~/.local/state/cerebro-panel/config.json`:
+
+```json
+{ "arana": { "local": { "activo": true, "modelo": "gemma3:12b", "num_ctx": 8192 } } }
+```
+
+- Cambiar de modelo: descárgalo tú con `ollama pull <modelo>` y pon su nombre en `modelo`. Un `num_ctx` mayor deja meter trozos más grandes pero gasta más memoria de video.
+- Apagarlo todo: `"activo": false`. `resumir`, `preguntar` y `prender` responden con un aviso de una línea y no arrancan nada (`apagar` sigue funcionando).
+
 ## Modo ligero
 
 `arana modo ligero` apaga a nivel usuario todos los plugins menos el núcleo (y los que no cuestan contexto), guardando antes cómo estaban; `arana modo completo` los deja exactamente igual. La araña sigue viendo las skills apagadas (siguen en disco) y se las entrega a Claude por nombre para que las cargue con `arana leer <id>` solo cuando hacen falta.
@@ -96,7 +123,7 @@ Medido en una instalación de prueba con 47 plugins: **10,752 tokens fijos por s
 ## Privacidad
 
 - El servidor escucha solo en `127.0.0.1`, rechaza peticiones que no vayan dirigidas a local y no manda cabeceras CORS.
-- Nada llama a internet ni a ningún modelo. Sin telemetría. Las únicas excepciones son `arana espejo agregar|actualizar`, que hace `git clone`/`git pull` de los repos que tú elijas, y `arana citas --red`, que pide cada URL del documento (solo la petición, sin datos).
+- Nada llama a internet ni a ningún modelo en la nube. Sin telemetría. El modelo local (`arana resumir` / `preguntar`) solo habla con Ollama en `127.0.0.1:11434`. Las únicas excepciones de red son `arana espejo agregar|actualizar`, que hace `git clone`/`git pull` de los repos que tú elijas, y `arana citas --red`, que pide cada URL del documento (solo la petición, sin datos).
 - Los transcripts se abren en solo lectura. El panel solo escribe en `~/.local/state/cerebro-panel/` (índice de skills, hilos, `eventos.jsonl`, pid, configuración). Los hilos y estados de sesión de más de 30 días se borran solos.
 
 ## Pruebas

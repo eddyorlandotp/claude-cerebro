@@ -13,6 +13,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirDatos, rutas, asegurarDir } from '../arana/lib/rutas.mjs';
+import { iniciarVigilante } from '../arana/lib/vigilante.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const WIN = process.platform === 'win32';
@@ -68,6 +69,8 @@ async function panelVivo() {
 }
 
 async function iniciar() {
+  // El vigilante cierra el panel (y su ventana) cuando Claude se cierra: nada de esto sobrevive a Claude.
+  try { iniciarVigilante(); } catch (e) { console.error(`No pude arrancar el vigilante: ${e.message}`); }
   const v = await panelVivo();
   if (v) { op.puerto = v.puerto; decir(`El panel ya estaba corriendo en http://127.0.0.1:${v.puerto}`); return true; }
   if ((await salud(op.puerto)) !== null) { decir(`Ya hay un panel respondiendo en http://127.0.0.1:${op.puerto} (lo arrancó alguien más); uso ese.`); return true; }
