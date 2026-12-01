@@ -260,7 +260,7 @@ if (principal) {
     const deriva = tendencia(pool);
     const difiere = !soloNeutral && (Math.abs(mc.pMeta - neutral.pMeta) > 0.05 || Math.abs(mc.pStop - neutral.pStop) > 0.05);
     const parteNeutral = neutral.pMeta + neutral.pStop > 0 ? neutral.pMeta / (neutral.pMeta + neutral.pStop) : null;
-    const notaTendencia = difiere ? `La ventaja viene de que el precio ha venido ${deriva < 0 ? 'bajando' : 'subiendo'} estas semanas; si la tendencia cambia, desaparece.` : null;
+    const notaTendencia = difiere ? `La diferencia viene de que el precio ha venido ${deriva < 0 ? 'bajando' : 'subiendo'} estas semanas; si la tendencia cambia, estos números cambian.` : null;
     const textoVeredicto = soloNeutral ? `${v.texto} (sin tendencia: solo volatilidad)`
       : `${v.texto}${parteNeutral !== null ? ` Sin tendencia, la meta llegaría primero en ${(parteNeutral * 100).toFixed(0)}%.` : ''}`;
     const salida = { simbolo: a.simbolo ?? a.archivo, fuente, intervalo, velas: velas.length, ultimaVela: new Date(ultima.t).toISOString(), entrada, stop: plan.stop, meta: plan.meta, barras: plan.barras, lado: plan.lado, tendenciaPorVela: deriva, montecarlo: soloNeutral ? undefined : mc, montecarloSinTendencia: neutral, historico: hist, veredicto: textoVeredicto, notaTendencia };
