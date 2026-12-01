@@ -1,0 +1,66 @@
+{
+  "_leeme": "Datos de cobros, pagos y crédito en México verificados el 2026-12-01. Las comisiones de terminales y pasarelas cambian seguido y tienen promociones: confirma la tarifa vigente en el sitio del proveedor y en tu contrato antes de comparar. Todo lo no confirmado en fuente primaria está en sin_verificar.",
+  "verificado": "2026-12-01",
+  "cat": {
+    "definicion": "Costo Anual Total: medida estandarizada del costo de financiamiento, en porcentaje anual, que incorpora la totalidad de los costos y gastos inherentes al crédito. Sirve para fines informativos y de comparación.",
+    "metodologia": "Circular 21/2009 de Banco de México",
+    "iva": "Desde el 17-nov-2009 el CAT se calcula sin IVA; si capturas pagos con IVA, el resultado lo incluye.",
+    "calculadora_oficial": "https://www.banxico.org.mx/CAT/",
+    "fuente": "https://www.banxico.org.mx/CAT/"
+  },
+  "pagos_interbancarios": {
+    "spei": "Sistema de transferencias de Banco de México; MI SPEI permite rastrear una transferencia.",
+    "spei_fuente": "https://www.banxico.org.mx/servicios/mi-spei_-transferencias-ban.html",
+    "codi": "Cobro Digital: funcionalidad del SPEI desde 2019 para que quien cobra inicie la transferencia con QR o mensaje al celular; Banxico la describe 24/7 y sin costo.",
+    "codi_fuente": "https://contigo.banxico.org.mx/glosario.html",
+    "dimo": "Dinero Móvil: disponible para participantes del SPEI desde el 23-feb-2023; permite enviar y recibir transferencias usando el número de celular vinculado a la cuenta, desde la app del banco; muestra el nombre enmascarado del beneficiario.",
+    "dimo_fuente": "https://www.banxico.org.mx/publicaciones-y-prensa/informe-anual-sobre-las-infraestructuras-de-los-me/%7BE90A6B02-CBDC-343B-93ED-0ABD8A05B60B%7D.pdf"
+  },
+  "terminales_y_pasarelas_2026_12": {
+    "_nota": "Tarifas estándar publicadas por cada proveedor a dic-2026. Hay promociones y tarifas negociadas; meses sin intereses cuestan más. Todas son por transacción exitosa.",
+    "stripe_mx": {
+      "tarjetas_nacionales": "3.6% + MXN 3.00",
+      "tarjetas_internacionales": "+0.5% adicional",
+      "conversion_moneda": "+2%",
+      "otros_metodos_locales": "4% + MXN 3.00 (transferencias y débitos bancarios; ver página de métodos locales)",
+      "msi": "desde 5% a 3 meses",
+      "contracargo": "MXN 150 por disputa",
+      "iva": "Las comisiones no incluyen IVA",
+      "fuente": "https://stripe.com/mx/pricing",
+      "como_se_verifico": "lectura directa de la página de precios"
+    },
+    "clip": {
+      "tarjetas": "3.6% + IVA (Visa, Mastercard, American Express), sin renta mensual",
+      "promocion_vista": "2.99% + $1 + IVA en algunas páginas (promoción; condiciones variables)",
+      "msi": "el banco emisor puede aplicar sobretasa; ver calculadora",
+      "fuente": "https://www.clip.mx/terminal-punto-de-venta",
+      "como_se_verifico": "páginas de clip.mx vistas por buscador; reconfirma en la calculadora de comisiones"
+    },
+    "mercado_pago_point": {
+      "tarjetas_dinero_al_momento": "3.5% + IVA, sin renta mensual",
+      "msi": "de 4.69% + IVA a 3 meses hasta 27.29% + IVA a 24 meses (lo absorbe el vendedor)",
+      "fuente": "https://www.mercadopago.com.mx/herramientas-para-vender/lectores-point",
+      "fuente_comisiones": "https://www.mercadopago.com.mx/blog/comisiones-point-mercado-pago-mexico",
+      "como_se_verifico": "páginas de mercadopago.com.mx vistas por buscador; sus propias páginas se contradicen sobre débito vs crédito"
+    }
+  },
+  "fiscal_relacionado": {
+    "pagos_mayores_2000_bancarizados": "Para deducir, los pagos de más de $2,000 deben hacerse por transferencia, cheque nominativo, tarjeta o monedero autorizado desde cuentas a nombre del contribuyente (LISR art. 27-III).",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc"
+  },
+  "proteccion_al_usuario": {
+    "condusef": "Autoridad para quejas contra bancos, SOFOM, fintech reguladas, aseguradoras: https://www.condusef.gob.mx",
+    "buro_y_registro_prestadores": "Consulta en CONDUSEF el Buró de Entidades Financieras y el registro de prestadores (SIPRES) antes de contratar un crédito con alguien que no conoces.",
+    "fuente": "https://www.condusef.gob.mx"
+  },
+  "sin_verificar": [
+    "Monto de cobertura del IPAB por persona y banco (se suele citar 400 mil UDIS) y si aplica a cada fintech: no se abrió ipab.org.mx.",
+    "Programas de crédito de NAFIN, Bancomext o estatales vigentes en 2026: no se verificaron; búscalos en el sitio oficial antes de mencionarlos.",
+    "Costo de DiMo para el usuario: Banxico no lo dice en las páginas vistas; depende del banco.",
+    "Comisión de Clip y Mercado Pago para débito vs crédito y tiempos de depósito: las páginas del propio proveedor se contradicen.",
+    "Tarifas de otros proveedores (bancos con TPV propia, Conekta, OpenPay, PayPal, Getnet): no verificadas.",
+    "Requisitos exactos para abrir cuenta empresarial (varían por banco): pide la lista al banco.",
+    "Herramientas de CONDUSEF (Buró de Entidades Financieras, registro SIPRES): existen, pero sus páginas no se reabrieron en esta verificación.",
+    "Consulta gratuita anual del reporte de crédito especial en Buró de Crédito y Círculo de Crédito: no se verificó la regla vigente."
+  ]
+}
