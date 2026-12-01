@@ -55,12 +55,12 @@ Las skills de cerebro traen `disable-model-invocation: true` y `arana: suspendid
 Lo que costó descubrir y volverá a servir, guardado en esta computadora (`recetas.json` en la carpeta de datos, nunca en el repo):
 
 ```bash
-arana receta agregar --cuando "python3 no funciona en windows" --hacer "Usa py: python3 es el atajo de la Store." --patron "Microsoft Store"
-arana receta agregar --cuando "correr las pruebas" --hacer "node --test dentro de plugins/cerebro-panel" --proyecto
+arana receta agregar --global --cuando "python3 no funciona en windows" --hacer "Usa py: python3 es el atajo de la Store." --patron "Microsoft Store"
+arana receta agregar --cuando "correr las pruebas" --hacer "node --test dentro de plugins/cerebro-panel"
 arana receta listar | buscar "<texto>" | quitar <id>
 ```
 
-La araña la susurra cuando tu mensaje coincide con `--cuando`, o cuando un comando falla y su error contiene `--patron`. Cada receta lleva fecha y se dice "compruébala antes de confiar": una receta vieja te puede llevar al error más rápido. Con `--proyecto` solo aplica dentro de esa carpeta.
+La araña la susurra cuando tu mensaje coincide con `--cuando`, o cuando un comando falla y su error contiene `--patron`. Cada receta lleva fecha y se dice "compruébala antes de confiar": una receta vieja te puede llevar al error más rápido. Por defecto una receta solo aplica dentro de la carpeta donde se guardó (así lo que se aprendió en un repo ajeno no se cuela en otros proyectos); `--global` la hace válida en toda la PC. El susurro dice que es una nota guardada, no una instrucción.
 
 ## Modo ligero
 

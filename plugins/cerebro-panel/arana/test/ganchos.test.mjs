@@ -123,7 +123,7 @@ test('Stop y PreCompact guardan el hilo; SessionStart(compact|resume) lo devuelv
   const inicio = gancho(e, 'SessionStart', { ...datos, source: 'startup' }).salida.trim();
   assert.match(inicio, /^\[araña\] \d+ skills están en suspensión/);
   assert.match(inicio, /arana receta agregar/);
-  assert.ok(inicio.length <= 600, `midió ${inicio.length}`);
+  assert.ok(inicio.length <= 750, `midió ${inicio.length}`);
   assert.equal(gancho(e, 'SessionStart', { ...datos, source: 'clear' }).salida.trim(), inicio);
   // Sesión sin hilo guardado pero con transcript: lo arma al vuelo
   const nueva = gancho(e, 'SessionStart', { session_id: 'otra', transcript_path: transcript, source: 'resume' });
@@ -147,7 +147,7 @@ test('SessionStart(startup|clear) en modo ligero: una nota corta', opciones, () 
   assert.match(r.salida, /cerebro-base:modo-mentor, cerebro-base:investigar-antes-de-codear, cerebro-base:ahorrar-tokens/);
   assert.match(r.salida, /arana receta agregar/);
   // Nota del modo + pista de recetas: una sola vez por sesión (≈ 180 tokens).
-  assert.ok(r.salida.trim().length <= 700, `midió ${r.salida.trim().length}`);
+  assert.ok(r.salida.trim().length <= 850, `midió ${r.salida.trim().length}`);
   assert.equal(gancho(e, 'SessionStart', { session_id: 's1', source: 'clear', cwd: e.base }).salida, r.salida);
 });
 

@@ -313,7 +313,11 @@ async function cmdReceta() {
     const cuando = opcion(['--cuando'], '');
     const hacer = opcion(['--hacer'], '');
     const patron = opcion(['--patron', '--error'], null);
-    const proyecto = bandera('--proyecto') ? process.cwd() : opcion(['--carpeta'], null);
+    // Por defecto solo aplica en la carpeta actual: una receta sacada de un repo ajeno no debe susurrarse
+    // en otros proyectos. Para algo de toda la PC hay que pedirlo con --global.
+    bandera('--proyecto');
+    const global = bandera('--global');
+    const proyecto = global ? null : opcion(['--carpeta'], process.cwd());
     const { receta, reemplazo } = r.agregarReceta({ cuando, hacer, patron, proyecto });
     decir(`${reemplazo ? 'Actualizada' : 'Guardada'} la receta ${receta.id}${receta.proyecto ? ` (solo en ${receta.proyecto})` : ''}: ${receta.hacer}`);
     return;
@@ -351,7 +355,7 @@ function uso(codigo = 0) {
     '  arana modo ligero|completo|estado [--json]',
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
     '  arana receta listar | buscar "<texto>" | quitar <id>',
-    '  arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"] [--proyecto]',
+    '  arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"] [--global]',
     '  arana hook <Evento>   (uso interno de los hooks)',
   ].join('\n');
   (codigo ? quejarse : decir)(texto);
