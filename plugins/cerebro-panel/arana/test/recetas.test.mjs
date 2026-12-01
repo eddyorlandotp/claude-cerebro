@@ -85,3 +85,15 @@ test('CLI y hooks: se susurra una vez por sesión, en el mensaje y cuando falla 
   // Contó los usos
   assert.ok(r.leerRecetas().find((x) => x.cuando.startsWith('python3')).usos >= 2);
 });
+
+test('un recetas.json dañado no se sobrescribe (no se pierden recetas)', async () => {
+  const fs = await import('node:fs');
+  const archivo = path.join(process.env.XDG_STATE_HOME, 'cerebro-panel', 'recetas.json');
+  fs.writeFileSync(archivo, '{ "v": 1, "recetas": [ { "id": "x", "cuando": "a", "hacer": "b" }, ] }');
+  const antes = fs.readFileSync(archivo, 'utf8');
+  assert.throws(() => r.agregarReceta({ cuando: 'otra cosa útil', hacer: 'algo' }), /no lo toco/);
+  r.marcarUsadas(['x']);
+  assert.equal(fs.readFileSync(archivo, 'utf8'), antes);
+  assert.deepEqual(r.leerRecetas(), []);
+  fs.rmSync(archivo);
+});

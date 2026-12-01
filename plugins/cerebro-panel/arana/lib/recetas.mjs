@@ -4,18 +4,53 @@
 // (y, si la receta trae `patron`, búsqueda literal del texto del error).
 //
 // Archivo: <carpeta de datos>/recetas.json  →  { v: 1, recetas: [ { id, cuando, hacer, patron?, proyecto?, creada, usos, ultimoUso } ] }
+import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { dirDatos, leerJSON, escribirAtomico } from './rutas.mjs';
+import { dirDatos, escribirAtomico } from './rutas.mjs';
 import { terminos, normalizar } from './texto.mjs';
 
 const rutaRecetas = () => path.join(dirDatos(), 'recetas.json');
 export const MAX_HACER = 300; // caracteres de una receta: debe caber en un susurro
 export const MAX_RECETAS = 500;
 
+const valida = (r) => r && typeof r.cuando === 'string' && typeof r.hacer === 'string';
+
+/**
+ * { ok, recetas }: ok es false si el archivo existe pero no se pudo leer o no es JSON válido
+ * (editado a mano, o leído justo mientras otro proceso lo reemplazaba). En ese caso nadie debe
+ * reescribirlo: se perderían todas las recetas.
+ */
+function leerParaEscribir() {
+  let crudo;
+  for (let intento = 0; intento < 3; intento++) {
+    try {
+      crudo = fs.readFileSync(rutaRecetas(), 'utf8');
+      break;
+    } catch (e) {
+      if (e.code === 'ENOENT') return { ok: true, recetas: [] };
+      if (intento === 2) return { ok: false, recetas: [] };
+      const fin = Date.now() + 30; // en Windows, un rename en curso da EPERM un instante
+      while (Date.now() < fin);
+    }
+  }
+  try {
+    const j = JSON.parse(crudo);
+    if (!Array.isArray(j?.recetas)) return { ok: false, recetas: [] };
+    return { ok: true, recetas: j.recetas.filter(valida) };
+  } catch {
+    return { ok: false, recetas: [] };
+  }
+}
+
 export function leerRecetas() {
-  const j = leerJSON(rutaRecetas(), null);
-  return Array.isArray(j?.recetas) ? j.recetas.filter((r) => r && typeof r.cuando === 'string' && typeof r.hacer === 'string') : [];
+  return leerParaEscribir().recetas;
+}
+
+function leerOAbortar() {
+  const { ok, recetas } = leerParaEscribir();
+  if (!ok) throw new Error(`no pude leer ${rutaRecetas()} (¿JSON inválido?); no lo toco para no perder recetas. Revísalo a mano.`);
+  return recetas;
 }
 
 function guardar(recetas) {
@@ -33,7 +68,7 @@ export function agregarReceta({ cuando, hacer, patron = null, proyecto = null })
   if (hacer.length > MAX_HACER) throw new Error(`--hacer mide ${hacer.length} caracteres; el máximo es ${MAX_HACER} (si es más largo, va en una skill)`);
   const proy = proyecto ? path.resolve(proyecto) : null;
   const id = idDe(cuando, proy);
-  const recetas = leerRecetas();
+  const recetas = leerOAbortar();
   const previa = recetas.find((r) => r.id === id);
   const nueva = { id, cuando, hacer, ...(patron ? { patron: String(patron) } : {}), ...(proy ? { proyecto: proy } : {}), creada: new Date().toISOString().slice(0, 10), usos: previa?.usos ?? 0, ...(previa?.ultimoUso ? { ultimoUso: previa.ultimoUso } : {}) };
   guardar([...recetas.filter((r) => r.id !== id), nueva]);
@@ -41,11 +76,26 @@ export function agregarReceta({ cuando, hacer, patron = null, proyecto = null })
 }
 
 export function quitarReceta(id) {
-  const recetas = leerRecetas();
+  const recetas = leerOAbortar();
   const quedan = recetas.filter((r) => r.id !== id);
   if (quedan.length === recetas.length) return false;
   guardar(quedan);
   return true;
+}
+
+/**
+ * Carpeta de proyecto para una receta nueva: la del proyecto de Claude si se conoce; si no, la raíz del
+ * repo git que contiene `cwd` (Claude puede estar en una subcarpeta); si no, `cwd` tal cual.
+ */
+export function raizProyecto(cwd = process.cwd()) {
+  if (process.env.CLAUDE_PROJECT_DIR) return path.resolve(process.env.CLAUDE_PROJECT_DIR);
+  let dir = path.resolve(cwd);
+  for (;;) {
+    if (fs.existsSync(path.join(dir, '.git'))) return dir;
+    const padre = path.dirname(dir);
+    if (padre === dir) return path.resolve(cwd);
+    dir = padre;
+  }
 }
 
 /** ¿`cwd` está dentro de `carpeta`? En Windows sin importar mayúsculas ni el tipo de diagonal. */
@@ -96,8 +146,9 @@ export function marcarUsadas(ids) {
   if (!ids.length) return;
   try {
     const hoy = new Date().toISOString().slice(0, 10);
-    const recetas = leerRecetas().map((r) => (ids.includes(r.id) ? { ...r, usos: (r.usos ?? 0) + 1, ultimoUso: hoy } : r));
-    guardar(recetas);
+    const { ok, recetas } = leerParaEscribir();
+    if (!ok || !recetas.length) return; // nunca reescribir con una lectura fallida
+    guardar(recetas.map((r) => (ids.includes(r.id) ? { ...r, usos: (r.usos ?? 0) + 1, ultimoUso: hoy } : r)));
   } catch {
     // contar usos es opcional
   }

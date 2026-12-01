@@ -313,11 +313,11 @@ async function cmdReceta() {
     const cuando = opcion(['--cuando'], '');
     const hacer = opcion(['--hacer'], '');
     const patron = opcion(['--patron', '--error'], null);
-    // Por defecto solo aplica en la carpeta actual: una receta sacada de un repo ajeno no debe susurrarse
-    // en otros proyectos. Para algo de toda la PC hay que pedirlo con --global.
+    // Por defecto solo aplica en este proyecto (su raíz, aunque Claude esté en una subcarpeta): una receta
+    // sacada de un repo ajeno no debe susurrarse en otros. Para algo de toda la PC hay que pedirlo con --global.
     bandera('--proyecto');
     const global = bandera('--global');
-    const proyecto = global ? null : opcion(['--carpeta'], process.cwd());
+    const proyecto = global ? null : opcion(['--carpeta'], null) ?? r.raizProyecto(process.cwd());
     const { receta, reemplazo } = r.agregarReceta({ cuando, hacer, patron, proyecto });
     decir(`${reemplazo ? 'Actualizada' : 'Guardada'} la receta ${receta.id}${receta.proyecto ? ` (solo en ${receta.proyecto})` : ''}: ${receta.hacer}`);
     return;

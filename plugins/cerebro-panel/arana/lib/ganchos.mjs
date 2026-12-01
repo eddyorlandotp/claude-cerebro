@@ -167,9 +167,12 @@ export async function alFallarHerramienta(entrada) {
   const comando = typeof entrada.tool_input?.command === 'string' ? entrada.tool_input.command : '';
   const error = typeof entrada.error === 'string' ? entrada.error : '';
   if (!error.trim()) return '';
+  // Un `arana receta …` que falla se encontraría a sí mismo: no aplica.
+  if (/(^|[\s;&|(])(\S*[\\/])?arana(\.mjs)?\s+receta\b/.test(comando)) return '';
   const sesion = entrada.session_id;
   const vistas = sesion ? yaSugeridas(sesion) : new Set();
-  const { texto, ids } = recetasPara(`${comando}\n${error.slice(-6000)}`, { cwd: cwdDe(entrada), vistas, origen: 'error' });
+  // Solo el texto del error: las palabras del comando no dicen qué salió mal.
+  const { texto, ids } = recetasPara(error.slice(-6000), { cwd: cwdDe(entrada), vistas, origen: 'error' });
   if (!texto) return '';
   if (sesion) {
     for (const id of ids) vistas.add(id);
