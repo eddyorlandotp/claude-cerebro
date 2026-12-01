@@ -1,6 +1,8 @@
 ---
 name: cv-y-entrevistas
 description: CV de una página para primer empleo en México sin experiencia formal, adaptado a cada vacante, carta corta, perfiles en OCC/Computrabajo/LinkedIn/Indeed, entrevista (STAR) y seguimiento. Usa con CV, currículum, vacante, entrevista.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # CV y entrevistas (primer empleo en México)

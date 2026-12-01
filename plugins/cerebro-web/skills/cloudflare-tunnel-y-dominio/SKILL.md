@@ -1,6 +1,8 @@
 ---
 name: cloudflare-tunnel-y-dominio
 description: Publicar una app de la casa/servidor con Cloudflare Tunnel (cloudflared) y dominio propio - túnel con nombre, ingress, servicio systemd, DNS, SSL, proteger /admin con Cloudflare Access, errores 502/1033/websocket. Usa al decir tunnel, cloudflared, dominio, subdominio, 502.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Cloudflare Tunnel y dominio

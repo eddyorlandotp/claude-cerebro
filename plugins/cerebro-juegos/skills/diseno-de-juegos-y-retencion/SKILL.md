@@ -1,6 +1,8 @@
 ---
 name: diseno-de-juegos-y-retencion
 description: Diseño de juegos y retención (Roblox y Steam) - core loop, progresión, primeros 60 segundos, retención D1/D7/D30, analíticas del Creator Dashboard, balance robar/defender, monetización ética, checklist de viabilidad. Usar antes de construir una idea, priorizar features o leer métricas.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Diseño de juegos y retención

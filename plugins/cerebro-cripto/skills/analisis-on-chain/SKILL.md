@@ -1,6 +1,8 @@
 ---
 name: analisis-on-chain
 description: Investigar datos on-chain - exploradores (Etherscan, Basescan, Blockscout, Solscan), Dune SQL y API, precios (CoinGecko, DexScreener, DefiLlama), rastrear billeteras y flujos, guardar datos en Python. Úsala para analizar wallets, smart money, datos.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Análisis on-chain

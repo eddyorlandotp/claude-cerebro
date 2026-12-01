@@ -43,14 +43,14 @@ test('un hook no escribe fuera de la carpeta de datos aunque el id de sesión se
   assert.ok(fs.readdirSync(path.join(e.dirDatos, 'hilos')).every((n) => /^[A-Za-z0-9_.-]+$/.test(n)));
 });
 
-test('UserPromptSubmit en modo completo: solo nombres, corto, y no repite en la misma sesión', opciones, () => {
+test('UserPromptSubmit en modo completo: suspendidas con `arana leer`, corto, y no repite en la misma sesión', opciones, () => {
   const e = entorno(['cerebro-diseno']);
   const r = gancho(e, 'UserPromptSubmit', { session_id: 's1', cwd: e.base, prompt: 'el bot tarda 7 segundos en copiar las compras del trader' });
   assert.equal(r.codigo, 0);
-  assert.match(r.salida, /^\[araña\] Skills que encajan: /);
-  assert.match(r.salida, /cerebro-solana:bot-copy-trading/);
-  assert.ok(r.salida.trim().length <= 230, `midió ${r.salida.trim().length}`);
-  assert.ok(!r.salida.includes('arana leer'));
+  // Las skills del repo están en suspensión: su descripción no está en el contexto, así que va corta y con cómo cargarla.
+  assert.match(r.salida, /^\[araña\] Skills en suspensión que encajan \(cárgalas solo si aplican: corre `arana leer <id>`\): /);
+  assert.match(r.salida, /cerebro-solana:bot-copy-trading — /);
+  assert.ok(r.salida.trim().length <= 450, `midió ${r.salida.trim().length}`);
   // Mismo tema otra vez: ya se lo dijo, no gasta tokens de nuevo
   assert.equal(gancho(e, 'UserPromptSubmit', { session_id: 's1', cwd: e.base, prompt: 'el bot sigue tardando en copiar las compras' }).salida, '');
   // Otra sesión sí lo recibe
@@ -119,9 +119,12 @@ test('Stop y PreCompact guardan el hilo; SessionStart(compact|resume) lo devuelv
   assert.match(tras.salida, /Agregar priority fee dinámico/);
   assert.ok(tras.salida.trim().length <= 1800);
   assert.equal(gancho(e, 'SessionStart', { ...datos, source: 'resume' }).salida, tras.salida);
-  // Arranque normal en modo completo: cero tokens
-  assert.equal(gancho(e, 'SessionStart', { ...datos, source: 'startup' }).salida, '');
-  assert.equal(gancho(e, 'SessionStart', { ...datos, source: 'clear' }).salida, '');
+  // Arranque normal en modo completo: solo la nota corta de las skills en suspensión
+  const inicio = gancho(e, 'SessionStart', { ...datos, source: 'startup' }).salida.trim();
+  assert.match(inicio, /^\[araña\] \d+ skills están en suspensión/);
+  assert.match(inicio, /arana receta agregar/);
+  assert.ok(inicio.length <= 750, `midió ${inicio.length}`);
+  assert.equal(gancho(e, 'SessionStart', { ...datos, source: 'clear' }).salida.trim(), inicio);
   // Sesión sin hilo guardado pero con transcript: lo arma al vuelo
   const nueva = gancho(e, 'SessionStart', { session_id: 'otra', transcript_path: transcript, source: 'resume' });
   assert.match(nueva.salida, /^## Hilo de la sesión/);
@@ -142,7 +145,9 @@ test('SessionStart(startup|clear) en modo ligero: una nota corta', opciones, () 
   assert.match(r.salida, /arana buscar/);
   assert.match(r.salida, /arana leer <id>/);
   assert.match(r.salida, /cerebro-base:modo-mentor, cerebro-base:investigar-antes-de-codear, cerebro-base:ahorrar-tokens/);
-  assert.ok(r.salida.trim().length <= 450, `midió ${r.salida.trim().length}`);
+  assert.match(r.salida, /arana receta agregar/);
+  // Nota del modo + pista de recetas: una sola vez por sesión (≈ 180 tokens).
+  assert.ok(r.salida.trim().length <= 850, `midió ${r.salida.trim().length}`);
   assert.equal(gancho(e, 'SessionStart', { session_id: 's1', source: 'clear', cwd: e.base }).salida, r.salida);
 });
 

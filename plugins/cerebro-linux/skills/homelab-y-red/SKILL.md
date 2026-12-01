@@ -1,6 +1,8 @@
 ---
 name: homelab-y-red
 description: Home lab y red de casa - IP fija o reserva DHCP, abrir puertos y firewall (ufw), CGNAT y alternativas (Tailscale, Cloudflare Tunnel, playit.gg), SSH seguro, VLAN, mini-PC como servidor (Proxmox o Linux simple), consumo eléctrico. Keywords homelab, port forwarding, router, switch, servidor casero.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Home lab y red de casa

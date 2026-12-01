@@ -1,6 +1,8 @@
 ---
 name: bots-de-discord
 description: Bot de Discord que no se cae ni lo banean - discord.js o discord.py, intents mínimos, slash commands, responder en 3 s, sin Administrator, rate limits, hosting 24/7 o Workers. Usar con bot de Discord, slash command, alertas.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Bots de Discord

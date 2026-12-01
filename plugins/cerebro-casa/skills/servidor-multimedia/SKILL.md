@@ -1,6 +1,8 @@
 ---
 name: servidor-multimedia
 description: Netflix casero con Jellyfin - instalar en la mini-PC, transcodificación por hardware (Intel QSV, NVIDIA NVENC), carpetas y nombres, apps de TV/iPhone, acceso remoto y diagnóstico. Keywords Jellyfin, media server, Plex, Kodi, películas.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Servidor multimedia con Jellyfin

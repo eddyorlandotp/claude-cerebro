@@ -1,6 +1,8 @@
 ---
 name: memoria-obsidian
 description: Usa una bóveda de Obsidian como memoria entre sesiones (estado, decisiones, pendientes, bitácora por proyecto). Usar cuando digan "abre Obsidian y continuemos con X", "dónde nos quedamos", "retoma el proyecto", "anota esta decisión", Obsidian vault, notes, memory.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Memoria en Obsidian

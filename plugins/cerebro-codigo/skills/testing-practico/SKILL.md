@@ -1,6 +1,8 @@
 ---
 name: testing-practico
 description: Qué probar en proyectos chicos y cómo - dinero, parsers y casos borde primero, vitest y pytest, mocks mínimos, fixtures reales, smoke tests E2E con Playwright y tests antes de cada commit. Usa con test, prueba, vitest, pytest, playwright.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Testing práctico

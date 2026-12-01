@@ -1,6 +1,8 @@
 ---
 name: tienda-online-y-productos
 description: Buscar productos para vender en línea (dropshipping, Shopify) con margen real calculado, y diseñar la tienda con vista previa antes de publicar. Usa con dropshipping, Shopify, producto ganador, margen, tienda online.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Tienda online: elegir productos y armar la tienda

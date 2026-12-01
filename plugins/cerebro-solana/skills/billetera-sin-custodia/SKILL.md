@@ -1,6 +1,8 @@
 ---
 name: billetera-sin-custodia
 description: Conectar Phantom y otras billeteras Solana sin custodiar llaves - Wallet Standard, kit-plugin-wallet, wallet-adapter, Phantom Connect, firmar swaps en el navegador, móvil con deeplink, Sign In With Solana y avisos antes de firmar. Úsala para connect wallet, login, firmar.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Billetera sin custodia en la terminal web

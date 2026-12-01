@@ -1,6 +1,8 @@
 ---
 name: roblox-luau-arquitectura
 description: Arquitectura Roblox en Luau - servidor vs cliente, dónde va cada script, ModuleScripts y servicios, RemoteEvents vs RemoteFunctions, Luau --!strict, patrones de robar y defender (bases, spawns por rareza, inventario, tienda) y rendimiento. Usar al diseñar o escribir código Luau.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Arquitectura Luau para Roblox

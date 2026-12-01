@@ -1,6 +1,8 @@
 ---
 name: apps-escritorio-tauri
 description: Decidir si hace falta app de escritorio y hacerla con Tauri 2 (o Electron) desde Linux - AppImage/deb/rpm y Windows, glibc en CachyOS, firma, SmartScreen y updater firmado. Usar con app de escritorio, Tauri, Electron, .exe.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Apps de escritorio con Tauri 2

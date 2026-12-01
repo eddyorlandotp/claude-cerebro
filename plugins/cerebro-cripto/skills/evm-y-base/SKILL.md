@@ -1,6 +1,8 @@
 ---
 name: evm-y-base
 description: Código para Ethereum, Base y otras L2 EVM - cuentas, gas EIP-1559 y fee L1, nonces, ERC-20 (decimals, approve), RPCs, viem/wagmi, conectar billeteras, swaps con 0x o 1inch y comisión de integrador. Úsala para EVM, Base, ERC20, connect wallet.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # EVM y Base (Ethereum, L2s)

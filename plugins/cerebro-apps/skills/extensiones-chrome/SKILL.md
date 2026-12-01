@@ -1,6 +1,8 @@
 ---
 name: extensiones-chrome
 description: Extensiones de Chrome Manifest V3 - service worker que se apaga, content scripts, permisos mínimos, storage, sin código remoto y revisión en Chrome Web Store. Usar con extensión de Chrome, manifest.json, content script.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Extensiones de Chrome (Manifest V3)

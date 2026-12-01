@@ -1,6 +1,8 @@
 ---
 name: video-ffmpeg-y-clipping
 description: Editar video con ffmpeg en Linux y hacer clipping - recortar, horizontal a vertical 9:16, subtítulos con whisper.cpp, quemar subtítulos, normalizar audio, comprimir para redes, cortar muchos clips. Usa al decir ffmpeg, clip, clipping, vertical, subtítulos, whisper.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Video con ffmpeg y clipping

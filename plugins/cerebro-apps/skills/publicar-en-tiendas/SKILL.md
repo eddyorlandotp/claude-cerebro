@@ -1,6 +1,8 @@
 ---
 name: publicar-en-tiendas
 description: Publicar en App Store y Google Play desde México - cuentas y cuotas, prueba cerrada obligatoria en Play, políticas que rechazan (cripto, pagos, privacidad, borrar cuenta) y checklist. Usar antes de pagar cuenta o enviar a revisión.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Publicar en App Store y Google Play

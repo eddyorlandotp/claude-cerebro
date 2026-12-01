@@ -1,6 +1,8 @@
 ---
 name: arrancar-proyecto
 description: Arranca o adopta un proyecto con base sólida - CLAUDE.md breve, git init, .gitignore correcto, .env.example, README corto y comandos de dev/test/deploy verificados. Usar al crear un proyecto nuevo, clonar uno, "empecemos", "nuevo proyecto", new project, setup repo, init.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Arrancar o adoptar un proyecto

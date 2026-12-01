@@ -1,6 +1,8 @@
 ---
 name: deploy-y-monitoreo
 description: Publicar sin romper producción - checklist (build, tests, secrets, migraciones, rollback), smoke test real, logs y monitoreo gratis con alertas para servicios 24/7 (bots, Workers, servidores). Usar con deploy, publicar, producción, rollback, uptime, monitoreo, logs, "se cayó".
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Deploy y monitoreo

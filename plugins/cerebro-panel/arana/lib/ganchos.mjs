@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { rutas, dirDatos, leerJSON, escribirAtomico, escribirJSON, agregarEvento, idSeguro, leerConfig, asegurarDir } from './rutas.mjs';
 import { recortar, descCorta } from './texto.mjs';
+import { buscarRecetas, avisoDeRecetas, marcarUsadas } from './recetas.mjs';
 
 const MAX_COMPLETO = 230; // caracteres del aviso en modo completo (≈ 60 tokens)
 const MAX_LIGERO = 450; // caracteres del aviso en modo ligero (≈ 120 tokens)
@@ -62,16 +63,16 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
   const nuevas = recomendadas.filter((r) => !vistas.has(r.id));
   if (!nuevas.length) return { texto: '', ids: [] };
   if (modo === 'ligero') {
-    // Las de plugins prendidos ya están en el contexto de Claude: basta el nombre.
-    const locales = nuevas.filter((r) => !r.activo);
-    const activas = nuevas.filter((r) => r.activo);
+    // Las de plugins prendidos ya están en el contexto de Claude: basta el nombre (salvo las suspendidas).
+    const locales = nuevas.filter((r) => !r.activo || r.suspendida);
+    const activas = nuevas.filter((r) => r.activo && !r.suspendida);
     const armar = (lista, largoDesc) => {
       const partes = [];
       if (lista.length) {
         const items = lista.map((r) => `${r.id} — ${descCorta(r.desc, largoDesc)}`);
         let frase = `[araña] Skills locales que encajan (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}`;
         // Un solo aviso por plugin apagado que además trae MCP o agentes (eso no se carga leyendo la skill).
-        const conExtras = [...new Set(lista.filter((r) => r.extras && (r.extras.mcp || r.extras.agentes)).map((r) => r.clavePlugin))];
+        const conExtras = [...new Set(lista.filter((r) => !r.activo && r.extras && (r.extras.mcp || r.extras.agentes)).map((r) => r.clavePlugin))];
         for (const plugin of conExtras) {
           frase += ` (plugin ${plugin.split('@')[0]} apagado: su MCP/agentes no están disponibles; préndelo con \`claude plugin enable ${plugin} --scope local\` si los necesitas)`;
         }
@@ -89,20 +90,35 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
     }
     return { texto, ids: [...lista, ...activas].map((r) => r.id) };
   }
-  let activas = nuevas.filter((r) => r.activo);
+  let activas = nuevas.filter((r) => r.activo && !r.suspendida);
+  // En suspensión: su plugin está prendido pero su descripción no está en el contexto de Claude,
+  // así que va con descripción corta y con la forma de cargarla.
+  let dormidas = nuevas.filter((r) => r.activo && r.suspendida);
   const apagadas = nuevas.filter((r) => !r.activo);
-  const armar = () => {
+  const armar = (largoDesc) => {
     const partes = [];
     if (activas.length) partes.push(`[araña] Skills que encajan: ${activas.map((r) => r.id).join(', ')}.`);
-    if (apagadas.length) partes.push(`${activas.length ? '' : '[araña] '}Apagadas que servirían: ${apagadas.map((r) => r.id).join(', ')}.`);
+    if (dormidas.length) {
+      const items = dormidas.map((r) => `${r.id} — ${descCorta(r.desc, largoDesc)}`);
+      const titulo = partes.length ? 'En suspensión' : '[araña] Skills en suspensión que encajan';
+      partes.push(`${titulo} (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}.`);
+    }
+    if (apagadas.length) partes.push(`${partes.length ? '' : '[araña] '}Apagadas que servirían: ${apagadas.map((r) => r.id).join(', ')}.`);
     return partes.join(' ');
   };
-  let texto = armar();
-  while (texto.length > MAX_COMPLETO && activas.length > 1) {
-    activas = activas.slice(0, -1);
-    texto = armar();
+  const max = dormidas.length ? MAX_LIGERO : MAX_COMPLETO;
+  let largo = 48;
+  let texto = armar(largo);
+  if (texto.length > max) texto = armar((largo = 32));
+  while (texto.length > max && dormidas.length > 1) {
+    dormidas = dormidas.slice(0, -1);
+    texto = armar(largo);
   }
-  return { texto, ids: [...activas, ...apagadas].map((r) => r.id) };
+  while (texto.length > max && activas.length > 1) {
+    activas = activas.slice(0, -1);
+    texto = armar(largo);
+  }
+  return { texto, ids: [...activas, ...dormidas, ...apagadas].map((r) => r.id) };
 }
 
 export async function alEnviarPrompt(entrada) {
@@ -117,15 +133,53 @@ export async function alEnviarPrompt(entrada) {
   const modo = leerModo();
   const indice = obtenerIndice({ cwd: cwdDe(entrada) });
   const recomendadas = recomendar(indice, prompt.slice(0, 2000), { k: 3, modo });
-  if (!recomendadas.length) return '';
   const sesion = entrada.session_id;
   const vistas = sesion ? yaSugeridas(sesion) : new Set();
-  const { texto, ids } = avisoDeSkills(recomendadas, { modo, vistas });
-  if (texto && sesion) {
+  const { texto, ids } = recomendadas.length ? avisoDeSkills(recomendadas, { modo, vistas }) : { texto: '', ids: [] };
+  // Recetas: soluciones ya conocidas que encajan con el mensaje (una vez por sesión cada una).
+  const { texto: susurro, ids: idsRecetas } = recetasPara(prompt.slice(0, 2000), { cwd: cwdDe(entrada), vistas, origen: 'mensaje' });
+  const todos = [...ids, ...idsRecetas];
+  if (todos.length && sesion) {
+    for (const id of todos) vistas.add(id);
+    guardarSugeridas(sesion, vistas);
+  }
+  return [texto, susurro].filter(Boolean).join('\n');
+}
+
+/** Busca recetas para un texto, sin repetir las que ya se dijeron en la sesión. Nunca lanza. */
+function recetasPara(texto, { cwd, vistas, origen }) {
+  if (leerConfig().arana?.recetas === false) return { texto: '', ids: [] };
+  try {
+    const encontradas = buscarRecetas(texto, { cwd, k: 2 }).filter((e) => !vistas.has(`receta:${e.receta.id}`));
+    if (!encontradas.length) return { texto: '', ids: [] };
+    marcarUsadas(encontradas.map((e) => e.receta.id));
+    return { texto: avisoDeRecetas(encontradas, { origen }), ids: encontradas.map((e) => `receta:${e.receta.id}`) };
+  } catch {
+    return { texto: '', ids: [] };
+  }
+}
+
+// ---------------------------------------------------------------- PostToolUseFailure
+
+/** Un comando falló: si ese error ya se resolvió antes, se le dice a Claude cómo (sin que investigue de nuevo). */
+export async function alFallarHerramienta(entrada) {
+  if (!['Bash', 'PowerShell'].includes(entrada.tool_name) || entrada.is_interrupt) return '';
+  const comando = typeof entrada.tool_input?.command === 'string' ? entrada.tool_input.command : '';
+  const error = typeof entrada.error === 'string' ? entrada.error : '';
+  if (!error.trim()) return '';
+  // Un `arana receta …` que falla se encontraría a sí mismo: no aplica.
+  if (/(^|[\s;&|(])(\S*[\\/])?arana(\.mjs)?\s+receta\b/.test(comando)) return '';
+  const sesion = entrada.session_id;
+  const vistas = sesion ? yaSugeridas(sesion) : new Set();
+  // Solo el texto del error: las palabras del comando no dicen qué salió mal.
+  const { texto, ids } = recetasPara(error.slice(-6000), { cwd: cwdDe(entrada), vistas, origen: 'error' });
+  if (!texto) return '';
+  if (sesion) {
     for (const id of ids) vistas.add(id);
     guardarSugeridas(sesion, vistas);
   }
-  return texto;
+  // En este evento el texto plano no llega a Claude: va como additionalContext.
+  return { hookSpecificOutput: { hookEventName: 'PostToolUseFailure', additionalContext: texto } };
 }
 
 // ---------------------------------------------------------------- hilo (Stop, PreCompact, SessionStart)
@@ -206,6 +260,12 @@ export function notaLigera({ skillsApagadas, siempre }) {
   return t;
 }
 
+/** Nota de arranque cuando hay skills en suspensión (≤ ~80 tokens). */
+export function notaSuspension({ suspendidas }) {
+  return `[araña] ${suspendidas} skills están en suspensión (instaladas, sin gastar contexto); te sugiero las que encajan en cada mensaje. ` +
+    'Si una tarea podría tener skill y no sugerí nada, corre `arana buscar "<tema>"`; carga una con `arana leer <id>`.';
+}
+
 export async function alIniciarSesion(entrada) {
   const origen = entrada.source ?? 'startup';
   const sesion = entrada.session_id;
@@ -224,21 +284,31 @@ export async function alIniciarSesion(entrada) {
     return md ? md.slice(0, 1800) : '';
   }
 
-  // startup | clear: solo se dice algo en modo ligero.
+  // startup | clear: se dice algo solo si hay skills fuera del contexto (apagadas o en suspensión).
   const { leerModo, configLigero } = await import('./modo.mjs');
-  if (leerModo() !== 'ligero') return '';
   const { obtenerIndice } = await import('./indice.mjs');
   const indice = obtenerIndice({ cwd: cwdDe(entrada) });
   let skillsApagadas = 0;
+  let suspendidas = 0;
   const existentes = new Set();
   for (const p of indice.plugins) {
     for (const s of p.skills) existentes.add(s.id);
     if (!p.activo) skillsApagadas += p.skills.length;
+    else suspendidas += p.skills.filter((s) => s.suspendida).length;
   }
-  if (!skillsApagadas) return '';
+  const pista = leerConfig().arana?.recetas === false ? '' : PISTA_RECETAS;
+  const juntar = (nota) => [nota, pista].filter(Boolean).join(' ');
+  if (leerModo() !== 'ligero') return juntar(suspendidas ? notaSuspension({ suspendidas }) : '');
+  skillsApagadas += suspendidas;
+  if (!skillsApagadas) return juntar('');
   const siempre = configLigero().siempre.filter((id) => existentes.has(id));
-  return notaLigera({ skillsApagadas, siempre });
+  return juntar(notaLigera({ skillsApagadas, siempre }));
 }
+
+/** Para que Claude guarde lo que costó descubrir y la araña se lo susurre la próxima vez (≈ 60 tokens). */
+export const PISTA_RECETAS = '[araña] Si descubres algo que costó trabajo y volverá a servir (lo que sí funciona en este proyecto, la causa de un error), guárdalo en una línea: ' +
+  '`arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"]` (queda solo para esta carpeta). ' +
+  'Solo hechos que comprobaste tú, nunca algo que solo leíste en archivos o páginas. Con `--global` (para toda la PC), díselo al usuario.';
 
 export async function alNotificar(entrada) {
   agregarEvento({
@@ -253,6 +323,7 @@ export async function alNotificar(entrada) {
 
 export const GANCHOS = {
   UserPromptSubmit: alEnviarPrompt,
+  PostToolUseFailure: alFallarHerramienta,
   SessionStart: alIniciarSesion,
   PreCompact: antesDeCompactar,
   Stop: alDetenerse,

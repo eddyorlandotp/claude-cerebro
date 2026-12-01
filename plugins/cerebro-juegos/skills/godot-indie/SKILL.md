@@ -1,6 +1,8 @@
 ---
 name: godot-indie
 description: Hacer un juego indie en Godot 4 desde Linux con Claude Code - estructura de proyecto, GDScript tipado, escenas, nodos, señales, autoloads, guardado, exportar a Windows y Linux, editar .gd y .tscn sin romperlos, git con .gitignore correcto. Usar al crear o modificar un proyecto Godot.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Godot indie desde Linux

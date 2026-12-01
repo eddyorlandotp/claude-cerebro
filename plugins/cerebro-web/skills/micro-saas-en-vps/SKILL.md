@@ -1,6 +1,8 @@
 ---
 name: micro-saas-en-vps
 description: Rehacer una herramienta web con marca propia (solo propia, open source o con permiso), publicarla en un VPS con SSH seguro y monetizarla con anuncios o suscripción. Usa con micro-SaaS, clonar app, VPS, SSH, AdSense.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Micro-SaaS propio en un VPS

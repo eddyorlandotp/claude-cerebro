@@ -1,6 +1,8 @@
 ---
 name: productividad-y-organizacion
 description: Sistema simple con escuela, trabajo y muchos proyectos - una lista de pendientes, priorizar lo que mueve dinero, bloques de tiempo, revisión semanal y cuándo pausar o dejar un proyecto. Usa con pendientes, organizar, semana, prioridades.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Productividad y organización

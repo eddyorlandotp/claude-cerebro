@@ -1,6 +1,8 @@
 ---
 name: imagenes-por-terminal
 description: Editar imágenes por comandos con ImageMagick 7 (magick) - redimensionar, recortar, WebP/AVIF, quitar EXIF y GPS antes de publicar, sprites/atlas, lotes y optimizar para web. Usa al decir imagen, foto, resize, webp, comprimir, metadatos.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Imágenes por terminal (ImageMagick 7 + exiftool)

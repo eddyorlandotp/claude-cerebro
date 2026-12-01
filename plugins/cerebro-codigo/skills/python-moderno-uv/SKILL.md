@@ -1,6 +1,8 @@
 ---
 name: python-moderno-uv
 description: Python moderno con uv - proyectos, dependencias y venv, pyproject.toml, ruff, tipado, pytest y scripts con dependencias inline (PEP 723); nunca pip global en Arch. Usa con Python, pip, venv, requirements.txt, error externally-managed.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Python moderno con uv

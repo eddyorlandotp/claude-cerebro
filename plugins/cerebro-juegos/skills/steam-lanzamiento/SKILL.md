@@ -1,6 +1,8 @@
 ---
 name: steam-lanzamiento
 description: Lanzar un juego indie en Steam - Steam Direct (cuota y recuperación), página Coming Soon temprano, wishlists, cápsulas, tráiler, demo, Steam Next Fest, precios regionales, revisión de Valve, SteamPipe y GodotSteam. Usar al planear fechas, preparar la página de tienda o integrar Steamworks.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Lanzar en Steam

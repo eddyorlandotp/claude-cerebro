@@ -1,6 +1,8 @@
 ---
 name: validar-idea
 description: Validar una idea de negocio, producto o juego antes de construir - cliente y problema, prueba de 7 días (conversaciones, lista de espera, preventa), métricas definidas antes, y si falló la idea o el canal. Usa al decir idea, validar, emprender, pivotar, abandonar, no funcionó.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Validar una idea antes de construir

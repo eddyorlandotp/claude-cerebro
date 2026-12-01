@@ -1,6 +1,8 @@
 ---
 name: copy-espanol-mx
 description: Escribir textos de venta y redes en español mexicano que no suene a IA (captions, posts, landing, WhatsApp, propuestas) - muletillas de IA a evitar, beneficios vs características, CTAs, antes/después. Usa al decir copy, texto, caption, redacta, que no suene a IA.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Copy en español mexicano que no suena a IA

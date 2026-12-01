@@ -1,6 +1,8 @@
 ---
 name: cobros-y-suscripciones
 description: Cobrar suscripciones desde México - Stripe, Mercado Pago o cripto (USDC/SOL con Solana Pay y verificación on-chain), webhooks con firma e idempotencia, estados de suscripción, cupones, descuento de lanzamiento y referidos. Usa al decir cobrar, suscripción, checkout, webhook, cupón, referido.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Cobros y suscripciones (desde México)

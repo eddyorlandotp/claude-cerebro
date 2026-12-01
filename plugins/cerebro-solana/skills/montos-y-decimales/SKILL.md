@@ -1,6 +1,8 @@
 ---
 name: montos-y-decimales
 description: Montos correctos en Solana - lamports vs SOL, decimales leídos del mint (nunca asumir 6 o 9), BigInt en vez de float, bps, redondeo, conversiones UI a raw y tests mínimos para este bug. Úsala siempre que el código calcule, muestre, guarde o compare cantidades de tokens o SOL.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Montos y decimales: el bug que vacía billeteras

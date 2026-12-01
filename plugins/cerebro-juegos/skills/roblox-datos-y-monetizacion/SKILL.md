@@ -1,6 +1,8 @@
 ---
 name: roblox-datos-y-monetizacion
 description: Datos y dinero en Roblox - DataStores con session locking (ProfileStore), reintentos, BindToClose, Game Passes vs Developer Products, ProcessReceipt idempotente, Creator Rewards, DevEx, items aleatorios pagados, PolicyService. Usar al guardar progreso, vender en Robux o calcular ingresos.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Datos y monetización en Roblox

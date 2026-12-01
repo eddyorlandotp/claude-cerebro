@@ -1,6 +1,8 @@
 ---
 name: helius-rpc-y-tiempo-real
 description: Helius para leer Solana y detectar transacciones de otra billetera en tiempo real - RPC, websockets (transactionSubscribe, logsSubscribe), webhooks, LaserStream, Parsed Streams, créditos y planes, y cómo correrlo en Cloudflare Workers con Durable Objects. Úsala para streaming.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Helius: RPC y tiempo real (estado nov 2026)

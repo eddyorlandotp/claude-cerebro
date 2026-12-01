@@ -1,6 +1,8 @@
 ---
 name: videos-con-ia-generativa
 description: Producir videos, fotos de producto y anuncios con IA generativa que cobra por créditos (Higgsfield u otro MCP) - documental, anuncio de negocio local, maqueta y costo antes de gastar. Usa con video IA, documental, anuncio, créditos, Higgsfield.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Videos e imágenes con IA generativa (servicios por créditos)

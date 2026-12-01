@@ -1,6 +1,8 @@
 ---
 name: roblox-en-linux-con-rojo
 description: Flujo para hacer juegos de Roblox desde Linux con Claude Code - Roblox Studio con Vinegar, Rojo, Rokit, Wally, StyLua, Selene y luau-lsp, MCP de Studio. Usar al crear o sincronizar un proyecto Roblox, instalar herramientas o cuando Studio falla en Linux.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Roblox en Linux con Rojo

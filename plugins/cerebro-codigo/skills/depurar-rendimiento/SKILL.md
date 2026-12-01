@@ -1,6 +1,8 @@
 ---
 name: depurar-rendimiento
 description: Encontrar por qué algo es lento o gasta memoria midiendo antes de optimizar - profilers de Node, Python y navegador, N+1, fugas, latencia de red, Lighthouse y latencia por etapa en bots. Usa con lento, lag, latencia, memoria, optimizar.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Depurar rendimiento: medir, no adivinar

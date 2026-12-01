@@ -22,8 +22,12 @@ plugins/<plugin>/
 ---
 name: <igual-que-la-carpeta>
 description: <qué hace + CUÁNDO usarla, con palabras clave en español e inglés que el usuario diría. Máx 250 caracteres (ideal) y nunca más de 300. Sin < ni >.>
+disable-model-invocation: true
+arana: suspendida
 ---
 ```
+
+- **En suspensión por defecto.** Las dos últimas líneas sacan la descripción del contexto fijo de Claude (no gasta tokens en cada sesión) sin apagar el plugin. La araña (`cerebro-panel`) sigue viendo la skill, la sugiere cuando el mensaje encaja y Claude la carga con `arana leer <id>`. Por eso la `description` sigue importando: es lo que la araña busca. Solo quedan visibles las que marcan cómo trabaja Claude siempre (`modo-mentor`, `investigar-antes-de-codear`, `ahorrar-tokens`) y las de seguridad que no pueden depender de una sugerencia (`secretos-y-llaves`). `disable-model-invocation: true` sin `arana: suspendida` significa otra cosa: solo la llama el usuario con `/nombre` y la araña no la sugiere.
 
 ## Reglas de contenido
 

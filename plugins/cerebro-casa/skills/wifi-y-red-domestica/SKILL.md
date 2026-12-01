@@ -1,6 +1,8 @@
 ---
 name: wifi-y-red-domestica
 description: Wi-Fi de la casa - routers extra en modo AP vs router (doble NAT), mesh, bandas y canales 2.4/5/6 GHz, Wi-Fi 7 MLO, ubicación, red para IoT, DNS con filtro (AdGuard Home, Pi-hole) y diagnosticar lentitud (iperf3, ping, mtr).
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Wi-Fi y red de la casa

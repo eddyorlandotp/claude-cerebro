@@ -1,6 +1,8 @@
 ---
 name: contenido-para-redes
 description: Crear contenido para TikTok, Reels, Shorts y X de un proyecto - ganchos, guiones cortos, calendario semanal en archivo, reciclar videos, métricas de retención, hilos de X cripto sin prometer ganancias. Usa al decir contenido, guion, gancho, hook, calendario, post, hilo, Reels.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Contenido para redes

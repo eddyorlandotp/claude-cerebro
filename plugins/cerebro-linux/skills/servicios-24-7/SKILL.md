@@ -1,6 +1,8 @@
 ---
 name: servicios-24-7
 description: Cómo dejar un programa corriendo 24/7 en Linux y comprobar que sigue vivo - systemd (servicios de usuario y de sistema, Restart, linger, journalctl), timers en vez de cron, Docker/Podman compose con restart. Úsala para bots, servidores, scripts programados, daemon, always on, autostart.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Servicios 24/7 en Linux (systemd y contenedores)

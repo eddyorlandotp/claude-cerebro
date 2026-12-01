@@ -1,6 +1,8 @@
 ---
 name: cloudflare-gratis-decisiones
 description: Decidir qué producto de Cloudflare usar y si cabe en el plan gratis o el de 5 USD - Workers vs Pages, KV vs D1 vs Durable Objects vs R2 vs Queues, Cron Triggers, límites de CPU/requests/subrequests, procesos 24/7 y cuándo conviene un servidor en casa. Usa al planear arquitectura en Cloudflare.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Cloudflare gratis: qué usar y cuándo pagar

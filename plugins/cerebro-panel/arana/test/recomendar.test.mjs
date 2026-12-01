@@ -107,6 +107,27 @@ test('casos reales: lo que NO debe disparar nada', opciones, () => {
   }
 });
 
+test('casos reales: confirmaciones cortas y charla larga no disparan de más', opciones, () => {
+  const { configDir, base } = configConRepo();
+  const indice = construirIndice({ configDir, cwd: base });
+  // Respuestas que confirman: una palabra suelta (súbela, google) no es pedir una skill.
+  for (const t of ['Sí, súbela', 'esta bien google', 'ok dale, publícalo', 'Sí, rehazla', 'ya']) {
+    assert.deepEqual(recomendar(indice, t).map((r) => r.id), [], t);
+  }
+  // Mensajes largos de charla (reales): nada que caiga por palabras sueltas regadas por el texto.
+  const largo1 = 'Seguramente me habías dicho que pasáramos por cada respuesta. Se utilizaban unos 9000 tokens y creo que con esto de la super cerebro se utilizaban más. ¿Hay alguna forma de hacer que todavía se utilicen menos? O sea, cargarle más a la computadora procesos de forma que prácticamente podamos usar de manera permanente la araña, incluso al abrir la aplicación';
+  const largo2 = 'Básicamente debemos cargarle más procesos a la computadora y aprovechar la potencia que tenemos, para que el razonamiento del modelo no tenga casi que pensar. Como una caja con un hueco para meter un triángulo, como los juguetes de los bebés: no sabes qué hacer, investigas y calculas.';
+  for (const t of [largo1, largo2]) {
+    const ids = recomendar(indice, t).map((r) => r.id);
+    for (const mala of ['cerebro-apps:apps-moviles-expo', 'cerebro-solana:enviar-transacciones-rapido', 'cerebro-web:landing-que-convierte', 'cerebro-ia:ml-series-de-tiempo', 'cerebro-diseno:blender-low-poly-roblox']) {
+      assert.ok(!ids.includes(mala), `"${t.slice(0, 40)}…" no debía sugerir ${mala}; salió: ${ids.join(', ')}`);
+    }
+  }
+  // Pero un pedido largo y claro sigue funcionando.
+  const ids = recomendar(indice, 'oye, ya que estamos, necesito que el bot de copy trading copie más rápido porque tarda muchísimo en mandar la transacción a solana y pierdo el precio', { k: 4 }).map((r) => r.id);
+  assert.ok(ids.includes('cerebro-solana:bot-copy-trading') || ids.includes('cerebro-solana:enviar-transacciones-rapido'), ids.join(', '));
+});
+
 test('casos reales: plugin apagado', opciones, () => {
   const { configDir, base } = configConRepo({ apagados: ['cerebro-diseno', 'cerebro-juegos'] });
   const indice = construirIndice({ configDir, cwd: base });

@@ -1,6 +1,8 @@
 ---
 name: tramites-mexico
 description: Trámites en México para quien empieza a trabajar o emprender, verificados en fuentes oficiales - CURP, RFC, contraseña y e.firma, regímenes de personas físicas (RESICO, plataformas), CFDI 4.0, NSS del IMSS. Usa con SAT, RFC, factura, IMSS.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Trámites en México (joven que empieza a trabajar o emprender)

@@ -1,6 +1,8 @@
 ---
 name: codigo-heredado-y-refactors
 description: Cambiar un repo desconocido o viejo sin romperlo - mapa rápido y puntos de entrada, tests de caracterización, refactor en pasos chicos, no reescribir todo, actualizar dependencias una a una, git bisect. Usa con refactor, limpiar, actualizar.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Código heredado y refactors seguros

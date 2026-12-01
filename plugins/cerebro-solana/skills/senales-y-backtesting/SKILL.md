@@ -1,6 +1,8 @@
 ---
 name: senales-y-backtesting
 description: Evaluar honestamente señales de memecoins (olas de flujo de dinero) - sin lookahead ni survivorship bias, paper trading con costos reales, métricas (acierto, retorno, drawdown, tiempo al pico, devolución), reglas de salida y registro auditable. Úsala para backtest, señales, estrategia.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Señales y backtesting sin autoengaño

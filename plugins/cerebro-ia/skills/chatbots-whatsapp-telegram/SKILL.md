@@ -1,6 +1,8 @@
 ---
 name: chatbots-whatsapp-telegram
 description: Bots de WhatsApp (Cloud API, plantillas, ventana de 24 h, costo por mensaje) y Telegram (BotFather, webhook vs polling, alertas de trading) con arquitectura webhook, cola, LLM, memoria y paso a humano. Usa con bot, WhatsApp, Telegram.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Chatbots de WhatsApp y Telegram

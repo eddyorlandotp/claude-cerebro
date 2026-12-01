@@ -1,6 +1,8 @@
 ---
 name: automatizaciones-n8n
 description: Automatizaciones con n8n para clientes - self-hosted en Docker vs Cloud, licencia, webhooks, credenciales, errores y respaldos, cuándo conviene un script y plantillas vendibles (leads, respuestas, reportes). Usa con n8n, workflow, Zapier.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Automatizaciones con n8n que se pueden vender

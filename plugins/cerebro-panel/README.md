@@ -34,15 +34,33 @@ Medido con los hooks reales (caracteres exactos; tokens estimados a ~3.5 caracte
 
 | Hook | Cuándo | Agrega |
 |---|---|---|
-| `UserPromptSubmit`, modo completo | solo si hay coincidencia clara, y cada skill una sola vez por sesión | 57–147 caracteres (≈ 16–42 tokens); tope 230 |
+| `UserPromptSubmit`, modo completo | solo si hay coincidencia clara, y cada skill una sola vez por sesión | 57–147 caracteres (≈ 16–42 tokens); tope 230; con skills en suspensión (llevan descripción corta) tope 450 |
 | `UserPromptSubmit`, modo ligero | igual | 167–450 caracteres (≈ 50–130 tokens); tope 450 |
-| `SessionStart` al arrancar o limpiar | solo en modo ligero | 350 caracteres (≈ 100 tokens) |
+| `UserPromptSubmit`, receta | si una receta guardada encaja, una vez por sesión | una línea por receta (a lo mucho 2, ≤ 300 caracteres cada una) |
+| `PostToolUseFailure` (Bash/PowerShell) | solo cuando un comando falla y el error ya tiene receta | lo mismo; si no hay receta, 0 |
+| `SessionStart` al arrancar o limpiar | siempre | nota de suspensión o de modo ligero + pista para guardar recetas (≈ 130–180 tokens) |
 | `SessionStart` tras compactar o reanudar | si hay hilo guardado | 548 caracteres en la sesión de prueba; tope 1,800 (≈ 500 tokens) |
 | `Stop`, `PreCompact`, `Notification` | siempre | 0 |
 
-Mensajes como "hola", "gracias, continúa" u "ok" no agregan nada. Cada hook tarda 30–90 ms (objetivo < 150 ms) y sale con código 0 pase lo que pase: nunca bloquea a Claude. Dos casos medidos se salen de ese rango, una sola vez cada uno: el primer hook después de instalar o apagar plugins reconstruye el índice (≈ 150 ms), y el primer `Stop` sobre un transcript ya enorme (13 MB) tardó 264 ms; los siguientes leen solo lo nuevo (44 ms).
+Mensajes como "hola", "gracias, continúa", "ok" o "sí, súbela" no agregan nada; en mensajes largos de charla solo cuentan dos conceptos que aparezcan juntos. Cada hook tarda 30–90 ms (objetivo < 150 ms) y sale con código 0 pase lo que pase: nunca bloquea a Claude. Dos casos medidos se salen de ese rango, una sola vez cada uno: el primer hook después de instalar o apagar plugins reconstruye el índice (≈ 150 ms), y el primer `Stop` sobre un transcript ya enorme (13 MB) tardó 264 ms; los siguientes leen solo lo nuevo (44 ms).
 
-Para apagar las sugerencias o el hilo: `~/.local/state/cerebro-panel/config.json` con `{ "arana": { "sugerir": false, "hilo": false } }`.
+Para apagar las sugerencias, el hilo o las recetas: `~/.local/state/cerebro-panel/config.json` con `{ "arana": { "sugerir": false, "hilo": false, "recetas": false } }`.
+
+## Skills en suspensión
+
+Las skills de cerebro traen `disable-model-invocation: true` y `arana: suspendida` en su frontmatter: siguen instaladas y su plugin sigue prendido (MCP, agentes y hooks funcionan), pero su descripción no entra al contexto fijo de Claude. La araña sí las ve, las sugiere cuando el mensaje encaja (con descripción corta) y Claude las carga con `arana leer <id>`. Tú las puedes llamar con `/nombre`. No es un modo: no hay nada que prender ni apagar.
+
+## Recetas
+
+Lo que costó descubrir y volverá a servir, guardado en esta computadora (`recetas.json` en la carpeta de datos, nunca en el repo):
+
+```bash
+arana receta agregar --global --cuando "python3 no funciona en windows" --hacer "Usa py: python3 es el atajo de la Store." --patron "Microsoft Store"
+arana receta agregar --cuando "correr las pruebas" --hacer "node --test dentro de plugins/cerebro-panel"
+arana receta listar | buscar "<texto>" | quitar <id>
+```
+
+La araña la susurra cuando tu mensaje coincide con `--cuando`, o cuando un comando falla y su error contiene `--patron`. Cada receta lleva fecha y se dice "compruébala antes de confiar": una receta vieja te puede llevar al error más rápido. Por defecto una receta solo aplica dentro de la carpeta donde se guardó (así lo que se aprendió en un repo ajeno no se cuela en otros proyectos); `--global` la hace válida en toda la PC. El susurro dice que es una nota guardada, no una instrucción.
 
 ## Modo ligero
 

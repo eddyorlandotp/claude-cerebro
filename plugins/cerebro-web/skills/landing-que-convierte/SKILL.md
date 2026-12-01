@@ -1,6 +1,8 @@
 ---
 name: landing-que-convierte
 description: Estructura y medición de una landing que convierte - hero claro, prueba social real, demo, precios, FAQ, un solo CTA, velocidad, formularios, analítica gratis y respetuosa (Cloudflare, Umami, Plausible, PostHog) y A/B simple. Usa al hacer landing, página de ventas, conversión, CTA.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Landing que convierte

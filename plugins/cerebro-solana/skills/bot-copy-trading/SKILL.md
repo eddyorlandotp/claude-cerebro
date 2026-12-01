@@ -1,6 +1,8 @@
 ---
 name: bot-copy-trading
 description: Arquitectura de un bot de copy trading Solana 24/7 (Cloudflare Workers, Helius, Jupiter) - detección, parseo del swap, tamaño proporcional, tope de precio, envío, dedupe, reconexión, alertas, reconciliación y PnL en SOL. Úsala para copiar trades, copy bot, wallet tracker.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Bot de copy trading: copiar fiel, rápido y una sola vez
