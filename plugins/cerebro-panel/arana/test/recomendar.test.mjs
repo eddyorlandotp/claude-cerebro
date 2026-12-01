@@ -6,6 +6,7 @@ import { configConRepo, hayHermanos, temporal } from '../ayudas-de-prueba.mjs';
 process.env.XDG_STATE_HOME = path.join(temporal(), 'estado');
 const { construirIndice } = await import('../lib/indice.mjs');
 const { recomendar, buscar, puntuar, UMBRAL } = await import('../lib/recomendar.mjs');
+const texto = await import('../lib/texto.mjs');
 
 // Índice chico hecho a mano: no depende de qué plugins haya en el repo.
 const chico = {
@@ -126,6 +127,20 @@ test('casos reales: confirmaciones cortas y charla larga no disparan de más', o
   // Pero un pedido largo y claro sigue funcionando.
   const ids = recomendar(indice, 'oye, ya que estamos, necesito que el bot de copy trading copie más rápido porque tarda muchísimo en mandar la transacción a solana y pierdo el precio', { k: 4 }).map((r) => r.id);
   assert.ok(ids.includes('cerebro-solana:bot-copy-trading') || ids.includes('cerebro-solana:enviar-transacciones-rapido'), ids.join(', '));
+});
+
+test('casos reales: un tema que nunca salió en la conversación pide más evidencia', opciones, () => {
+  const { configDir, base } = configConRepo();
+  const indice = construirIndice({ configDir, cwd: base });
+  const { terminos } = texto;
+  // Conversación sobre el panel y la araña; luego un mensaje largo que dice "rojo" (el color, no la herramienta Rojo).
+  const historia = new Set(terminos('arregla el panel de la araña, los hooks fallan en windows y el flujo no pinta los bloques de colores; revisa las pruebas del servidor y el vigía de transcripts'));
+  const colores = 'agrega una función para que cuando sea un error de nuestro diseño, del panel o de la araña, se marque en rojo, y cuando sea un tropiezo normal del proceso de Claude, un script que falló, se marque en amarillo; los rojos son alerta de nuestro fallo';
+  const ids = recomendar(indice, colores, { historia }).map((r) => r.id);
+  assert.ok(!ids.some((id) => /roblox|blender/.test(id)), ids.join(', '));
+  // Si de verdad se pide Roblox, aunque sea tema nuevo, sale (tres palabras distintivas: roblox, rojo, linux)
+  const pide = recomendar(indice, 'oye ya que andamos en esto, quiero empezar un juego de roblox desde linux usando rojo para sincronizar con studio, cómo lo armo bien desde cero con buena estructura', { historia }).map((r) => r.id);
+  assert.ok(pide.includes('cerebro-juegos:roblox-en-linux-con-rojo'), pide.join(', '));
 });
 
 test('casos reales: plugin apagado', opciones, () => {

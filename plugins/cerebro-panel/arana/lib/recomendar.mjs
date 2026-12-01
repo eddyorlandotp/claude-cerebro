@@ -2,6 +2,7 @@
 // Elige por palabras, no entiende; por eso existe un umbral (para callar cuando no hay
 // coincidencia clara) y `buscar` (sin umbral) para cuando Claude quiere preguntar.
 import { terminos, sinonimos, alias } from './texto.mjs';
+import { factorDe } from './aprendizaje.mjs';
 
 const K1 = 1.2;
 const B = 0.6;
@@ -15,6 +16,8 @@ const CASTIGO_APAGADA = 0.85; // en modo completo una skill apagada debe ganar p
 // Ahí solo cuenta si dos conceptos distintos aparecen cerca uno del otro (la intención va junta).
 export const LARGO = 12; // términos distintos a partir de los cuales un mensaje es "largo"
 export const UMBRAL_LARGO = 0.85; // puntaje mínimo en mensajes largos
+const MIN_HISTORIA = 12; // términos previos necesarios para juzgar si un tema es nuevo en la conversación
+const DISTINTIVO = 0.03; // una palabra es distintiva si aparece en ≤ 3% de las skills (mínimo 3)
 const VENTANA = 6; // posiciones (términos) dentro de las que dos conceptos cuentan como cercanos
 // Respuestas cortas que confirman algo ("sí, súbela", "ok dale", "está bien google"): una palabra suelta no basta.
 const RESPUESTA = /^\s*(s[ií]|ok(ay)?|dale|va|vale|sale|listo|ya|est[aá] ?bien|perfecto|claro|de acuerdo|bueno|correcto|exacto|eso)(?=[\s,.;:!¡?¿]|$)/i; // sin \b: con acentos no marca frontera
@@ -59,6 +62,7 @@ function corpus(indice) {
         extras: p.extras ?? null,
         ruta: s.ruta ?? null,
         enNombre: new Set(terminos(s.nombre ?? '')),
+        tema: new Set([...terminos(s.nombre ?? ''), ...terminos(String(p.nombre ?? '').replace(/^cerebro-/, ''))]),
         pesos,
         largo,
       });
@@ -108,8 +112,9 @@ function conceptosCercanos(orden, conceptos) {
  * Puntúa todas las skills contra un texto. Devuelve la lista ordenada con detalle
  * (conceptos distintos de la consulta que tocó cada skill y si alguno cayó en el nombre).
  */
-export function puntuar(indice, texto) {
+export function puntuar(indice, texto, { historia = null } = {}) {
   const { docs, df, n, medio } = corpus(indice);
+  const esDistintivo = (t) => (df.get(t) ?? 0) <= Math.max(3, n * DISTINTIVO);
   const { propios, q, orden, respuesta } = consulta(texto);
   if (!propios.length || !n) return [];
   const salida = [];
@@ -126,13 +131,22 @@ export function puntuar(indice, texto) {
       const idf = Math.log(1 + (Math.max(n, 50) - (df.get(t) ?? 0) + 0.5) / ((df.get(t) ?? 0) + 0.5));
       suma += peso * idf * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * d.largo) / medio)));
       conceptos.add(origen);
-      if (peso === 1) directos.add(origen);
+      // Distintivo: palabra tal cual que aparece en pocas skills ("roblox", "rojo"), no una genérica
+      // que casi todas comparten ("claude", "error", "script"). En charla larga solo cuentan estas.
+      if (peso === 1 && esDistintivo(t)) directos.add(origen);
       if (d.enNombre.has(t)) {
         if (peso === 1) nombreDirecto = true;
         else nombreSinonimo = true;
       }
     }
     if (suma <= 0) continue;
+    // ¿Este tema ya salió antes en la conversación? Cuenta solo el nombre de la skill o de su plugin
+    // ("roblox", "linux", "juegos", "amazon"): una palabra suelta de la descripción no hace tema.
+    let temaConocido = null;
+    if (historia && historia.size) {
+      temaConocido = false;
+      for (const t of d.tema) if (historia.has(t)) { temaConocido = true; break; }
+    }
     salida.push({
       id: d.id,
       puntaje: Math.round((1 - Math.exp(-suma / ESCALA)) * 100) / 100,
@@ -143,6 +157,10 @@ export function puntuar(indice, texto) {
       conceptos: conceptos.size,
       // En charla larga los sinónimos sueltan demasiado: la cercanía se mide solo con palabras tal cual.
       cercanos: propios.length >= LARGO ? conceptosCercanos(orden, directos) : conceptos.size,
+      distintivos: directos.size,
+      // palabras del mensaje que están en el nombre de la skill o de su plugin
+      enTema: propios.filter((t) => d.tema.has(t)).length,
+      temaConocido,
       respuesta,
       enNombre: nombreDirecto,
       enNombreSinonimo: nombreSinonimo,
@@ -165,13 +183,21 @@ export function puntuar(indice, texto) {
  * - modo 'ligero': todas compiten igual (todo lo instalado está al alcance de la araña).
  * Devuelve [{ id, puntaje, activo }] (más `desc`, `clavePlugin`, `extras`, `ruta` para quien los quiera).
  */
-export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'completo', incluirManuales = false } = {}) {
-  const candidatas = puntuar(indice, texto).filter((c) => {
+export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'completo', incluirManuales = false, historia = null, aprendizaje = null } = {}) {
+  // historia: palabras de los mensajes anteriores de la misma conversación (Set de términos).
+  const conContexto = historia && historia.size >= MIN_HISTORIA;
+  const candidatas = puntuar(indice, texto, { historia: conContexto ? historia : null }).filter((c) => {
     if (c.manual && !incluirManuales) return false;
     // Coincidencia clara: dos conceptos distintos del mensaje, o uno solo si cae en el nombre de la skill
     // (por sinónimo solo cuenta en mensajes cortos, donde no hay más de dónde agarrarse).
     if (c.respuesta) return c.conceptos >= 2; // "sí, súbela": confirmar no es pedir una skill
-    if (c.conceptosConsulta >= LARGO) return c.cercanos >= 2; // charla larga: dos conceptos juntos
+    if (c.conceptosConsulta >= LARGO) {
+      // Charla larga: dos conceptos distintivos juntos. Si el tema nunca salió en la conversación,
+      // abrirlo pide más evidencia: dos palabras del nombre de la skill o de su plugin ("roblox" y "linux"), o una
+      // y tres conceptos juntos. Así "márcalo en rojo" no trae Roblox a un chat sobre el panel.
+      if (conContexto && c.temaConocido === false) return c.cercanos >= 2 && (c.enTema >= 2 || (c.enTema >= 1 && c.cercanos >= 3));
+      return c.cercanos >= 2;
+    }
     return c.conceptos >= 2 || c.enNombre || (c.enNombreSinonimo && c.conceptosConsulta <= 2);
   });
   const ligero = modo === 'ligero';
@@ -184,6 +210,8 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
   for (const c of candidatas) {
     if (salida.length >= k) break;
     let puntaje = c.puntaje;
+    // Lo aprendido en esta PC: sugerida muchas veces y nunca usada baja; usada sube un poco.
+    if (aprendizaje) puntaje = Math.min(1, Math.round(puntaje * factorDe(aprendizaje.skills?.[c.id]) * 100) / 100);
     if (!ligero && !c.activo) {
       puntaje = Math.round(puntaje * CASTIGO_APAGADA * 100) / 100;
       if (apagadas >= 1 || puntaje < mejorActiva * 0.9) continue;

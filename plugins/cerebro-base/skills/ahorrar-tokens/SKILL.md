@@ -29,7 +29,12 @@ La regla de oro: **se ahorra quitando ruido, nunca quitando pensamiento ni verif
 - Si el usuario tiene **RTK** instalado (`command -v rtk`), sus comandos ya salen comprimidos. Cuando estés diagnosticando un fallo y la salida comprimida no alcance, usa `rtk bypass <cmd>` o `-v` para ver todo: **ahorrar no justifica depurar a ciegas**.
 
 ### Al trabajar
-- Tareas ruidosas (correr suites de tests, leer docs largas, revisar muchos archivos, procesar logs): delega a un subagente con el resultado pedido en pocas líneas. Para subagentes de búsqueda simple, `model: haiku` o `sonnet` basta.
+- Tareas ruidosas (correr suites de tests, leer docs largas, revisar muchos archivos, procesar logs): delega a un subagente con el resultado pedido en pocas líneas.
+- **Modelo del subagente según lo que hace** (no según lo importante del tema):
+  - Buscar en la web, leer muchas páginas o archivos, extraer datos, resumir → `model: "sonnet"` (o `haiku` si es solo encontrar). Un subagente así con el modelo grande gastó ~100–160 mil tokens cada uno en una sesión real.
+  - Decidir, diseñar, revisar código con dinero o seguridad, escribir lo que se entrega → el modelo principal (tú).
+  - Ponle límites al encargo: cuántas fuentes como máximo, largo del reporte ("menos de 600 palabras") y qué NO leer.
+- **Proyecto grande nuevo = conversación nueva.** En una conversación de cientos de miles de tokens, cada paso relee todo (aunque salga de caché, cuenta). Si el usuario cambia a un proyecto grande distinto, ofrécele empezarlo en una sesión nueva con un resumen corto; lo que se aprendió vive en recetas, memoria y archivos del proyecto.
 - Prefiere CLIs (`gh`, `wrangler`, `solana`) sobre servidores MCP cuando hagan lo mismo.
 - Antes de una tarea grande, plan corto aprobado (plan mode / skill de planear): evita rehacer trabajo, que es el mayor desperdicio.
 - No repitas en tu respuesta lo que el usuario ya ve (diffs completos, archivos enteros). Resume qué cambió y dónde.
