@@ -159,7 +159,11 @@ function leerSkill({ archivo, nombrePorDefecto, plugin, prefijo, tipo, firmas })
     dir: path.dirname(archivo),
     tipo,
   };
-  if (esVerdadero(datos['disable-model-invocation'])) ficha.manual = true;
+  // `arana: suspendida` + `disable-model-invocation: true`: su descripción no entra al contexto de Claude
+  // (no gasta tokens fijos) y la araña la despierta cuando encaja. Sin esa marca, disable-model-invocation
+  // significa "solo la llama el usuario" y la araña no la sugiere.
+  if (String(datos.arana ?? '').trim().toLowerCase() === 'suspendida') ficha.suspendida = true;
+  else if (esVerdadero(datos['disable-model-invocation'])) ficha.manual = true;
   ficha.terminos = pesos(nombre, prefijo, desc);
   return ficha;
 }

@@ -1,6 +1,8 @@
 ---
 name: red-de-seguridad-git
 description: Git como red de seguridad - commits pequeños con mensajes claros, rama antes de cambios riesgosos, cómo deshacer (revert, reset, reflog), tags de versiones buenas y qué hacer si se commiteó un secreto. Usar con git, commit, deshacer, undo, revert, "se rompió", "regresa a como estaba".
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Red de seguridad con git

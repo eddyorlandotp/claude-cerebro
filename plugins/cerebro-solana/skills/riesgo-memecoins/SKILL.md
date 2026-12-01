@@ -1,6 +1,8 @@
 ---
 name: riesgo-memecoins
 description: Chequeos de riesgo de un token Solana antes de comprarlo o listarlo - mint y freeze authority, LP, holders, dev, migración pump.fun a PumpSwap, honeypot, Token-2022 (transfer hook, fees) y APIs RugCheck, DexScreener, Birdeye, GeckoTerminal, Jupiter. Úsala para rug check.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Riesgo de memecoins: qué revisar y con qué datos

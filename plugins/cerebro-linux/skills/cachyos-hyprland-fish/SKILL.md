@@ -1,6 +1,8 @@
 ---
 name: cachyos-hyprland-fish
 description: Reglas para operar en la PC del usuario con Ryoku (edición CachyOS, Arch), Hyprland en Lua, fish y NVIDIA. Úsala antes de instalar paquetes, actualizar, tocar drivers, Hyprland, monitores, config.fish o dar comandos para la terminal. Keywords pacman, paru, yay, AUR, hyprctl, fish, update.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # CachyOS + Ryoku + Hyprland + fish

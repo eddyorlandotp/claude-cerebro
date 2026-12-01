@@ -1,6 +1,8 @@
 ---
 name: respaldos
 description: Respaldos reales en Linux - regla 3-2-1, snapshots btrfs/snapper (sistema) vs restic o borg (datos), qué respaldar (proyectos, Obsidian, ~/.claude, mundos, llaves cifradas), automatizar con timer y probar la restauración. Keywords backup, respaldo, restic, snapper, restore, disco externo.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Respaldos que sí sirven

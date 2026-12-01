@@ -1,6 +1,8 @@
 ---
 name: react-y-nextjs
 description: Arquitectura React - Vite+React vs Next.js App Router, Server vs Client Components, data fetching, Server Actions, estado, Tailwind 4, errores de hidratación y deploy en Cloudflare, Vercel o Netlify. Usa al crear o arreglar una app React o Next.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # React y Next.js sin pelear con el framework

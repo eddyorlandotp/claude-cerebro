@@ -1,6 +1,8 @@
 ---
 name: finanzas-personales-basicas
 description: Finanzas personales en México con ingreso variable - presupuesto CSV, script que categoriza el CSV del banco, fondo de emergencia, separar negocio y personal, tarjeta (pago total, CAT), tope para trading. Usa con presupuesto, gastos, ahorro.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Finanzas personales básicas

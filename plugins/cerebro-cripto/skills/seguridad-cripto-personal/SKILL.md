@@ -1,6 +1,8 @@
 ---
 name: seguridad-cripto-personal
 description: Proteger billeteras del usuario - seed offline, hardware wallet, billeteras separadas (fría, caliente, bot), revisar y revocar approvals, firmas peligrosas (permit, Permit2, 7702), sitios falsos y qué hacer si te vacían. Úsala para revoke, drainer.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Seguridad cripto personal

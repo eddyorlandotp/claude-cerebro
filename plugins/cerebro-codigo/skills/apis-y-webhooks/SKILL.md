@@ -1,6 +1,8 @@
 ---
 name: apis-y-webhooks
 description: Diseñar y consumir APIs - REST, validación, códigos de estado, paginación, auth (API key, sesión, JWT), CORS, rate limit, webhooks entrantes (firma, idempotencia) y llamadas externas con timeout y backoff. Usa con API, endpoint, webhook.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # APIs y webhooks que no fallan en silencio

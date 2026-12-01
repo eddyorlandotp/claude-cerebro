@@ -1,6 +1,8 @@
 ---
 name: typescript-node-moderno
 description: Proyecto TypeScript/Node moderno y simple - Node LTS, ESM, tsconfig estricto, pnpm vs npm vs bun, correr .ts directo o con tsx, validar entradas y .env con zod, errores y estructura chica. Usa al crear o arreglar código TS/Node, scripts o bots.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # TypeScript + Node moderno

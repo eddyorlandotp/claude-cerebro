@@ -1,6 +1,8 @@
 ---
 name: ui-ux-basico
 description: Que una app, dashboard o terminal de trading se entienda - jerarquía, estados de carga/vacío/error, densidad de números, móvil primero, contraste y foco, revisión con capturas de Playwright. Usa al hacer o revisar pantallas, UX, usabilidad.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # UI/UX básico: que se entienda y no falle en la cara del usuario

@@ -1,6 +1,8 @@
 ---
 name: defi-conceptos
 description: Explicar y calcular DeFi sin errores - AMM x*y=k, liquidez concentrada, price impact vs slippage, impermanent loss, MEV y sandwich (RPC privados), stablecoins, puentes y liquidaciones, con calculadora probada. Úsala para slippage, LP, MEV, préstamos.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Conceptos DeFi (con números que cuadran)

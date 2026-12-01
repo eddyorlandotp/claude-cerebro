@@ -1,6 +1,8 @@
 ---
 name: esphome-y-sensores
 description: Sensores y relevadores caseros con ESP32 y ESPHome - YAML, flashear desde Linux (puerto serial en Arch, grupo uucp), OTA, integrar a Home Assistant y seguridad eléctrica (nada de 127 V). Keywords ESP32, ESP8266, sensor DIY, firmware, relay.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # ESPHome y sensores con ESP32

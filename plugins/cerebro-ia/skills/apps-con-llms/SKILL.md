@@ -1,6 +1,8 @@
 ---
 name: apps-con-llms
 description: Construir apps con LLMs (Claude u otros) - elegir modelo por costo y latencia, prompt caching, JSON con schema, streaming, topes de gasto, evals antes de entregar a un cliente y API keys fuera del frontend. Usa con IA, LLM, API de Claude.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Apps con LLMs que no truenan ni cuestan de más

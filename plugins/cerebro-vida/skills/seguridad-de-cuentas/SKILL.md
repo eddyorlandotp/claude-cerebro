@@ -1,6 +1,8 @@
 ---
 name: seguridad-de-cuentas
 description: Proteger cuentas personales - gestor de contraseñas, 2FA con passkey/llave/app en vez de SMS, SIM swap y portabilidad en México (NIP 051), correo de recuperación, phishing y qué hacer si te hackean. Usa con contraseña, 2FA, hackeo.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Seguridad de cuentas personales

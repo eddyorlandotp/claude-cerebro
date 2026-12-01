@@ -1,6 +1,8 @@
 ---
 name: propuestas-freelance
 description: Conseguir y cerrar proyectos en Workana, Fiverr o Upwork - leer el proyecto, propuesta corta, cotizar con comisiones, alcance escrito, pagos por hitos, no regalar trabajo, ofertas de automatización y chatbots. Usa al decir Workana, propuesta, cotizar, cliente, freelance.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Propuestas freelance (Workana, Fiverr, Upwork)

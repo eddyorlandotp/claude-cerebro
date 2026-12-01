@@ -1,6 +1,8 @@
 ---
 name: prompts-que-funcionan
 description: Escribir instrucciones que un modelo sigue bien - system prompts de bots, briefs para subagentes y prompts para que Claude Code haga una tarea grande - contexto, ejemplos, formato, criterios de éxito y prueba. Usa con prompt, system prompt.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Prompts que funcionan

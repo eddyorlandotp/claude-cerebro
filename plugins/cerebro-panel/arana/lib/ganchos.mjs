@@ -62,16 +62,16 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
   const nuevas = recomendadas.filter((r) => !vistas.has(r.id));
   if (!nuevas.length) return { texto: '', ids: [] };
   if (modo === 'ligero') {
-    // Las de plugins prendidos ya están en el contexto de Claude: basta el nombre.
-    const locales = nuevas.filter((r) => !r.activo);
-    const activas = nuevas.filter((r) => r.activo);
+    // Las de plugins prendidos ya están en el contexto de Claude: basta el nombre (salvo las suspendidas).
+    const locales = nuevas.filter((r) => !r.activo || r.suspendida);
+    const activas = nuevas.filter((r) => r.activo && !r.suspendida);
     const armar = (lista, largoDesc) => {
       const partes = [];
       if (lista.length) {
         const items = lista.map((r) => `${r.id} — ${descCorta(r.desc, largoDesc)}`);
         let frase = `[araña] Skills locales que encajan (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}`;
         // Un solo aviso por plugin apagado que además trae MCP o agentes (eso no se carga leyendo la skill).
-        const conExtras = [...new Set(lista.filter((r) => r.extras && (r.extras.mcp || r.extras.agentes)).map((r) => r.clavePlugin))];
+        const conExtras = [...new Set(lista.filter((r) => !r.activo && r.extras && (r.extras.mcp || r.extras.agentes)).map((r) => r.clavePlugin))];
         for (const plugin of conExtras) {
           frase += ` (plugin ${plugin.split('@')[0]} apagado: su MCP/agentes no están disponibles; préndelo con \`claude plugin enable ${plugin} --scope local\` si los necesitas)`;
         }
@@ -89,20 +89,35 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
     }
     return { texto, ids: [...lista, ...activas].map((r) => r.id) };
   }
-  let activas = nuevas.filter((r) => r.activo);
+  let activas = nuevas.filter((r) => r.activo && !r.suspendida);
+  // En suspensión: su plugin está prendido pero su descripción no está en el contexto de Claude,
+  // así que va con descripción corta y con la forma de cargarla.
+  let dormidas = nuevas.filter((r) => r.activo && r.suspendida);
   const apagadas = nuevas.filter((r) => !r.activo);
-  const armar = () => {
+  const armar = (largoDesc) => {
     const partes = [];
     if (activas.length) partes.push(`[araña] Skills que encajan: ${activas.map((r) => r.id).join(', ')}.`);
-    if (apagadas.length) partes.push(`${activas.length ? '' : '[araña] '}Apagadas que servirían: ${apagadas.map((r) => r.id).join(', ')}.`);
+    if (dormidas.length) {
+      const items = dormidas.map((r) => `${r.id} — ${descCorta(r.desc, largoDesc)}`);
+      const titulo = partes.length ? 'En suspensión' : '[araña] Skills en suspensión que encajan';
+      partes.push(`${titulo} (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}.`);
+    }
+    if (apagadas.length) partes.push(`${partes.length ? '' : '[araña] '}Apagadas que servirían: ${apagadas.map((r) => r.id).join(', ')}.`);
     return partes.join(' ');
   };
-  let texto = armar();
-  while (texto.length > MAX_COMPLETO && activas.length > 1) {
-    activas = activas.slice(0, -1);
-    texto = armar();
+  const max = dormidas.length ? MAX_LIGERO : MAX_COMPLETO;
+  let largo = 48;
+  let texto = armar(largo);
+  if (texto.length > max) texto = armar((largo = 32));
+  while (texto.length > max && dormidas.length > 1) {
+    dormidas = dormidas.slice(0, -1);
+    texto = armar(largo);
   }
-  return { texto, ids: [...activas, ...apagadas].map((r) => r.id) };
+  while (texto.length > max && activas.length > 1) {
+    activas = activas.slice(0, -1);
+    texto = armar(largo);
+  }
+  return { texto, ids: [...activas, ...dormidas, ...apagadas].map((r) => r.id) };
 }
 
 export async function alEnviarPrompt(entrada) {
@@ -206,6 +221,12 @@ export function notaLigera({ skillsApagadas, siempre }) {
   return t;
 }
 
+/** Nota de arranque cuando hay skills en suspensión (≤ ~80 tokens). */
+export function notaSuspension({ suspendidas }) {
+  return `[araña] ${suspendidas} skills están en suspensión (instaladas, sin gastar contexto); te sugiero las que encajan en cada mensaje. ` +
+    'Si una tarea podría tener skill y no sugerí nada, corre `arana buscar "<tema>"`; carga una con `arana leer <id>`.';
+}
+
 export async function alIniciarSesion(entrada) {
   const origen = entrada.source ?? 'startup';
   const sesion = entrada.session_id;
@@ -224,17 +245,20 @@ export async function alIniciarSesion(entrada) {
     return md ? md.slice(0, 1800) : '';
   }
 
-  // startup | clear: solo se dice algo en modo ligero.
+  // startup | clear: se dice algo solo si hay skills fuera del contexto (apagadas o en suspensión).
   const { leerModo, configLigero } = await import('./modo.mjs');
-  if (leerModo() !== 'ligero') return '';
   const { obtenerIndice } = await import('./indice.mjs');
   const indice = obtenerIndice({ cwd: cwdDe(entrada) });
   let skillsApagadas = 0;
+  let suspendidas = 0;
   const existentes = new Set();
   for (const p of indice.plugins) {
     for (const s of p.skills) existentes.add(s.id);
     if (!p.activo) skillsApagadas += p.skills.length;
+    else suspendidas += p.skills.filter((s) => s.suspendida).length;
   }
+  if (leerModo() !== 'ligero') return suspendidas ? notaSuspension({ suspendidas }) : '';
+  skillsApagadas += suspendidas;
   if (!skillsApagadas) return '';
   const siempre = configLigero().siempre.filter((id) => existentes.has(id));
   return notaLigera({ skillsApagadas, siempre });

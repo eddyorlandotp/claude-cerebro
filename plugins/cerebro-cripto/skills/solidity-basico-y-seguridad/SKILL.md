@@ -1,6 +1,8 @@
 ---
 name: solidity-basico-y-seguridad
 description: Antes de escribir o desplegar un contrato Solidity - si hace falta, Foundry (forge, anvil, cast), OpenZeppelin 5.x, reentrancy, oráculos, approvals, front-running, Slither y auditoría. Úsala para smart contract, Solidity, deploy, ERC20, auditar.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Solidity básico y seguridad

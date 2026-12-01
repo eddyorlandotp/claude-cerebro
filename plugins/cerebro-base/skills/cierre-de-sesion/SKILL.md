@@ -1,6 +1,8 @@
 ---
 name: cierre-de-sesion
 description: Cierra una sesión de trabajo sin perder nada - guarda estado en Obsidian o NOTAS.md, prioriza pendientes, deja comandos para retomar y hace commit. Usar cuando digan "ya me voy", "terminamos", "guarda todo", "cierra", "mañana seguimos", wrap up, end session, o el contexto está por llenarse.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Cierre de sesión

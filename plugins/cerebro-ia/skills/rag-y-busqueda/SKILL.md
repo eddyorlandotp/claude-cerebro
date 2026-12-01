@@ -1,6 +1,8 @@
 ---
 name: rag-y-busqueda
 description: Responder con documentos propios (RAG) - cuándo meter todo al contexto, chunking, embeddings, búsqueda híbrida BM25 más vectores, rerank, SQLite, pgvector o Vectorize, citar fuentes y medir recuperación. Usa con RAG, embeddings.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # RAG y búsqueda que sí encuentra

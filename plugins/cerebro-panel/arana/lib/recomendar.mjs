@@ -11,6 +11,13 @@ const ESCALA = 7; // puntaje = 1 - exp(-bm25 / ESCALA)
 export const UMBRAL = 0.6;
 const RELATIVO = 0.72; // una sugerida debe llegar al menos a esta fracción de la mejor
 const CASTIGO_APAGADA = 0.85; // en modo completo una skill apagada debe ganar por más margen
+// Mensajes largos (charla, explicaciones): por puro azar comparten palabras con muchas skills.
+// Ahí solo cuenta si dos conceptos distintos aparecen cerca uno del otro (la intención va junta).
+export const LARGO = 12; // términos distintos a partir de los cuales un mensaje es "largo"
+export const UMBRAL_LARGO = 0.85; // puntaje mínimo en mensajes largos
+const VENTANA = 6; // posiciones (términos) dentro de las que dos conceptos cuentan como cercanos
+// Respuestas cortas que confirman algo ("sí, súbela", "ok dale", "está bien google"): una palabra suelta no basta.
+const RESPUESTA = /^\s*(s[ií]|ok(ay)?|dale|va|vale|sale|listo|ya|est[aá] ?bien|perfecto|claro|de acuerdo|bueno|correcto|exacto|eso)(?=[\s,.;:!¡?¿]|$)/i; // sin \b: con acentos no marca frontera
 
 function pesosDe(skill, prefijo) {
   if (skill.terminos) return skill.terminos;
@@ -46,6 +53,7 @@ function corpus(indice) {
         desc: s.desc ?? '',
         activo: p.activo !== false,
         manual: s.manual === true,
+        suspendida: s.suspendida === true,
         plugin: p.nombre,
         clavePlugin: p.clave ?? p.nombre,
         extras: p.extras ?? null,
@@ -63,7 +71,8 @@ function corpus(indice) {
 
 /** Términos de la consulta con peso: 1 los que escribió el usuario, 0.5 sus sinónimos. */
 function consulta(texto) {
-  const propios = [...new Set(terminos(texto))];
+  const orden = terminos(texto); // en orden y con repetidos: sirve para medir cercanía
+  const propios = [...new Set(orden)];
   const mapa = sinonimos();
   const q = new Map(); // término -> { peso, origen (término original que lo trajo) }
   for (const t of propios) q.set(t, { peso: 1, origen: t });
@@ -78,7 +87,21 @@ function consulta(texto) {
       if (!q.has(s)) q.set(s, { peso: PESO_SINONIMO, origen: t });
     }
   }
-  return { propios, q };
+  const respuesta = RESPUESTA.test(String(texto ?? '')) && propios.length <= 3;
+  return { propios, q, orden, respuesta };
+}
+
+/** Cuántos conceptos distintos caben, a lo mucho, en una ventana de VENTANA términos seguidos del mensaje. */
+function conceptosCercanos(orden, conceptos) {
+  if (conceptos.size < 2) return conceptos.size;
+  let mejor = 1;
+  for (let i = 0; i < orden.length; i++) {
+    if (!conceptos.has(orden[i])) continue;
+    const vistos = new Set();
+    for (let j = i; j < Math.min(orden.length, i + VENTANA); j++) if (conceptos.has(orden[j])) vistos.add(orden[j]);
+    if (vistos.size > mejor) mejor = vistos.size;
+  }
+  return mejor;
 }
 
 /**
@@ -87,12 +110,13 @@ function consulta(texto) {
  */
 export function puntuar(indice, texto) {
   const { docs, df, n, medio } = corpus(indice);
-  const { propios, q } = consulta(texto);
+  const { propios, q, orden, respuesta } = consulta(texto);
   if (!propios.length || !n) return [];
   const salida = [];
   for (const d of docs) {
     let suma = 0;
     const conceptos = new Set();
+    const directos = new Set(); // conceptos que la skill trae tal cual (sin sinónimo ni alias)
     let nombreDirecto = false;
     let nombreSinonimo = false;
     for (const [t, { peso, origen }] of q) {
@@ -102,6 +126,7 @@ export function puntuar(indice, texto) {
       const idf = Math.log(1 + (Math.max(n, 50) - (df.get(t) ?? 0) + 0.5) / ((df.get(t) ?? 0) + 0.5));
       suma += peso * idf * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * d.largo) / medio)));
       conceptos.add(origen);
+      if (peso === 1) directos.add(origen);
       if (d.enNombre.has(t)) {
         if (peso === 1) nombreDirecto = true;
         else nombreSinonimo = true;
@@ -114,7 +139,11 @@ export function puntuar(indice, texto) {
       bruto: suma,
       activo: d.activo,
       manual: d.manual,
+      suspendida: d.suspendida,
       conceptos: conceptos.size,
+      // En charla larga los sinónimos sueltan demasiado: la cercanía se mide solo con palabras tal cual.
+      cercanos: propios.length >= LARGO ? conceptosCercanos(orden, directos) : conceptos.size,
+      respuesta,
       enNombre: nombreDirecto,
       enNombreSinonimo: nombreSinonimo,
       conceptosConsulta: propios.length,
@@ -141,6 +170,8 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     if (c.manual && !incluirManuales) return false;
     // Coincidencia clara: dos conceptos distintos del mensaje, o uno solo si cae en el nombre de la skill
     // (por sinónimo solo cuenta en mensajes cortos, donde no hay más de dónde agarrarse).
+    if (c.respuesta) return c.conceptos >= 2; // "sí, súbela": confirmar no es pedir una skill
+    if (c.conceptosConsulta >= LARGO) return c.cercanos >= 2; // charla larga: dos conceptos juntos
     return c.conceptos >= 2 || c.enNombre || (c.enNombreSinonimo && c.conceptosConsulta <= 2);
   });
   const ligero = modo === 'ligero';
@@ -158,13 +189,15 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
       if (apagadas >= 1 || puntaje < mejorActiva * 0.9) continue;
     }
     // Además del umbral fijo, nada que quede muy por debajo de la mejor.
-    if (puntaje < umbral || puntaje < mejor * RELATIVO) continue;
+    // En charla larga se exige más: ahí casi todo comparte alguna palabra con algo.
+    const piso = c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
+    if (puntaje < piso || puntaje < mejor * RELATIVO) continue;
     const usados = porPlugin.get(c.clavePlugin) ?? 0;
     if (usados >= maxPorPlugin) continue;
     porPlugin.set(c.clavePlugin, usados + 1);
     if (!salida.length) mejor = puntaje;
     if (!c.activo) apagadas++;
-    salida.push({ id: c.id, puntaje, activo: c.activo, desc: c.desc, clavePlugin: c.clavePlugin, extras: c.extras, ruta: c.ruta });
+    salida.push({ id: c.id, puntaje, activo: c.activo, suspendida: c.suspendida === true, desc: c.desc, clavePlugin: c.clavePlugin, extras: c.extras, ruta: c.ruta });
   }
   salida.sort((a, b) => b.puntaje - a.puntaje);
   return salida;
@@ -174,5 +207,5 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
 export function buscar(indice, texto, { k = 5 } = {}) {
   return puntuar(indice, texto)
     .slice(0, k)
-    .map((c) => ({ id: c.id, puntaje: c.puntaje, activo: c.activo, manual: c.manual, desc: c.desc, clavePlugin: c.clavePlugin, extras: c.extras, ruta: c.ruta }));
+    .map((c) => ({ id: c.id, puntaje: c.puntaje, activo: c.activo, manual: c.manual, suspendida: c.suspendida === true, desc: c.desc, clavePlugin: c.clavePlugin, extras: c.extras, ruta: c.ruta }));
 }

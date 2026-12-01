@@ -1,6 +1,8 @@
 ---
 name: solana-fundamentos
 description: Base de Solana para escribir código que no falle - cuentas, lamports, SPL Token vs Token-2022, ATAs, rent, compute units, priority fees, commitment, expiración de blockhash, versioned tx y lookup tables, qué SDK usar (@solana/kit vs web3.js). Úsala al empezar cualquier código Solana.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Solana: fundamentos que Claude suele adivinar mal

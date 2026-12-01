@@ -1,6 +1,8 @@
 ---
 name: minecraft-bedrock-servidor
 description: Servidor de Minecraft Bedrock (BDS) en Linux o Docker itzg - server.properties, puertos NetherNet (TCP 19132 + UDP), allowlist, operadores, servicio systemd, respaldos del mundo sin corromperlo, actualizaciones, consolas. Keywords minecraft, bedrock, BDS, mundo, servidor de juego.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Servidor de Minecraft Bedrock

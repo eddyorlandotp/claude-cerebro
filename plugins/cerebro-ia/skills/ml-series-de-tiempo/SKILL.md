@@ -1,6 +1,8 @@
 ---
 name: ml-series-de-tiempo
 description: Entrenar modelos de señales sobre precios y flujos (el cazador) - etiquetas sin lookahead, walk-forward con hueco, línea base, desbalance, métricas, reentrenar sin sobreajuste, LightGBM/XGBoost/PyTorch en GPU. Usa con modelo, entrenar, ML.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # ML de series de tiempo para señales

@@ -1,6 +1,8 @@
 ---
 name: enviar-transacciones-rapido
 description: Hacer que una tx de Solana aterrice rápido y una sola vez - priority fee, compute budget, simulación, Helius Sender, Jito tips y bundles, reintentos con el mismo blockhash, confirmación e idempotencia (no comprar dos veces). Úsala en bots, landing, tx que no confirma.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Enviar transacciones rápido (y una sola vez)

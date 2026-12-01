@@ -1,6 +1,8 @@
 ---
 name: scraping-responsable
 description: Sacar datos de sitios web sin meterse en problemas - API primero, httpx con selectolax o BeautifulSoup, Playwright solo con JavaScript, robots.txt, términos, límites, sin evadir bloqueos, guardar crudo. Usa con scraping, scraper.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Scraping responsable

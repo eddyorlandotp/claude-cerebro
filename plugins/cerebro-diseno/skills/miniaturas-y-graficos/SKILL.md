@@ -1,6 +1,8 @@
 ---
 name: miniaturas-y-graficos
 description: Miniaturas y gráficos promocionales para YouTube, Roblox y Steam a tamaño oficial, legibles en celular, en lote desde plantillas HTML/SVG a PNG con chequeo de texto desbordado. Usa al decir miniatura, thumbnail, cápsula, ícono.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Miniaturas y gráficos por plantilla

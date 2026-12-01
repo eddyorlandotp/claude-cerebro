@@ -1,6 +1,8 @@
 ---
 name: base-de-datos-practica
 description: Elegir y diseñar la base de datos de un proyecto chico (D1/SQLite, Supabase/Postgres, Turso) - esquema, migraciones versionadas, índices, dinero en enteros, secretos fuera de la base, respaldos y SQL parametrizado. Usa al decir base de datos, tabla, esquema, migración, D1, backup.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Base de datos práctica para proyectos chicos

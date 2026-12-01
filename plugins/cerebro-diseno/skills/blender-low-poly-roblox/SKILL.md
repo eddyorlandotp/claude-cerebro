@@ -1,6 +1,8 @@
 ---
 name: blender-low-poly-roblox
 description: Modelar assets low-poly para Roblox con scripts de Blender sin interfaz (blender --background), revisar triángulos y medidas, colores por vértice o paleta, exportar FBX/glTF a escala e importar en Studio. Usa al decir Blender, mesh, modelo 3D.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Blender low-poly para Roblox, por script

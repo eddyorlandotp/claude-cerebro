@@ -1,6 +1,8 @@
 ---
 name: seo-tecnico
 description: SEO técnico y vistas previas al compartir - title y meta, Open Graph y X cards (link bonito en X y WhatsApp), canonical, sitemap.xml, robots.txt, JSON-LD schema.org, Core Web Vitals, Search Console, SPA vs SSR, con script de revisión. Usa al decir SEO, Google, preview, og:image.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # SEO técnico

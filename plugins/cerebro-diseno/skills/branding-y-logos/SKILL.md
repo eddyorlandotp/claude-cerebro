@@ -1,6 +1,8 @@
 ---
 name: branding-y-logos
 description: Definir la marca en un archivo reutilizable (nombre, tono, colores, tipografía) y hacer logos SVG revisados, con favicon, avatar redondo y banners de X/YouTube a tamaño correcto. Usa al decir marca, logo, branding, favicon.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Branding y logos desde la terminal

@@ -1,6 +1,8 @@
 ---
 name: servidores-mcp-propios
 description: Decidir si conviene un servidor MCP propio, una skill o un script; esqueleto mínimo (Python o TypeScript), herramientas bien descritas, credenciales, prueba con MCP Inspector y registro con claude mcp add. Usa con MCP, servidor MCP.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # MCP propio: cuándo sí, cómo probarlo y registrarlo

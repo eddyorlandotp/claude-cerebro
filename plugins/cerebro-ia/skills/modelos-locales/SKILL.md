@@ -1,6 +1,8 @@
 ---
 name: modelos-locales
 description: Correr LLMs y embeddings en la PC con NVIDIA (RTX 5070, 12 GB) en Arch/CachyOS - Ollama, llama.cpp o vLLM, qué modelo y cuantización cabe en VRAM, contexto, KV cache y local vs API. Usa con Ollama, llama.cpp, GGUF, VRAM.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Modelos locales en la RTX 5070

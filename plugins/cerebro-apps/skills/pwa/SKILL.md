@@ -1,6 +1,8 @@
 ---
 name: pwa
 description: Decidir si una PWA basta en vez de app nativa y hacerla bien - manifest, service worker, instalar en iPhone y Android, push web en iOS, offline y caché sin datos viejos. Usar con PWA, app instalable, agregar a inicio, manifest, service worker.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # PWA: la "app" que muchas veces basta

@@ -1,6 +1,8 @@
 ---
 name: jupiter-swaps-y-comisiones
 description: Swaps con Jupiter Swap API V2 (order/execute vs build), cobrar comisión de plataforma o referido como integrador, slippage, errores, rate limits y API key. Úsala para terminal de trading, bot, quote, swap, fee de integrador, referral, lite-api, Ultra.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Jupiter: swaps y comisiones de integrador (estado nov 2026)

@@ -1,6 +1,8 @@
 ---
 name: apps-moviles-expo
 description: Flujo de app móvil con Expo desde Linux sin Mac y con iPhone - Expo Go vs development build, compilar iOS en la nube (EAS), probar en iPhone, push, deep links a billeteras y SecureStore. Usar al planear o probar una app móvil.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Apps móviles con Expo desde Linux (sin Mac)

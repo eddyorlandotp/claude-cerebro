@@ -1,6 +1,8 @@
 ---
 name: home-assistant
 description: Home Assistant en casa - instalar (HA OS vs Docker), Tuya/Smart Life/Steren (nube vs local), automatizaciones, editar configuración sin romperla, respaldos y acceso remoto seguro. Keywords domótica, smart home, HACS, Marketplace, automation.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Home Assistant sin romper la casa

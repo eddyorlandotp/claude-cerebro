@@ -1,6 +1,8 @@
 ---
 name: aprender-y-estudiar
 description: Claude como tutor que no hace la tarea - explicar con ejemplos, práctica activa, tarjetas Anki importables, resúmenes, plan por fecha de examen y aprender a programar con proyectos. Usa con estudiar, examen, tarea, Anki, explícame.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Aprender y estudiar con Claude

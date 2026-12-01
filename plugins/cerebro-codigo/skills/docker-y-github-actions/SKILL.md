@@ -1,6 +1,8 @@
 ---
 name: docker-y-github-actions
 description: Dockerfile multi-stage mínimo (Node/pnpm, Python/uv), .dockerignore, compose para desarrollo, CI en GitHub Actions (lint+test), deploy con secretos, cachés y errores comunes. Usa con Docker, Dockerfile, compose, GitHub Actions, CI.
+disable-model-invocation: true
+arana: suspendida
 ---
 
 # Docker y GitHub Actions sin sorpresas
