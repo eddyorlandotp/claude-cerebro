@@ -76,6 +76,17 @@ arana leer <id> --seccion "<texto>"   # solo la sección que encaja
 
 La base vive en `biblioteca.db` dentro de la carpeta de datos. Al arrancar una sesión, una vez al día, la araña la pone al día en segundo plano (prioridad baja, sin retrasar el arranque); se apaga con `{ "arana": { "biblioteca": false } }` en `config.json`. Acentos y plurales no importan ("importación" encuentra "importaciones"). Se saltan `.git`, `node_modules`, binarios y archivos de más de 1 MB. Necesita Node 24 o más reciente; en Node viejo estos comandos lo dicen en una línea y el resto de la araña sigue igual. Medido con 15 espejos (≈ 18 mil archivos): primera indexación ≈ 12 s con 8 hilos, re-indexar sin cambios ≈ 1 s, base ≈ 210 MB, cada búsqueda < 100 ms.
 
+## arana citas
+
+Revisa las referencias de un texto antes de entregarlo, en la PC y sin IA, para que Claude no tenga que releer fuentes:
+
+```bash
+arana citas informe.md [--dias 90] [--json]   # o: ... | arana citas -
+arana citas informe.md --red                   # además HEAD/GET a cada URL (máx. 20, 6 a la vez, 8 s)
+```
+
+Marca: archivos o líneas que no existen (`ruta/x.md:123`, `C:\ruta\x.md`, enlaces markdown locales), skills que no están en el índice (`arana leer <id>`, `` `plugin:skill` ``), cifras que no aparecen literal en el archivo citado en esa línea o la siguiente (normaliza miles y coma/punto decimal), y "verificado <mes> <año>" o fechas ISO de hace más de 90 días. Ignora bloques de código. Sin `--red` no toca la red. Sale con 2 si hay problemas.
+
 ## Modo ligero
 
 `arana modo ligero` apaga a nivel usuario todos los plugins menos el núcleo (y los que no cuestan contexto), guardando antes cómo estaban; `arana modo completo` los deja exactamente igual. La araña sigue viendo las skills apagadas (siguen en disco) y se las entrega a Claude por nombre para que las cargue con `arana leer <id>` solo cuando hacen falta.
@@ -85,7 +96,7 @@ Medido en una instalación de prueba con 47 plugins: **10,752 tokens fijos por s
 ## Privacidad
 
 - El servidor escucha solo en `127.0.0.1`, rechaza peticiones que no vayan dirigidas a local y no manda cabeceras CORS.
-- Nada llama a internet ni a ningún modelo. Sin telemetría. La única excepción es `arana espejo agregar|actualizar`, que hace `git clone`/`git pull` de los repos que tú elijas.
+- Nada llama a internet ni a ningún modelo. Sin telemetría. Las únicas excepciones son `arana espejo agregar|actualizar`, que hace `git clone`/`git pull` de los repos que tú elijas, y `arana citas --red`, que pide cada URL del documento (solo la petición, sin datos).
 - Los transcripts se abren en solo lectura. El panel solo escribe en `~/.local/state/cerebro-panel/` (índice de skills, hilos, `eventos.jsonl`, pid, configuración). Los hilos y estados de sesión de más de 30 días se borran solos.
 
 ## Pruebas

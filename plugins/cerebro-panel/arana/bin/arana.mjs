@@ -13,6 +13,7 @@
 //   arana modo ligero|completo|estado
 //   arana espejo listar|agregar <url>|actualizar [nombre]|ruta [carpeta]
 //   arana receta agregar|listar|buscar|quitar   soluciones ya conocidas que la araña susurra
+//   arana citas <archivo|-> [--red]    revisa las referencias de un texto antes de entregarlo
 //   arana hook <Evento>                lo llaman los hooks del plugin (JSON por stdin)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -458,6 +459,31 @@ async function cmdReceta() {
   uso(2);
 }
 
+async function cmdCitas() {
+  const json = bandera('--json');
+  const red = bandera('--red');
+  const diasCrudo = opcion(['--dias'], null);
+  const dias = diasCrudo === null ? undefined : Math.floor(Number(diasCrudo));
+  const fuente = args[1];
+  if (!fuente || (dias !== undefined && !(dias >= 0))) {
+    quejarse('Uso: arana citas <archivo.md|-> [--red] [--dias 90] [--json]');
+    process.exitCode = 2;
+    return;
+  }
+  let texto;
+  try {
+    texto = fs.readFileSync(fuente === '-' ? 0 : fuente, 'utf8');
+  } catch (e) {
+    quejarse(`No pude leer ${fuente}: ${e.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  const { revisarCitas, formatearCitas } = await import('../lib/citas.mjs');
+  const r = await revisarCitas(texto, { cwd: process.cwd(), base: fuente === '-' ? null : path.dirname(path.resolve(fuente)), red, dias });
+  decir(json ? JSON.stringify(r, null, 2) : formatearCitas(r));
+  process.exitCode = r.problemas.length ? 2 : 0;
+}
+
 function uso(codigo = 0) {
   const texto = [
     'arana: la araña de cerebro-panel (local, sin IA)',
@@ -473,6 +499,8 @@ function uso(codigo = 0) {
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
     '  arana receta listar | buscar "<texto>" | quitar <id>',
     '  arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"] [--global]',
+    '  arana citas <archivo.md|-> [--red] [--dias 90] [--json]   revisa archivos:línea, skills, cifras contra su fuente,',
+    '                         fechas viejas y (con --red) URLs; sale con 2 si encuentra problemas',
     '  arana aprender [ver]   recalcula qué sugerencias sirvieron (de las conversaciones guardadas)',
     '  arana hook <Evento>   (uso interno de los hooks)',
   ].join('\n');
@@ -482,7 +510,7 @@ function uso(codigo = 0) {
 
 const COMANDOS = {
   indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
-  biblioteca: cmdBiblioteca,
+  biblioteca: cmdBiblioteca, citas: cmdCitas,
 };
 
 if (comando === 'hook') {
