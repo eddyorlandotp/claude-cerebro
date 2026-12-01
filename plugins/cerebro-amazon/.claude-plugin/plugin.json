@@ -1,0 +1,16 @@
+{
+  "name": "cerebro-amazon",
+  "description": "Vender en Amazon México y EUA: investigar producto con margen real, importar de China a México (aduana, IGI, NOM), FBA, listings, PPC y marca, con calculadoras y datos fechados.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "espanol",
+    "amazon",
+    "fba",
+    "importacion"
+  ]
+}

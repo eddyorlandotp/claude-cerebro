@@ -30,6 +30,7 @@
   --cian-tenue: #2f5d6b;
   --rosa: #ff4f72;
   --ambar: #f0b54a;
+  --amarillo: #e6d35a;   /* tropiezo normal del trabajo de Claude (rosa = falla de nuestro sistema) */
   --cara: #e9f0ef;
 
   --mono: "IBM Plex Mono", ui-monospace, "DejaVu Sans Mono", monospace;
@@ -183,6 +184,7 @@ code { font-family: var(--mono); color: var(--tinta); }
 .pestana .punto { width: 5px; height: 5px; background: var(--tinta-3); opacity: 0.6; }
 .pestana[data-aviso="cian"] .punto { background: var(--cian); opacity: 1; animation: late 900ms steps(2, jump-none) 3; }
 .pestana[data-aviso="rosa"] .punto { background: var(--rosa); opacity: 1; animation: late 900ms steps(2, jump-none) infinite; }
+.pestana[data-aviso="amarillo"] .punto { background: var(--amarillo); opacity: 1; }
 @keyframes late { 0% { opacity: 1; } 100% { opacity: 0.15; } }
 
 /* Banda de conexión perdida: una línea bajo la barra (fila propia de la rejilla). */

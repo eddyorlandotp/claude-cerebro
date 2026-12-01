@@ -11,9 +11,9 @@ export const sale = (k) => 1 - Math.pow(1 - limitar(k, 0, 1), 3);
 export const COLOR = {
   fondo: '#06090b', fondo2: '#0b1013', linea: '#18222a', linea2: '#263540',
   tinta: '#dfe8ea', tinta2: '#8a9aa1', tinta3: '#4d5c64',
-  cian: '#86d5ea', cianTenue: '#2f5d6b', rosa: '#ff4f72', ambar: '#f0b54a', cara: '#e9f0ef',
+  cian: '#86d5ea', cianTenue: '#2f5d6b', rosa: '#ff4f72', ambar: '#f0b54a', amarillo: '#e6d35a', cara: '#e9f0ef',
 };
-const RGB = { cian: '134,213,234', tinta: '223,232,234', tinta2: '138,154,161', tinta3: '77,92,100', rosa: '255,79,114', ambar: '240,181,74', cianTenue: '47,93,107', fondo: '6,9,11', linea2: '38,53,64' };
+const RGB = { cian: '134,213,234', tinta: '223,232,234', tinta2: '138,154,161', tinta3: '77,92,100', rosa: '255,79,114', ambar: '240,181,74', amarillo: '230,211,90', cianTenue: '47,93,107', fondo: '6,9,11', linea2: '38,53,64' };
 /** Color de la paleta con alfa: rgba('cian', 0.4) */
 export const rgba = (nombre, a) => `rgba(${RGB[nombre]},${a})`;
 

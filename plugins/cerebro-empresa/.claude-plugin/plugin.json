@@ -1,0 +1,16 @@
+{
+  "name": "cerebro-empresa",
+  "description": "Dirigir una empresa chica: comunicación profesional con clientes y proveedores (sin emojis), ritmo de CEO con métricas y decisiones, flujo de efectivo y plan de marketing medible.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "espanol",
+    "empresa",
+    "marketing",
+    "ceo"
+  ]
+}

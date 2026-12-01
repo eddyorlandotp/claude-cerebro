@@ -1,0 +1,56 @@
+{
+  "_leeme": "Tarifas de Amazon México verificadas en la página oficial. TODAS incluyen IVA (usa margen.mjs con --tarifas-con-iva si, que es el default). Cambian seguido: Amazon MX las bajó en feb y jun 2026. Si 'verificado' tiene más de 3 meses, vuelve a abrir la fuente antes de decidir una compra.",
+  "fuente": "https://vender.amazon.com.mx/precios",
+  "verificado": "2026-12-01",
+  "version_pagina": "Logística actualizada el 4 de junio de 2026; almacenamiento 15/05/2025",
+  "plan_profesional": {
+    "meses_1_a_12_mxn": 0,
+    "despues_mxn_mes": { "si_ventas_mes_anterior_menor_a_26000": 75, "si_ventas_mes_anterior_26000_o_mas": 600 },
+    "nota": "Promoción de registro; revisar términos vigentes en la fuente."
+  },
+  "cuenta_unificada_mx_us_ca_usd_mes": 39.99,
+  "comision_minima_mxn_por_unidad": 8,
+  "comisiones_por_categoria_pct": {
+    "Electrónicos": 10, "Computadoras": 10, "Oficina": 10,
+    "Hogar y Cocina": 15, "Deportes": 15, "Mascotas": 15, "Bebé": 15, "Muebles": 15, "Jardín": 15,
+    "Ropa": 15, "Calzado": 15, "Joyería": 15, "Todo lo demás": 15,
+    "Herramientas": 15, "Herramientas eléctricas": 12,
+    "Accesorios electrónicos": { "hasta_2000_mxn": 15, "arriba_de_2000_mxn": 8 },
+    "Juguetes": { "hasta_300_mxn": 8, "arriba_de_300_mxn": 15 },
+    "Belleza": { "hasta_200_mxn": 12, "arriba_de_200_mxn": 15 },
+    "Salud": { "hasta_200_mxn": 12, "arriba_de_200_mxn": 15 },
+    "Alimentos": { "hasta_500_mxn": 12, "arriba_de_500_mxn": 15 },
+    "Automotriz": 12, "Industria y Ciencia": 14,
+    "Relojes": { "hasta_5000_mxn": 16, "arriba_de_5000_mxn": 5 },
+    "Accesorios para dispositivos Amazon": 45
+  },
+  "fba": {
+    "_como_se_calcula": "Matriz por unidad: tamaño × peso × banda de precio. Hay una tabla estándar y otra más barata para Salud, Alimentos y Bebidas alcohólicas. Para el peso exacto de tu producto abre la fuente: aquí solo hay ejemplos verificados.",
+    "bandas_de_precio_mxn": ["menos de 150", "150 a 298.99", "299 a 498.99", "499 o más"],
+    "tamanos": { "Sobre": "hasta 38×27×2 cm", "Estándar": "hasta 45×35×20 cm", "Grande": "más que eso" },
+    "ejemplos_tabla_estandar_mxn": {
+      "Estándar 0-100 g": [28.0, 33.0, 50.0, 61.8],
+      "Estándar más de 1 kg (base)": [28.5, 40.0, 60.0, 72.8],
+      "Estándar por cada 0.25 kg extra arriba de 1 kg": "1.15 a 1.75",
+      "Grande 0-1 kg": [32.0, 38.0, 61.0, 75.4]
+    }
+  },
+  "almacenamiento_mxn_por_dm3_mes": {
+    "Estándar": { "enero_a_septiembre": 0.36, "octubre_a_diciembre": 0.53 },
+    "Grande": { "enero_a_septiembre": 0.19, "octubre_a_diciembre": 0.43 },
+    "_como_usarlo": "dm³ = largo×ancho×alto en cm / 1000. Ej. caja 20×15×10 cm = 3 dm³ → 3 × 0.36 = $1.08 por unidad al mes (ene-sep)."
+  },
+  "almacenamiento_largo_plazo_mxn_por_dm3": {
+    "181-210 días": 0.30, "211-240 días": 0.60, "241-270 días": 0.90,
+    "271-300 días": 2.56, "301-330 días": 2.73, "331-365 días": 2.82,
+    "366+ días": "4.76 por dm³ o 2.32 por unidad, lo que sea mayor",
+    "_ojo": "La misma página dice en otra sección 2.07/dm³ después de 271 días: contradicción en la fuente; confirma en Seller Central."
+  },
+  "retiro_mxn_por_unidad_aprox": 10.70,
+  "eliminacion_mxn_por_unidad_aprox": 13.00,
+  "sin_verificar": [
+    "Plan Individual en México (la página solo muestra Profesional)",
+    "Cargo por inventario bajo en México (no aparece en la página)",
+    "Promociones de comisión 0% para vendedores nuevos (solo fuentes secundarias)"
+  ]
+}

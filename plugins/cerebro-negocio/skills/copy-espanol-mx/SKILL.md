@@ -36,7 +36,8 @@ Estructuras (rómpelas):
 - Tríadas automáticas ("rápido, seguro y confiable") → una sola cualidad, demostrada con un dato.
 - Todas las oraciones del mismo largo → mezcla cortas y medianas.
 - Raya larga (—) para todo → usa punto o coma.
-- Emoji al final de cada línea, 🚀✨💡 → máximo 1–2 por texto y solo si el canal lo usa.
+- Emoji al final de cada línea, 🚀✨💡 → en publicaciones de redes, máximo 1–2 y solo si el canal lo usa.
+  **En mensajes a clientes, proveedores o cualquier tercero: ninguno** (ver `cerebro-empresa:comunicacion-profesional`).
 - Listas con negritas tipo "**Velocidad:** …" en un caption → texto corrido.
 - Cierre motivacional ("¡El futuro es ahora!") → cierra con la acción.
 - "¡¡!!" y mayúsculas para emocionar → la emoción la da el dato.
