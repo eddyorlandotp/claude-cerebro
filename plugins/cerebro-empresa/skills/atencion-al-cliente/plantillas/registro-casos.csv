@@ -1,0 +1,3 @@
+id,fecha_recibido,canal,cliente_ref,pedido,tipo,severidad,resumen,responsable,fecha_primera_respuesta,fecha_cierre,resolucion,causa_raiz,arreglo_de_fondo,csat
+C-001,2026-12-01 09:10,correo,cliente-a,P-1001,defecto,2,Llegó con la pieza rota,persona-1,2026-12-01 10:00,2026-12-02 12:00,reposicion,empaque insuficiente,reforzar empaque,5
+C-002,2026-12-01 11:30,mensajeria,cliente-b,P-1002,envio-retrasado,3,Pregunta dónde está su paquete,persona-1,2026-12-01 11:50,2026-12-01 12:10,informacion,paqueteria lenta,revisar paqueteria,4
