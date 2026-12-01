@@ -10,6 +10,8 @@ import { buscarRecetas, avisoDeRecetas, marcarUsadas } from './recetas.mjs';
 
 const MAX_COMPLETO = 230; // caracteres del aviso en modo completo (≈ 60 tokens)
 const MAX_LIGERO = 450; // caracteres del aviso en modo ligero (≈ 120 tokens)
+const ENCAJE_FUERTE = 0.9; // puntaje desde el que la sugerencia pide leer la skill antes de responder
+// // caracteres del aviso en modo ligero (≈ 120 tokens)
 
 const rutaSesion = (sesion) => path.join(dirDatos(), 'sesiones', `${idSeguro(sesion)}.json`);
 
@@ -111,7 +113,11 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
     if (dormidas.length) {
       const items = dormidas.map((r) => `${r.id} — ${descCorta(r.desc, largoDesc)}`);
       const titulo = partes.length ? 'En suspensión' : '[araña] Skills en suspensión que encajan';
-      partes.push(`${titulo} (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}.`);
+      // Encaje fuerte (el pedido es justo el tema de la skill): se dice que se lea antes de responder;
+      // visto en uso real: con "solo si aplican" Claude se saltaba una skill que sí era la del pedido.
+      const fuertes = dormidas.filter((r) => r.puntaje >= ENCAJE_FUERTE).map((r) => r.id.split(':').pop());
+      const pista = fuertes.length ? ` Lee ${fuertes.join(' y ')} antes de responder: es justo el tema del pedido.` : '';
+      partes.push(`${titulo} (cárgalas solo si aplican: corre \`arana leer <id>\`): ${items.join('; ')}.${pista}`);
     }
     if (apagadas.length) partes.push(`${partes.length ? '' : '[araña] '}Apagadas que servirían: ${apagadas.map((r) => r.id).join(', ')}.`);
     return partes.join(' ');
