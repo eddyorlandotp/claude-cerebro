@@ -36,6 +36,8 @@ node "<skill>/scripts/riesgo.mjs" diario datos/diario.csv
 - `forex`: lotes estándar y microlotes; el valor del pip depende del par y de la moneda de la cuenta — confírmalo en
   la plataforma del bróker (en pares con USD al final y cuenta en USD, ~10 por lote estándar).
 - Antes de operar, combina con `probabilidades-de-operacion`: probabilidad razonable + tamaño correcto.
+- ¿El stop es razonable? `datos-de-mercado` (`mercado.mjs resumen`) da ATR y rango diario p50/p80/p95: un stop
+  menor que el rango típico se toca por ruido. Su `backtest` usa estas mismas estadísticas (en R) con costos.
 
 ## Diario de operaciones (sin diario no hay mejora)
 

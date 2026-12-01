@@ -1,0 +1,27 @@
+{
+  "verificado": "2026-12-01",
+  "como_se_verifico": "Cada URL de 'eventos' respondió HTTP 200 el 2026-12-01 al pedirla. Las que bloquean clientes automáticos (403) están en 'sin_verificar' aunque probablemente sean las correctas. Aquí NO hay fechas: búscalas en la fuente el día que las necesites.",
+  "uso": "Antes de un backtest o de una operación de corto plazo, revisa si hay un evento de esta lista en el plazo. 'resumen' muestra los movimientos diarios más grandes con fecha: crúzalos con estos calendarios para saber qué los causó.",
+  "eventos": [
+    { "evento": "Decisión de tasas de la Fed (FOMC)", "afecta": "todo: USD, índices de EUA, oro, cripto, USDMXN", "donde": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "fuente": "sitio oficial de la Reserva Federal" },
+    { "evento": "Decisión de política monetaria de Banxico", "afecta": "USDMXN, EURMXN, acciones de la BMV", "donde": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/anuncios-politica-monetaria-t.html", "fuente": "sitio oficial de Banxico" },
+    { "evento": "Decisión de tasas del BCE", "afecta": "EURUSD, EURMXN, índices europeos", "donde": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html", "fuente": "sitio oficial del BCE" },
+    { "evento": "Decisión del Banco de Inglaterra (MPC)", "afecta": "GBPUSD", "donde": "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates", "fuente": "sitio oficial del Banco de Inglaterra" },
+    { "evento": "Reunión de política monetaria del Banco de Japón", "afecta": "USDJPY, carry trades", "donde": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm", "fuente": "sitio oficial del Banco de Japón" },
+    { "evento": "PIB, ingreso y gasto personal (PCE) de EUA", "afecta": "USD, índices", "donde": "https://www.bea.gov/news/schedule", "fuente": "calendario oficial del BEA" },
+    { "evento": "Inflación (INPC), PIB y empleo de México", "afecta": "USDMXN, BMV", "donde": "https://www.inegi.org.mx/app/calendario/", "fuente": "calendario oficial del INEGI" },
+    { "evento": "Inventarios semanales de petróleo (EIA)", "afecta": "CL=F, BZ=F", "donde": "https://www.eia.gov/petroleum/supply/weekly/schedule.php", "fuente": "calendario oficial de la EIA" },
+    { "evento": "Temporada de resultados trimestrales (earnings)", "afecta": "acciones e índices; tickers grandes mueven al Nasdaq", "donde": "https://www.nasdaq.com/market-activity/earnings", "fuente": "calendario de Nasdaq (confirma la fecha en el sitio de relación con inversionistas de la empresa)" },
+    { "evento": "Vencimientos de opciones de cripto (BTC, ETH)", "afecta": "BTC, ETH alrededor de los viernes de vencimiento grandes", "donde": "https://www.deribit.com/statistics/BTC/options-open-interest", "fuente": "estadísticas de Deribit (interés abierto por fecha de vencimiento)" },
+    { "evento": "Listados, deslistados y cambios de contratos en Binance", "afecta": "el token afectado; funding y liquidez", "donde": "https://www.binance.com/en/support/announcement", "fuente": "anuncios oficiales de Binance (respondió 202)" },
+    { "evento": "Feriados y cierres anticipados de NYSE", "afecta": "acciones de EUA; menor liquidez en forex y cripto", "donde": "https://www.nyse.com/trade/hours-calendars", "fuente": "sitio oficial de NYSE (ver también datos/sesiones.json)" },
+    { "evento": "Feriados de la BMV", "afecta": "acciones .MX, ^MXX", "donde": "https://www.bmv.com.mx/es/Grupo_BMV/Calendario_de_dias_festivos/_rid/662/_mod/TAB_HORARIOS_NEG", "fuente": "sitio oficial de la BMV" }
+  ],
+  "sin_verificar": [
+    { "evento": "Inflación de EUA (CPI) y empleo (nóminas no agrícolas, NFP)", "donde_probable": "https://www.bls.gov/schedule/news_release/cpi.htm y https://www.bls.gov/schedule/news_release/empsit.htm", "motivo": "el BLS respondió 403 a peticiones automáticas; ábrelo en el navegador" },
+    { "evento": "Vencimientos de futuros y opciones de índices (S&P 500, Nasdaq) en CME", "donde_probable": "https://www.cmegroup.com (calendario del producto)", "motivo": "CME respondió 403 a peticiones automáticas" },
+    { "evento": "Desbloqueos de tokens (token unlocks)", "donde_probable": "documentación de tokenomics del proyecto; agregadores como tokenomist.ai", "motivo": "tokenomist.ai respondió 403; los agregadores no son fuente primaria: confirma en el contrato o en la doc del proyecto" },
+    { "evento": "Reportes a la SEC (10-Q, 10-K, 8-K)", "donde_probable": "https://www.sec.gov/edgar/search/", "motivo": "la SEC respondió 403 a peticiones automáticas" },
+    { "evento": "Reuniones de la OPEP+", "donde_probable": "https://www.opec.org", "motivo": "respondió 403 a peticiones automáticas" }
+  ]
+}

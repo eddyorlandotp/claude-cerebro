@@ -1,0 +1,57 @@
+{
+  "verificado": "2026-12-01",
+  "nota": "Horas en la zona indicada. Para convertir a UTC o a CDMX usa la zona (America/New_York, America/Mexico_City): no sumes horas fijas, el horario de verano de EUA mueve la diferencia. CDMX no tiene horario de verano desde 2022 (sin verificar en esta sesión: confírmalo si importa).",
+  "nyse": {
+    "zona": "America/New_York",
+    "sesion_regular": { "abre": "09:30", "cierra": "16:00", "fuente": "https://www.nyse.com/trade/hours-calendars" },
+    "cierre_anticipado": { "hora": "13:00", "dias": ["2026-11-27", "2026-12-24", "2027-11-26"], "fuente": "https://www.nyse.com/trade/hours-calendars" },
+    "feriados": {
+      "2026": { "2026-01-01": "Año Nuevo", "2026-01-19": "Martin Luther King Jr.", "2026-02-16": "Washington's Birthday", "2026-04-03": "Viernes Santo", "2026-05-25": "Memorial Day", "2026-06-19": "Juneteenth", "2026-07-03": "Independencia (observado)", "2026-09-07": "Labor Day", "2026-11-26": "Acción de Gracias", "2026-12-25": "Navidad" },
+      "2027": { "2027-01-01": "Año Nuevo", "2027-01-18": "Martin Luther King Jr.", "2027-02-15": "Washington's Birthday", "2027-03-26": "Viernes Santo", "2027-05-31": "Memorial Day", "2027-06-18": "Juneteenth (observado)", "2027-07-05": "Independencia (observado)", "2027-09-06": "Labor Day", "2027-11-25": "Acción de Gracias", "2027-12-24": "Navidad (observado)" },
+      "fuente": "https://www.nyse.com/trade/hours-calendars (consultado 2026-12-01; también publica 2028)"
+    }
+  },
+  "nasdaq": {
+    "zona": "America/New_York",
+    "sesion_regular": { "abre": "09:30", "cierra": "16:00", "fuente": "sin verificar en esta sesión: se asume igual a NYSE; confirma en https://www.nasdaqtrader.com/trader.aspx?id=calendar" },
+    "feriados": "sin verificar: normalmente coinciden con NYSE; confirma en https://www.nasdaqtrader.com/trader.aspx?id=calendar"
+  },
+  "bmv": {
+    "zona": "America/Mexico_City",
+    "sesion_continua": { "abre": "08:30", "cierra": "15:00", "fuente": "Reglamento/manual operativo de la BMV (https://www.bmv.com.mx/docs-pub/MARCO_NORMATIVO/CTEN_MERMO/) y avisos https://bmv.com.mx/es/mercados/avisos-stc" },
+    "ajuste_horario_verano_eua": { "abre": "07:30", "cierra": "14:00", "fuente": "Avisos de la BMV (https://bmv.com.mx/es/mercados/avisos-stc): la bolsa se recorre una hora mientras EUA está en horario de verano para empatar con Nueva York. Las fechas exactas salen en cada aviso." },
+    "feriados": "https://www.bmv.com.mx/es/Grupo_BMV/Calendario_de_dias_festivos/_rid/662/_mod/TAB_HORARIOS_NEG (la página existe; las fechas no se copiaron aquí)"
+  },
+  "forex": {
+    "zona": "UTC",
+    "semana_observada_en_yahoo": {
+      "primera_vela": "domingo 23:00 UTC o lunes 00:00 UTC (según horario de verano)",
+      "ultima_vela": "viernes 21:00 UTC o 22:00 UTC",
+      "fuente": "Observado en ~100 fines de semana de velas 1h de EURUSD=X y USDMXN=X en Yahoo (dic 2024 – dic 2026). Es lo que trae Yahoo, no un horario oficial: el forex no tiene bolsa central y cada bróker abre y cierra un poco distinto."
+    },
+    "sesiones_por_convencion": {
+      "aviso": "Convención de mercado, no horario oficial de ninguna institución. Úsalas como referencia y mide con 'resumen' (tabla por hora) cuándo se mueve de verdad tu par.",
+      "Sidney": "~21:00–06:00 UTC",
+      "Tokio": "~00:00–09:00 UTC",
+      "Londres": "~07:00–16:00 UTC (08:00–17:00 hora de Londres)",
+      "Nueva York": "~12:00–21:00 UTC (08:00–17:00 hora de Nueva York)",
+      "traslape Londres–Nueva York": "~12:00–16:00 UTC: la mayor liquidez del día por convención",
+      "fuente": "convención; sin fuente oficial"
+    }
+  },
+  "binance_funding": {
+    "zona": "UTC",
+    "horas": ["00:00", "08:00", "16:00"],
+    "intervalo_horas": 8,
+    "fuente": "fundingTime reales de /fapi/v1/fundingRate para BTCUSDT y fundingIntervalHours = 8 en /fapi/v1/fundingInfo, consultados 2026-12-01. Doc: https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History",
+    "ojo": "Algunos contratos usan otro intervalo (fundingInfo lo dice por símbolo). Revisa el tuyo antes de asumir 8 h."
+  },
+  "cripto_spot": { "horario": "24/7", "fuente": "Velas 1h de Binance sin huecos de fin de semana en la base local (2024-12 → 2026-12)" },
+  "sin_verificar": [
+    "Horario y feriados de Nasdaq (se asumen iguales a NYSE).",
+    "Fechas exactas del cambio de horario de la BMV cada año (salen en sus avisos).",
+    "Horario de subasta de apertura/cierre de la BMV (solo lo vi en fuente secundaria).",
+    "Que CDMX siga sin horario de verano.",
+    "Sesiones de forex: son convención."
+  ]
+}

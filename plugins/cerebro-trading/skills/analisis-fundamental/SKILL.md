@@ -48,6 +48,9 @@ suministro, tasas) que ya cambiaron y no separa datos de opinión. Todo número 
 4. Para el peso mexicano: decisiones de Banxico y la Fed, datos de EUA, riesgo político y flujos; la USD/MXN reacciona
    fuerte a sorpresas de política comercial.
 - Fuentes primarias: sitios de los bancos centrales (Banxico, Fed, BCE), INEGI, BLS.
+- Dónde ver fechas de Fed, Banxico, BCE, INEGI, resultados y vencimientos: `datos-de-mercado`
+  (`datos/eventos-que-mueven.json`, URLs oficiales sin fechas). Cómo reaccionó el precio a eventos pasados:
+  `mercado.mjs resumen` (movimientos diarios más grandes con fecha), nunca de memoria.
 
 ## Cómo entregar
 

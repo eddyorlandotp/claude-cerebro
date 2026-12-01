@@ -1,7 +1,7 @@
 // Pruebas sin red: velas sintéticas de caminata aleatoria (sin tendencia).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { azar, armarPool, simular, repasoHistorico, veredicto, velasCsv } from './probabilidad.mjs';
+import { azar, armarPool, simular, repasoHistorico, veredicto, velasCsv, velasLocal, quitarTendencia, tendencia } from './probabilidad.mjs';
 
 const MS = 300e3;
 function caminata(n = 8000, semilla = 7) {
@@ -70,6 +70,52 @@ test('los huecos (cierres de mercado) no entran al pool', () => {
   const p = armarPool(v, MS);
   const total = [...p.values()].reduce((s, l) => s + l.length, 0);
   assert.equal(total, 1);
+});
+
+test('--fuente local: baja a la base solo lo que falta y lee de ahí', async () => {
+  const { abrirDb } = await import('../../datos-de-mercado/scripts/mercado.mjs');
+  const db = await abrirDb(':memory:');
+  const llamadas = [];
+  const fetch = async (url) => {
+    llamadas.push(url);
+    const u = new URL(url);
+    const s = +u.searchParams.get('startTime'), e = +u.searchParams.get('endTime'), lim = +u.searchParams.get('limit');
+    const out = [];
+    for (let t = Math.ceil(s / MS) * MS; t <= e && out.length < lim; t += MS) out.push([t, '100', '101', '99', '100.5', '5']);
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => out };
+  };
+  const ahora = Date.UTC(2026, 10, 30, 12);
+  const v = await velasLocal('BTCUSDT', '5m', { db, fetch, esperar: async () => {}, ahora, dias: 10 });
+  assert.equal(v.length, 10 * 288);
+  assert.deepEqual(Object.keys(v[0]), ['t', 'o', 'h', 'l', 'c']);
+  const antes = llamadas.length;
+  const otra = await velasLocal('BTCUSDT', '5m', { db, fetch, esperar: async () => {}, ahora, dias: 10 });
+  assert.equal(otra.length, v.length);
+  assert.equal(llamadas.length, antes); // segunda vez: nada que bajar
+  db.close();
+});
+
+test('tendencia: con deriva alcista favorece compras; sin tendencia queda simétrico', () => {
+  const r = azar(11);
+  const v = [];
+  let p = 100;
+  for (let i = 0; i < 8000; i++) {
+    const o = p, c = o * (1 + (r() - 0.5) * 0.004 + 0.0004); // deriva de +0.04% por vela
+    v.push({ t: Date.UTC(2026, 9, 1) + i * MS, o, h: Math.max(o, c) * (1 + r() * 0.001), l: Math.min(o, c) * (1 - r() * 0.001), c });
+    p = c;
+  }
+  const pl = armarPool(v, MS);
+  const e = 100;
+  const base = { pool: pl, ms: MS, desde: v[v.length - 1].t, entrada: e, barras: 96, simulaciones: 4000 };
+  const parte = (m) => m.pMeta / (m.pMeta + m.pStop);
+  const compra = simular({ ...base, stop: e * 0.99, meta: e * 1.01 });
+  const venta = simular({ ...base, lado: 'venta', stop: e * 1.01, meta: e * 0.99 });
+  assert.ok(parte(compra) > 0.7 && parte(venta) < 0.3, `con tendencia: compra ${parte(compra)} venta ${parte(venta)}`);
+  const compra0 = simular({ ...base, stop: e * 0.99, meta: e * 1.01, sinTendencia: true });
+  const venta0 = simular({ ...base, lado: 'venta', stop: e * 1.01, meta: e * 0.99, sinTendencia: true });
+  assert.ok(Math.abs(parte(compra0) - 0.5) < 0.07 && Math.abs(parte(venta0) - 0.5) < 0.07, `sin tendencia: compra ${parte(compra0)} venta ${parte(venta0)}`);
+  assert.ok(tendencia(pl) > 0.0003);
+  assert.ok(Math.abs(tendencia(quitarTendencia(pl))) < 1e-12);
 });
 
 test('lee velas de CSV con fecha ISO o milisegundos', () => {

@@ -43,6 +43,9 @@ ubica dónde la idea queda invalidada; no predice.
 - Pruébalo en historia con costos (comisiones, spread, deslizamiento) y en datos que no usaste para diseñarlo.
   Para cripto/Solana ver `senales-y-backtesting` (cerebro-solana); para un plan concreto,
   `probabilidades-de-operacion`.
+- Para probarlo con velas reales sin pegarlas al contexto: `datos-de-mercado` (`mercado.mjs backtest`, con
+  costos y 70/30 dentro/fuera de muestra). Para volatilidad, horas activas y caídas, lee `mercado.mjs resumen`
+  en vez de pedir velas crudas; cita siempre la fecha de la última vela.
 - Desconfía de un setup que solo funciona con parámetros muy exactos (sobreajuste) o con menos de 30 operaciones.
 
 ## Cómo entregar un análisis
