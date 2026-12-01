@@ -1,0 +1,72 @@
+{
+  "_leeme": "Datos legales básicos para un negocio en México verificados el 2026-12-01 contra el texto vigente de las leyes (Cámara de Diputados) y el IMPI. No sustituye a un abogado, notario o corredor público: sirve para preparar preguntas y borradores. Lo no confirmado está en sin_verificar.",
+  "verificado": "2026-12-01",
+  "sociedades": {
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LGSM.doc",
+    "ley": "Ley General de Sociedades Mercantiles, última reforma DOF 20-10-2023; cantidades actualizadas por acuerdo DOF 26-12-2025",
+    "constitucion_general": "Las sociedades se constituyen ante fedatario público (notario o corredor) y así se hacen constar sus modificaciones; la SAS se constituye por el procedimiento electrónico de la ley (art. 5o).",
+    "sas": {
+      "socios": "Una o más personas físicas (art. 260)",
+      "restriccion": "Sus accionistas no pueden a la vez controlar otra sociedad mercantil (art. 260)",
+      "ingresos_maximos_anuales": 7678849.94,
+      "ingresos_nota": "Monto del art. 260 en el texto vigente, que se actualiza cada 1 de enero; si se rebasa, debe transformarse en otro tipo de sociedad.",
+      "constitucion": "En línea en el sistema de la Secretaría de Economía, con estatutos tipo, autorización de denominación y e.firma vigente de todos los accionistas (art. 262)"
+    },
+    "s_de_rl": { "socios_maximo": 50, "articulo": "art. 61", "capital": "partes sociales; lo fija el contrato social (art. 62)" },
+    "sa": { "socios_minimo": 2, "articulo": "art. 89", "capital": "monto mínimo lo fija el contrato social, íntegramente suscrito; al menos 20% exhibido de cada acción pagadera en efectivo (art. 89)" }
+  },
+  "resico": {
+    "personas_fisicas_limite_ingresos": 3500000,
+    "personas_fisicas_articulo": "LISR art. 113-E",
+    "personas_morales_limite_ingresos": 35000000,
+    "personas_morales_articulo": "LISR art. 206 (solo socios personas físicas)",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc"
+  },
+  "cfdi": {
+    "obligacion": "Los comprobantes fiscales se emiten como documentos digitales a través del SAT (CFF art. 29).",
+    "requisitos_clave_art_29A": [
+      "RFC, nombre o razón social y régimen fiscal de quien expide",
+      "Folio y sellos digitales (SAT y emisor)",
+      "Lugar y fecha de expedición",
+      "RFC, nombre o razón social y código postal del domicilio fiscal del receptor, y clave de uso del CFDI",
+      "Sin RFC del receptor: RFC genérico de público en general según reglas del SAT"
+    ],
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/CFF.doc",
+    "fuente_sat_preguntas_cfdi40": "http://omawww.sat.gob.mx/tramitesyservicios/Paginas/documentos/PregFrecCFDIVer4_0.pdf"
+  },
+  "datos_personales": {
+    "ley": "Ley Federal de Protección de Datos Personales en Posesión de los Particulares, publicada DOF 20-03-2025, última reforma DOF 14-11-2025",
+    "autoridad": "Secretaría Anticorrupción y Buen Gobierno (art. 2-XV)",
+    "aviso_de_privacidad_contenido_minimo_art_15": [
+      "Identidad y domicilio del responsable",
+      "Datos personales que se tratarán, identificando los sensibles",
+      "Finalidades, distinguiendo las que requieren consentimiento",
+      "Opciones y medios para limitar uso o divulgación",
+      "Mecanismos y procedimientos para ejercer derechos ARCO",
+      "Cómo se comunicarán cambios al aviso"
+    ],
+    "aviso_simplificado": "Si los datos se obtienen por medios electrónicos se entrega en modalidad simplificada con al menos las fracciones I a IV (art. 16-II).",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LFPDPPP.doc"
+  },
+  "consumidor": {
+    "ley": "Ley Federal de Protección al Consumidor, última reforma DOF 12-12-2025",
+    "precio_total": "Informar de forma notoria el monto total a pagar, con impuestos, comisiones, intereses, seguros y cualquier cargo adicional (art. 7 Bis).",
+    "comercio_electronico": "Art. 76 Bis: confidencialidad de los datos del consumidor, seguridad de la información, dar domicilio físico, teléfonos y medios de reclamación antes de la transacción, evitar prácticas engañosas, entre otras.",
+    "ventas_fuera_del_establecimiento": "Ventas a domicilio, mediatas o indirectas (art. 51): el contrato se perfecciona a los 5 días hábiles y el consumidor puede revocar sin responsabilidad en ese lapso (art. 56). No aplica a perecederos pagados de contado.",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LFPC.doc"
+  },
+  "marca_impi": {
+    "tarifa_solicitud_en_linea": 2813.77,
+    "tarifa_nota": "MXN con IVA incluido, por cada clase, presentando en Marca en línea, según preguntas frecuentes del IMPI. Otra página del IMPI aún muestra una cifra anterior (2,695.18 + IVA): confirma la tarifa vigente antes de pagar.",
+    "fuente": "https://www.gob.mx/impi/acciones-y-programas/temas-de-interes-preguntas-frecuentes-marcas",
+    "fuente_registro": "https://www.gob.mx/impi/documentos/registro-de-marcas"
+  },
+  "sin_verificar": [
+    "Costos de notario o corredor para constituir S.A. o S. de R.L. (varían por plaza y capital): pide cotización.",
+    "Tiempos de resolución de una solicitud de marca en el IMPI y vigencia del registro: no se reabrió la Ley Federal de Protección a la Propiedad Industrial.",
+    "Requisitos de registro de contratos de adhesión ante PROFECO por giro: no se verificó qué giros lo exigen en 2026.",
+    "Obligación y formato de los términos y condiciones de una tienda en línea más allá de los arts. 7 Bis y 76 Bis LFPC.",
+    "Sanciones de la nueva LFPDPPP 2025 y lineamientos de la Secretaría Anticorrupción y Buen Gobierno.",
+    "Cuándo un contrato debe ratificarse ante fedatario (por ejemplo arrendamientos o garantías): depende del contrato y del estado; consúltalo con el abogado."
+  ]
+}

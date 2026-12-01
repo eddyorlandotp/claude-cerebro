@@ -1,0 +1,61 @@
+{
+  "_leeme": "Números y calendario fiscal básico de México verificados el 2026-12-01 contra el texto vigente de LISR, LIVA, CFF, LSS y LFT (Cámara de Diputados), INEGI y DOF. Sirve para que el dueño sepa qué pasa cada mes y qué preguntarle al contador; no sustituye al contador. Cuando la ley dice 'día 17', la RMF a veces da prórrogas o facilidades: confirma con el contador. Lo no confirmado está en sin_verificar.",
+  "verificado": "2026-12-01",
+  "numeros_2026": {
+    "uma_diaria": { "valor": 117.31, "vigente_desde": "2026-02-01", "fuente": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.docx" },
+    "uma_mensual": { "valor": 3566.22, "fuente": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.docx" },
+    "uma_anual": { "valor": 42794.64, "fuente": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.docx" },
+    "salario_minimo_general_diario": { "valor": 315.04, "vigente_desde": "2026-01-01", "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025" },
+    "salario_minimo_frontera_norte_diario": { "valor": 440.87, "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025" },
+    "iva_tasa_general_pct": { "valor": 16, "articulo": "LIVA art. 1o", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc" },
+    "iva_tasa_cero": { "valor": "0% para los actos del art. 2o-A (ej. ciertos alimentos y animales/vegetales no industrializados)", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc" },
+    "isr_personas_morales_pct": { "valor": 30, "articulo": "LISR art. 9", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+    "resico_pf_limite_ingresos": { "valor": 3500000, "articulo": "LISR art. 113-E", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+    "resico_pf_tarifa_mensual": {
+      "articulo": "LISR art. 113-E, tabla mensual: se aplica la tasa al total de ingresos cobrados del mes, sin IVA y sin deducciones",
+      "tramos": [
+        { "hasta_mensual": 25000.0, "tasa_pct": 1.0 },
+        { "hasta_mensual": 50000.0, "tasa_pct": 1.1 },
+        { "hasta_mensual": 83333.33, "tasa_pct": 1.5 },
+        { "hasta_mensual": 208333.33, "tasa_pct": 2.0 },
+        { "hasta_mensual": 3500000.0, "tasa_pct": 2.5 }
+      ],
+      "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc"
+    },
+    "resico_pf_retencion_por_personas_morales_pct": { "valor": 1.25, "articulo": "LISR art. 113-J (sobre el pago sin IVA)", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+    "resico_pm_limite_ingresos": { "valor": 35000000, "articulo": "LISR art. 206", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+    "deduccion_pagos_bancarizados_mayores_a": { "valor": 2000, "articulo": "LISR art. 27-III", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+    "conservacion_contabilidad_anios": { "valor": 5, "articulo": "CFF art. 30", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/CFF.doc" }
+  },
+  "calendario": {
+    "mensual_dia_17_mes_siguiente": [
+      { "obligacion": "Pago provisional de ISR de personas morales", "articulo": "LISR art. 14", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "Pago provisional de ISR de personas físicas con actividad empresarial o profesional", "articulo": "LISR art. 106", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "Pago mensual de ISR en RESICO personas físicas", "articulo": "LISR art. 113-E", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "Declaración y pago mensual de IVA (causado menos acreditable)", "articulo": "LIVA art. 5o-D", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc" },
+      { "obligacion": "Entero de retenciones (ISR de salarios, ISR e IVA retenidos a terceros)", "articulo": "LISR arts. 96 y 113-J; LIVA art. 1o-A", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "DIOT: información de operaciones con proveedores (IVA)", "articulo": "LIVA art. 32-VIII dice día 17; ver sin_verificar sobre facilidades de la RMF", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LIVA.doc" },
+      { "obligacion": "Cuotas obrero-patronales del IMSS del mes anterior", "articulo": "LSS art. 39", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LSS.doc" }
+    ],
+    "anual": [
+      { "obligacion": "Declaración anual de personas morales", "fecha": "dentro de los 3 meses siguientes al cierre del ejercicio (31 de marzo si el ejercicio es calendario)", "articulo": "LISR art. 76-V", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "Declaración anual de personas físicas (incluye RESICO)", "fecha": "abril del año siguiente", "articulo": "LISR arts. 150 y 113-F", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LISR.doc" },
+      { "obligacion": "Pago de PTU a trabajadores", "fecha": "dentro de los 60 días siguientes a la fecha en que deba pagarse el impuesto anual", "articulo": "LFT art. 122", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LFT.doc" },
+      { "obligacion": "Aguinaldo", "fecha": "antes del 20 de diciembre", "articulo": "LFT art. 87", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LFT.doc" }
+    ],
+    "cada_vez": [
+      { "obligacion": "Emitir CFDI por cada ingreso (y CFDI de nómina por cada pago de salario, en la fecha del pago)", "articulo": "CFF art. 29 y 29-A; LISR art. 99-III", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/CFF.doc" },
+      { "obligacion": "Revisar buzón tributario (el SAT notifica por ahí)", "articulo": "CFF art. 17-K", "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/CFF.doc" },
+      { "obligacion": "Opinión de cumplimiento (32-D) cuando la pida un cliente, banco o gobierno; positiva vigente 1 mes en general", "articulo": "CFF art. 32-D; RMF regla 2.1.36", "fuente": "https://www.sat.gob.mx/portal/public/tramites/opinion-del-cumplimiento" }
+    ]
+  },
+  "sin_verificar": [
+    "Facilidad de la RMF 2026 para presentar la DIOT después del día 17 (por ejemplo, al final del mes siguiente): no se verificó la regla vigente.",
+    "Prórroga por sexto dígito numérico del RFC para personas físicas (pagos del día 17): no se verificó para 2026.",
+    "Estímulo de IVA e ISR en la región fronteriza (tasa reducida): depende de decreto y registro; no se verificó vigencia 2026.",
+    "Retención de ISR (10%) e IVA (dos terceras partes) que una persona moral hace a personas físicas por honorarios o arrendamiento fuera de RESICO: el porcentaje viene de LISR y del Reglamento de LIVA; no se extrajo el texto.",
+    "Fechas de pago bimestral de aportaciones Infonavit y RCV: no se verificaron.",
+    "Tablas de ISR de personas físicas (art. 96 y 152) y subsidio al empleo 2026: no se verificaron; las calcula el sistema de nómina o el contador.",
+    "Fecha exacta del día inhábil cuando el 17 cae en fin de semana (art. 12 CFF): no se extrajo el texto."
+  ]
+}
