@@ -89,6 +89,11 @@
       "name": "cerebro-empresa",
       "source": "./plugins/cerebro-empresa",
       "description": "Dirigir una empresa chica: comunicación profesional con clientes y proveedores (sin emojis), ritmo de CEO con métricas y decisiones, flujo de efectivo y plan de marketing medible."
+    },
+    {
+      "name": "cerebro-trading",
+      "source": "./plugins/cerebro-trading",
+      "description": "Trading con números: probabilidad de meta antes que stop con velas reales (cripto, forex, acciones), tamaño de posición y diario, análisis técnico con volumen, fundamental y forex sin estafas."
     }
   ]
 }
