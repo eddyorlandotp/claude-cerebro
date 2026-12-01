@@ -29,6 +29,8 @@ Anota la versión mayor. Ejemplos de la trampa: muchos SDKs reescribieron su API
 
 ## Paso 2. Lee la doc de ESA versión
 
+Antes de buscar en la web o en Context7, corre `arana biblioteca buscar "<tema>" --tipo doc`: los espejos locales responden en milisegundos y casi no gastan tokens. Igual confirma que la versión y la fecha del espejo (`arana espejo listar`) corresponden a lo instalado; si no encaja o está viejo, sigue con esta lista.
+
 Orden de preferencia:
 1. **Context7** (si el MCP `context7` está instalado): `resolve-library-id` con el nombre de la librería, luego `query-docs` con el id y tu pregunta concreta. Incluye la versión en la pregunta.
 2. **Doc oficial** con WebFetch. Prueba primero `<sitio-de-docs>/llms.txt`, que muchas docs publican como índice para LLMs. Si la doc tiene selector de versión, usa la que corresponde.

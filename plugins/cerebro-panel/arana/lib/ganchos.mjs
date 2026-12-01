@@ -283,18 +283,49 @@ export async function antesDeCompactar(entrada) {
   return '';
 }
 
-/** Nota de arranque del modo ligero (≤ ~120 tokens). */
-export function notaLigera({ skillsApagadas, siempre }) {
+/** Media frase sobre la biblioteca local (búsqueda de texto completo en la PC). */
+export const PISTA_BIBLIOTECA = ' Docs y datos locales: `arana biblioteca buscar "<tema>"`.';
+
+/** Nota de arranque del modo ligero (≤ ~130 tokens). */
+export function notaLigera({ skillsApagadas, siempre, biblioteca = false }) {
   let t = `[araña] Modo ligero: hay ${skillsApagadas} skills locales apagadas para ahorrar contexto; en cada mensaje te sugiero las que encajan. ` +
     'Si una tarea podría tener skill y no sugerí nada, corre `arana buscar "<tema>"`. Carga una skill con `arana leer <id>`.';
+  if (biblioteca) t += PISTA_BIBLIOTECA;
   if (siempre.length) t += ` Ten presentes: ${siempre.join(', ')}.`;
   return t;
 }
 
-/** Nota de arranque cuando hay skills en suspensión (≤ ~80 tokens). */
-export function notaSuspension({ suspendidas }) {
+/** Nota de arranque cuando hay skills en suspensión (≤ ~95 tokens). */
+export function notaSuspension({ suspendidas, biblioteca = false }) {
   return `[araña] ${suspendidas} skills están en suspensión (instaladas, sin gastar contexto); te sugiero las que encajan en cada mensaje. ` +
-    'Si una tarea podría tener skill y no sugerí nada, corre `arana buscar "<tema>"`; carga una con `arana leer <id>`.';
+    'Si una tarea podría tener skill y no sugerí nada, corre `arana buscar "<tema>"`; carga una con `arana leer <id>`.' +
+    (biblioteca ? PISTA_BIBLIOTECA : '');
+}
+
+/** ¿Este Node trae node:sqlite sin banderas? (22.13+ / 23.4+; se recomienda 24). Sin cargarlo. */
+function nodeConSqlite() {
+  const [mayor, menor] = process.versions.node.split('.').map(Number);
+  return mayor >= 24 || (mayor === 23 && menor >= 4) || (mayor === 22 && menor >= 13);
+}
+
+/** Una vez al día, en segundo plano: pone al día la biblioteca local (no retrasa el arranque). */
+function indexarBibliotecaSiToca() {
+  try {
+    if (!nodeConSqlite()) return;
+    const ruta = path.join(dirDatos(), 'biblioteca.json');
+    const e = leerJSON(ruta, null) ?? {};
+    const ultima = Math.max(Date.parse(e.lanzada ?? '') || 0, Date.parse(e.indexada ?? '') || 0);
+    if (Date.now() - ultima < 24 * 60 * 60 * 1000) return;
+    escribirJSON(ruta, { ...e, lanzada: new Date().toISOString() });
+    const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'arana.mjs');
+    import('node:child_process').then(({ spawn }) => {
+      const hijo = spawn(process.execPath, [bin, 'biblioteca', 'indexar', '--fondo'], { detached: true, stdio: 'ignore', windowsHide: true });
+      hijo.on('error', () => {});
+      hijo.unref();
+    }).catch(() => {});
+  } catch {
+    // la biblioteca es opcional
+  }
 }
 
 export async function alIniciarSesion(entrada) {
@@ -317,6 +348,8 @@ export async function alIniciarSesion(entrada) {
 
   // Una vez al día, en segundo plano: recalcular qué sugerencias sirvieron (no retrasa el arranque).
   if (leerConfig().arana?.aprender !== false) recalcularAprendizajeSiToca();
+  const biblioteca = leerConfig().arana?.biblioteca !== false && nodeConSqlite();
+  if (biblioteca) indexarBibliotecaSiToca();
 
   // startup | clear: se dice algo solo si hay skills fuera del contexto (apagadas o en suspensión).
   const { leerModo, configLigero } = await import('./modo.mjs');
@@ -332,11 +365,11 @@ export async function alIniciarSesion(entrada) {
   }
   const pista = leerConfig().arana?.recetas === false ? '' : PISTA_RECETAS;
   const juntar = (nota) => [nota, pista].filter(Boolean).join(' ');
-  if (leerModo() !== 'ligero') return juntar(suspendidas ? notaSuspension({ suspendidas }) : '');
+  if (leerModo() !== 'ligero') return juntar(suspendidas ? notaSuspension({ suspendidas, biblioteca }) : '');
   skillsApagadas += suspendidas;
   if (!skillsApagadas) return juntar('');
   const siempre = configLigero().siempre.filter((id) => existentes.has(id));
-  return juntar(notaLigera({ skillsApagadas, siempre }));
+  return juntar(notaLigera({ skillsApagadas, siempre, biblioteca }));
 }
 
 /** Para que Claude guarde lo que costó descubrir y la araña se lo susurre la próxima vez (≈ 60 tokens). */

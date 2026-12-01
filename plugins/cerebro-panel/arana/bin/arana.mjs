@@ -6,6 +6,9 @@
 //   arana recomendar "<texto>" [--json]
 //   arana buscar "<texto>" [-k 5]      como recomendar pero sin umbral
 //   arana leer <id|nombre>             imprime una skill lista para usarse (aunque su plugin esté apagado)
+//   arana leer <id> --indice|--seccion "<texto>"   solo la lista de secciones, o solo la que encaja
+//   arana biblioteca indexar|buscar "<consulta>"|estado   búsqueda de texto completo local (SQLite FTS5)
+//                                      sobre skills, sus datos y los espejos de documentación
 //   arana hilo <transcript> [--md]     resumen extractivo de una sesión
 //   arana modo ligero|completo|estado
 //   arana espejo listar|agregar <url>|actualizar [nombre]|ruta [carpeta]
@@ -141,6 +144,9 @@ async function cmdBuscar() {
 }
 
 async function cmdLeer() {
+  // Se sacan antes de leer $ARGUMENTS (lo que sobra después del id).
+  const verIndice = bandera('--indice');
+  const seccion = opcion(['--seccion'], null);
   const consulta = args[1];
   if (!consulta) return uso(2);
   const { obtenerIndice, buscarSkill, leerFrontmatter } = await import('../lib/indice.mjs');
@@ -167,16 +173,112 @@ async function cmdLeer() {
   const plugin = indice.plugins.find((p) => (p.clave ?? p.nombre) === skill.clavePlugin);
   const raiz = plugin?.raiz ?? skill.dir;
   const datos = path.join(indice.configDir, 'plugins', 'data', String(skill.clavePlugin).replace(/[^A-Za-z0-9_-]/g, '-'));
-  let cuerpo = leerFrontmatter(crudo).cuerpo.replace(/^\s*\n/, '');
-  cuerpo = cuerpo
-    .replaceAll('${CLAUDE_SKILL_DIR}', skill.dir)
-    .replaceAll('${CLAUDE_PLUGIN_ROOT}', raiz)
-    .replaceAll('${CLAUDE_PLUGIN_DATA}', datos);
-  const extra = args.slice(2).join(' ');
-  if (extra) cuerpo = cuerpo.replaceAll('$ARGUMENTS', extra);
+  const sustituir = (t) => {
+    t = t.replaceAll('${CLAUDE_SKILL_DIR}', skill.dir).replaceAll('${CLAUDE_PLUGIN_ROOT}', raiz).replaceAll('${CLAUDE_PLUGIN_DATA}', datos);
+    const extra = args.slice(2).join(' ');
+    return extra ? t.replaceAll('$ARGUMENTS', extra) : t;
+  };
+  const crudoCuerpo = leerFrontmatter(crudo).cuerpo;
+  if (verIndice || seccion !== null) return leerSecciones({ skill, crudo, crudoCuerpo, sustituir, verIndice, seccion });
+  const cuerpo = sustituir(crudoCuerpo.replace(/^\s*\n/, ''));
   decir(`# skill ${skill.id} · carpeta: ${skill.dir}`);
   if (/(^|\s)!`[^`]+`/.test(cuerpo)) decir('(nota: esta skill trae comandos !`...` que aquí no se ejecutan; córrelos tú si hacen falta)');
   decir(cuerpo.trimEnd());
+}
+
+/** `arana leer <id> --indice` (lista de secciones) o `--seccion "<texto>"` (solo lo que encaja). */
+async function leerSecciones({ skill, crudo, crudoCuerpo, sustituir, verIndice, seccion }) {
+  const { seccionesDeSkill, elegirSecciones } = await import('../lib/biblioteca.mjs');
+  const lineas = crudoCuerpo.split('\n');
+  const desplazamiento = Math.max(0, crudo.split(/\r?\n/).length - lineas.length);
+  const secciones = await seccionesDeSkill(lineas, desplazamiento);
+  decir(`# skill ${skill.id} · carpeta: ${skill.dir}`);
+  const indice = () => {
+    decir(`Secciones (lee una con: arana leer ${skill.id} --seccion "<título>"):`);
+    for (const s of secciones) decir(`  L${String(s.linea).padEnd(5)} ${String(s.lineas.length).padStart(4)} líneas  ${s.titulo}`);
+  };
+  if (verIndice) return indice();
+  const elegidas = elegirSecciones(secciones, seccion);
+  if (!elegidas.length) {
+    decir(`(ninguna sección encaja con "${seccion}")`);
+    return indice();
+  }
+  decir(elegidas.map((s) => sustituir(s.lineas.join('\n')).trim()).join('\n\n'));
+}
+
+async function cmdBiblioteca() {
+  const sub = args[1] ?? 'estado';
+  const b = await import('../lib/biblioteca.mjs');
+  if (!['indexar', 'buscar', 'estado'].includes(sub)) return uso(2);
+  if (!(await b.cargarSqlite())) {
+    quejarse(b.SIN_SQLITE);
+    process.exitCode = 1;
+    return;
+  }
+  const { legible } = await import('../lib/espejos.mjs');
+  const comoConstruir = 'Aún no hay biblioteca local. Constrúyela con: arana biblioteca indexar   (tarda unos minutos la primera vez)';
+  if (sub === 'indexar') {
+    let skills = bandera('--skills');
+    let docs = bandera('--docs');
+    if (!skills && !docs) skills = docs = true;
+    // Lanzada por el hook de arranque: prioridad baja para no estorbar al usuario.
+    if (bandera('--fondo')) {
+      try {
+        (await import('node:os')).setPriority(19);
+      } catch {
+        // sin permiso: sigue con la prioridad normal
+      }
+    }
+    const hilos = Math.max(1, Math.min(32, Math.floor(Number(opcion(['--hilos'], b.hilosPorDefecto()))) || 1));
+    const r = await b.indexar({ skills, docs, hilos, cwd: process.cwd() });
+    if (r.ocupado) return decir('Ya hay otra indexación corriendo; espera a que termine.');
+    decir(`Indexé ${r.archivos} archivos nuevos o cambiados (${r.pasajes} pasajes) y quité ${r.quitados}` +
+      `${r.saltados ? `; salté ${r.saltados} de más de 1 MB` : ''}.`);
+    decir(`Total: ${r.totalArchivos} archivos, ${r.totalPasajes} pasajes · ${r.segundos.toFixed(1)} s con ${r.hilos} hilo${r.hilos === 1 ? '' : 's'} · base ${legible(r.bytes)} (${b.rutaDb()})`);
+    return;
+  }
+  if (sub === 'estado') {
+    const e = await b.estado();
+    if (e.sinDb) return decir(comoConstruir);
+    decir(`Biblioteca: ${b.rutaDb()} · ${legible(e.bytes)} · ${e.archivos} archivos · último índice ${e.ultimo ?? '?'}`);
+    for (const t of e.porTipo) decir(`  ${t.tipo.padEnd(6)} ${String(t.pasajes).padStart(7)} pasajes  ${String(t.archivos).padStart(6)} archivos`);
+    if (e.porEspejo.length) decir('Espejos:');
+    for (const m of e.porEspejo) decir(`  ${m.origen.padEnd(34)} ${String(m.pasajes).padStart(7)} pasajes  ${String(m.archivos).padStart(6)} archivos`);
+    return;
+  }
+  const json = bandera('--json');
+  const k = Math.max(1, Math.min(20, Number(opcion(['-k', '--k'], 5)) || 5));
+  const tipo = opcion(['--tipo'], null);
+  const espejo = opcion(['--espejo'], null);
+  if (tipo && !['skill', 'dato', 'doc'].includes(tipo)) {
+    quejarse('--tipo debe ser skill, dato o doc');
+    process.exitCode = 2;
+    return;
+  }
+  const texto = args.slice(2).join(' ').trim();
+  if (!texto) {
+    quejarse('Uso: arana biblioteca buscar "<consulta>" [-k 5] [--tipo skill|dato|doc] [--espejo <nombre>] [--json]');
+    process.exitCode = 2;
+    return;
+  }
+  const r = await b.buscarPasajes(texto, { k, tipo, espejo });
+  if (r.sinDb) {
+    if (json) return decir('[]');
+    decir(comoConstruir);
+    return;
+  }
+  if (json) {
+    decir(JSON.stringify(r.hits.map((h) => ({ tipo: h.tipo, origen: h.origen, seccion: h.seccion, archivo: h.archivo, linea: h.linea, ruta: h.ruta, puntaje: h.puntaje, texto: b.recortarPasaje(h.texto, r.raices) }))));
+    return;
+  }
+  if (!r.raices.length) return decir('(la consulta no tiene palabras buscables)');
+  if (!r.hits.length) return decir('(nada en la biblioteca local encaja; prueba otras palabras o busca en la web)');
+  decir(b.formatearHits(r.hits, r.raices));
+  if (r.hits.some((h) => h.tipo === 'doc')) {
+    const { dirEspejos } = await import('../lib/espejos.mjs');
+    const dir = dirEspejos();
+    if (dir) decir(`\n(rutas de docs relativas a ${dir}${path.sep}<espejo>)`);
+  }
 }
 
 async function cmdHilo() {
@@ -362,7 +464,10 @@ function uso(codigo = 0) {
     '  arana indice [--json]',
     '  arana recomendar "<texto>" [--json] [-k 3]',
     '  arana buscar "<texto>" [-k 5]',
-    '  arana leer <id|nombre>',
+    '  arana leer <id|nombre> [--indice | --seccion "<texto>"]',
+    '  arana biblioteca indexar [--skills] [--docs] [--hilos N]',
+    '  arana biblioteca buscar "<consulta>" [-k 5] [--tipo skill|dato|doc] [--espejo <nombre>] [--json]',
+    '  arana biblioteca estado',
     '  arana hilo <transcript.jsonl> [--md]',
     '  arana modo ligero|completo|estado [--json]',
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
@@ -377,6 +482,7 @@ function uso(codigo = 0) {
 
 const COMANDOS = {
   indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
+  biblioteca: cmdBiblioteca,
 };
 
 if (comando === 'hook') {
