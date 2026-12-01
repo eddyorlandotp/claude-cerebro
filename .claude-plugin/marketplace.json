@@ -84,6 +84,11 @@
       "name": "cerebro-amazon",
       "source": "./plugins/cerebro-amazon",
       "description": "Vender en Amazon México y EUA: investigar producto con margen real, importar de China a México (aduana, IGI, NOM), FBA, listings, PPC y marca, con calculadoras y datos fechados."
+    },
+    {
+      "name": "cerebro-empresa",
+      "source": "./plugins/cerebro-empresa",
+      "description": "Dirigir una empresa chica: comunicación profesional con clientes y proveedores (sin emojis), ritmo de CEO con métricas y decisiones, flujo de efectivo y plan de marketing medible."
     }
   ]
 }
