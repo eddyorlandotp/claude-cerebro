@@ -9,6 +9,7 @@
 //   arana hilo <transcript> [--md]     resumen extractivo de una sesión
 //   arana modo ligero|completo|estado
 //   arana espejo listar|agregar <url>|actualizar [nombre]|ruta [carpeta]
+//   arana receta agregar|listar|buscar|quitar   soluciones ya conocidas que la araña susurra
 //   arana hook <Evento>                lo llaman los hooks del plugin (JSON por stdin)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,7 +72,8 @@ async function correrGancho(evento) {
     const funcion = GANCHOS[evento];
     if (!funcion) return;
     const texto = await funcion(entrada);
-    if (texto) process.stdout.write(texto + '\n');
+    // Texto plano (UserPromptSubmit, SessionStart) o JSON (eventos donde el texto plano no llega a Claude).
+    if (texto) process.stdout.write((typeof texto === 'string' ? texto : JSON.stringify(texto)) + '\n');
   } catch (e) {
     if (process.env.ARANA_DEPURAR) quejarse(`[araña] ${evento}: ${e?.stack ?? e}`);
   }
@@ -304,6 +306,40 @@ async function cmdEspejo() {
   uso(2);
 }
 
+async function cmdReceta() {
+  const r = await import('../lib/recetas.mjs');
+  const sub = args[1];
+  if (sub === 'agregar') {
+    const cuando = opcion(['--cuando'], '');
+    const hacer = opcion(['--hacer'], '');
+    const patron = opcion(['--patron', '--error'], null);
+    const proyecto = bandera('--proyecto') ? process.cwd() : opcion(['--carpeta'], null);
+    const { receta, reemplazo } = r.agregarReceta({ cuando, hacer, patron, proyecto });
+    decir(`${reemplazo ? 'Actualizada' : 'Guardada'} la receta ${receta.id}${receta.proyecto ? ` (solo en ${receta.proyecto})` : ''}: ${receta.hacer}`);
+    return;
+  }
+  if (sub === 'quitar') {
+    const id = args[2];
+    if (!id) return uso(2);
+    decir(r.quitarReceta(id) ? `Quité la receta ${id}.` : `No hay receta ${id}.`);
+    return;
+  }
+  if (sub === 'buscar') {
+    const texto = args.slice(2).join(' ');
+    const lista = r.buscarRecetas(texto, { cwd: process.cwd(), k: 5 });
+    if (!lista.length) decir('Ninguna receta encaja.');
+    for (const { receta: x, por } of lista) decir(`${x.id}  [${por}]  ${x.cuando}  →  ${x.hacer}`);
+    return;
+  }
+  if (!sub || sub === 'listar') {
+    const lista = r.leerRecetas();
+    if (!lista.length) decir('No hay recetas todavía. Guarda una: arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--proyecto]');
+    for (const x of lista) decir(`${x.id}  ${x.creada}  usos ${x.usos ?? 0}${x.proyecto ? '  [' + x.proyecto + ']' : ''}\n    cuando: ${x.cuando}${x.patron ? `  (error: "${x.patron}")` : ''}\n    hacer:  ${x.hacer}`);
+    return;
+  }
+  uso(2);
+}
+
 function uso(codigo = 0) {
   const texto = [
     'arana: la araña de cerebro-panel (local, sin IA)',
@@ -314,6 +350,8 @@ function uso(codigo = 0) {
     '  arana hilo <transcript.jsonl> [--md]',
     '  arana modo ligero|completo|estado [--json]',
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
+    '  arana receta listar | buscar "<texto>" | quitar <id>',
+    '  arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"] [--proyecto]',
     '  arana hook <Evento>   (uso interno de los hooks)',
   ].join('\n');
   (codigo ? quejarse : decir)(texto);
@@ -321,7 +359,7 @@ function uso(codigo = 0) {
 }
 
 const COMANDOS = {
-  indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo,
+  indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta,
 };
 
 if (comando === 'hook') {

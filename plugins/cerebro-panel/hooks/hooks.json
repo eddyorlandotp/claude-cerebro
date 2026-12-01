@@ -66,6 +66,18 @@
           }
         ]
       }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 && node \"${CLAUDE_PLUGIN_ROOT}/arana/bin/arana.mjs\" hook PostToolUseFailure || exit 0",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }
