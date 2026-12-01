@@ -40,12 +40,23 @@ function entorno(configDir) {
   return { ...process.env, CLAUDE_CONFIG_DIR: configDir };
 }
 
+// En Windows `claude` puede ser claude.exe (winget, instalador nativo) o claude.cmd (npm).
+// spawn sin shell no encuentra los .cmd (ENOENT → código 127), así que ahí pasamos por el shell.
+// Los argumentos son ids de plugin y banderas fijas: no llevan espacios ni comillas. Con shell se
+// pasa una sola línea ya armada (Node 24+ avisa DEP0190 si se le da shell: true con lista de argumentos).
+const WIN = process.platform === 'win32';
+const OPC_SHELL = WIN ? { shell: true, windowsHide: true } : {};
+/** [comando, args] para spawn/spawnSync de `claude`, según el sistema. */
+function claudeCon(args) {
+  return WIN ? [['claude', ...args.map((a) => `"${String(a).replace(/"/g, '')}"`)].join(' '), []] : ['claude', args];
+}
+
 function correr(args, configDir, espera = 60000) {
   return new Promise((resolver) => {
     let salida = '';
     let hijo;
     try {
-      hijo = spawn('claude', args, { env: entorno(configDir), stdio: ['ignore', 'pipe', 'pipe'] });
+      hijo = spawn(...claudeCon(args), { env: entorno(configDir), stdio: ['ignore', 'pipe', 'pipe'], ...OPC_SHELL });
     } catch (e) {
       resolver({ codigo: 127, salida: String(e.message) });
       return;
@@ -144,7 +155,7 @@ export async function estadoModo({ configDir, conCostos = true } = {}) {
 }
 
 function cambiar(accion, clave, configDir) {
-  const r = spawnSync('claude', ['plugin', accion, clave, '--scope', 'user'], { env: entorno(configDir), encoding: 'utf8', timeout: 60000 });
+  const r = spawnSync(...claudeCon(['plugin', accion, clave, '--scope', 'user']), { env: entorno(configDir), encoding: 'utf8', timeout: 60000, ...OPC_SHELL });
   return { ok: r.status === 0, salida: ((r.stdout ?? '') + (r.stderr ?? '')).trim() || (r.error ? r.error.message : '') };
 }
 
@@ -206,6 +217,6 @@ export async function aCompleto({ configDir, avisar = () => {} } = {}) {
 }
 
 export function existeClaude() {
-  const r = spawnSync('claude', ['--version'], { encoding: 'utf8', timeout: 15000 });
+  const r = spawnSync(...claudeCon(['--version']), { encoding: 'utf8', timeout: 15000, ...OPC_SHELL });
   return r.status === 0;
 }

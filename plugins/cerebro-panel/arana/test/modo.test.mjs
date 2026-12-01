@@ -57,7 +57,13 @@ if (a[0] === 'plugin' && (a[1] === 'enable' || a[1] === 'disable') && a[3] === '
 process.exit(2);
 `);
   fs.chmodSync(path.join(bin, 'claude'), 0o755);
-  const env = { ...process.env, CLAUDE_CONFIG_DIR: configDir, XDG_STATE_HOME: path.join(base, 'estado'), HOME: base, PATH: `${bin}:${process.env.PATH}` };
+  // En Windows un script sin extensión no se ejecuta: se envuelve en claude.cmd, que además
+  // prueba que modo.mjs encuentra un `claude` instalado como .cmd (npm).
+  if (process.platform === 'win32') fs.writeFileSync(path.join(bin, 'claude.cmd'), '@node "%~dp0claude" %*\r\n');
+  // En Windows la variable se llama `Path`; hay que reemplazar esa misma clave, no agregar otra.
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: configDir, XDG_STATE_HOME: path.join(base, 'estado'), HOME: base };
+  const clavePath = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
+  env[clavePath] = `${bin}${path.delimiter}${process.env[clavePath] ?? ''}`;
   const arana = (...args) => spawnSync(process.execPath, [ARANA, ...args], { encoding: 'utf8', env, cwd: base, timeout: 60000 });
   const activos = () => JSON.parse(fs.readFileSync(path.join(configDir, 'settings.json'), 'utf8')).enabledPlugins;
   return { base, configDir, enabled, arana, activos, datos: path.join(base, 'estado', 'cerebro-panel') };

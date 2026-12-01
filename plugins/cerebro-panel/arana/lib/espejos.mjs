@@ -98,7 +98,7 @@ export function validarUrl(entrada) {
 }
 
 function git(args, opciones = {}) {
-  return spawnSync('git', args, { encoding: 'utf8', timeout: 20 * 60 * 1000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, ...opciones });
+  return spawnSync('git', args, { encoding: 'utf8', timeout: 20 * 60 * 1000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }, ...opciones });
 }
 
 /** Espejos ya descargados en la carpeta configurada. */

@@ -191,7 +191,8 @@ test('CLI: indice, recomendar, buscar, leer e hilo', opciones, () => {
   const leida = correr(e, ['leer', 'cerebro-solana:bot-copy-trading']);
   assert.equal(leida.codigo, 0);
   const primera = leida.salida.split('\n')[0];
-  assert.match(primera, /^# skill cerebro-solana:bot-copy-trading · carpeta: \/.+\/skills\/bot-copy-trading$/);
+  // Ruta absoluta del sistema: /…/skills/x en Linux y macOS, C:\…\skills\x en Windows.
+  assert.match(primera, /^# skill cerebro-solana:bot-copy-trading · carpeta: (?:\/|[A-Za-z]:\\).+[\\/]skills[\\/]bot-copy-trading$/);
   assert.ok(!leida.salida.includes('\n---\n') || !/^---/m.test(leida.salida.split('\n').slice(0, 5).join('\n')));
   assert.ok(!/^name: /m.test(leida.salida.split('\n').slice(0, 6).join('\n')));
   assert.equal(correr(e, ['leer', 'bot-copy-trading']).salida, leida.salida, 'también por nombre suelto');
@@ -221,8 +222,10 @@ test('leer sustituye ${CLAUDE_SKILL_DIR} y ${CLAUDE_PLUGIN_ROOT}', () => {
 
 test('el lanzador bin/arana existe y es ejecutable', () => {
   const lanzador = path.join(RAIZ_PLUGIN, 'bin', 'arana');
-  assert.ok(fs.statSync(lanzador).mode & 0o111);
-  const r = spawnSync(lanzador, ['ayuda'], { encoding: 'utf8' });
+  // Windows no tiene bit de ejecución: ahí Claude Code corre el lanzador con Git Bash.
+  const enWindows = process.platform === 'win32';
+  if (!enWindows) assert.ok(fs.statSync(lanzador).mode & 0o111);
+  const r = enWindows ? spawnSync('bash', [lanzador, 'ayuda'], { encoding: 'utf8' }) : spawnSync(lanzador, ['ayuda'], { encoding: 'utf8' });
   assert.equal(r.status, 0);
   assert.match(r.stdout, /arana leer/);
 });
