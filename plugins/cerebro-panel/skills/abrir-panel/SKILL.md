@@ -11,7 +11,18 @@ El panel es una página local (`http://127.0.0.1:4317`) servida por un programa 
 
 Argumentos que escribió el usuario: `$ARGUMENTS` (pueden venir vacíos; si incluyen el nombre de un monitor o la palabra `demo`, úsalos y no preguntes).
 
-## Pasos
+## En Windows (y macOS)
+
+`abrir.sh` es para Linux. En Windows usa el lanzador de Node, con los **mismos subcomandos y opciones**:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/servidor/abrir.mjs" monitores
+node "${CLAUDE_PLUGIN_ROOT}/servidor/abrir.mjs" abrir --monitor DISPLAY2
+```
+
+Los monitores se llaman `DISPLAY1`, `DISPLAY2`…; el marcado `(principal)` suele ser donde está la terminal. Busca Chrome, Brave y, si no hay, Edge (que viene con Windows), y abre la ventana en el monitor elegido con `--window-position`. Para saber en qué sistema estás: `uname -s` empieza con `MINGW` o `MSYS` en Git Bash de Windows. Esta ruta de Windows **aún no se ha probado en una máquina real**: si la ventana abre en el monitor equivocado o no queda a pantalla completa, dilo tal cual y pídele al usuario que la mueva y pulse `F`; no inventes otra cosa.
+
+## Pasos (Linux)
 
 1. Lista los monitores:
    ```bash

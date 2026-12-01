@@ -33,6 +33,39 @@ RE_DISCO = re.compile(r"^/dev/(?:sd[a-z]|nvme\d|mmcblk\d|vd[a-z]|hd[a-z])")
 
 MAX_BYTES = 5 * 1024 * 1024
 
+# ---- Windows ----
+# Raíz de unidad o carpeta de sistema: C:/  /c  /c/*  /mnt/c  C:/Windows  C:/Users  C:/Program Files
+RE_RAIZ_WIN = re.compile(
+    r"^(?:[A-Za-z]:|/[A-Za-z]|/mnt/[a-z])(?:/(?:Windows|Users|Program Files(?: \(x86\))?|ProgramData))?/?\*?$",
+    re.IGNORECASE,
+)
+_OBJ_WIN = (
+    r"(?:[\"']?(?:[A-Za-z]:[\\/]?(?:(?:Windows|Users|Program Files(?: \(x86\))?|ProgramData)[\\/]?)?\*?"
+    r"|\$HOME|\$env:USERPROFILE|\$env:HOMEPATH|\$env:SystemRoot|\$env:SystemDrive[\\/]?|~[\\/]?\*?|%USERPROFILE%|%SystemRoot%)[\"']?)"
+)
+# Remove-Item (y alias rm, ri, del, erase, rd, rmdir) con -Recurse sobre una raíz, el perfil o el sistema.
+RE_PS_BORRAR = re.compile(
+    r"(?:^|[;|&({]\s*)(?:Remove-Item|ri|rm|del|erase|rd|rmdir)\b(?=[^;|&\n]*\s-(?:Recurse|r)\b)[^;|&\n]*?\s" + _OBJ_WIN + r"(?=\s|$|[;|&)}])",
+    re.IGNORECASE,
+)
+# cmd: rd /s o del /s sobre lo mismo
+RE_CMD_BORRAR = re.compile(
+    r"\b(?:rd|rmdir|del|erase)\b(?=[^;|&\n]*\s/s\b)[^;|&\n]*?\s" + _OBJ_WIN + r"(?=\s|$|[;|&)}])",
+    re.IGNORECASE,
+)
+RE_WIN_DISCO = re.compile(r"\b(?:Format-Volume|Clear-Disk|Remove-Partition|Initialize-Disk)\b|(?:^|[;|&]\s*)format(?:\.com)?\s+[A-Za-z]:", re.IGNORECASE)
+RE_WIN_PREGUNTAR = re.compile(r"\bdiskpart\b|\bReset-ComputerMachinePassword\b|\bbcdedit\b[^;|&\n]*/delete|\bcipher\b[^;|&\n]*/w", re.IGNORECASE)
+
+
+def revisar_windows(comando, res):
+    """Comandos destructivos propios de Windows (PowerShell y cmd). Solo expresiones regulares: barato y sin shlex."""
+    if RE_PS_BORRAR.search(comando) or RE_CMD_BORRAR.search(comando):
+        res.denegar.append("borrado recursivo de una unidad completa, de tu carpeta de usuario o de una carpeta del sistema de Windows")
+    if RE_WIN_DISCO.search(comando):
+        res.denegar.append("formatear o borrar un disco o volumen de Windows")
+    if RE_WIN_PREGUNTAR.search(comando):
+        res.preguntar.append("comando de Windows que toca discos, arranque o borrado irreversible (diskpart, bcdedit /delete, cipher /w)")
+
 
 class Resultado:
     def __init__(self):
@@ -167,6 +200,9 @@ def objetivo_catastrofico(objetivo, cwd):
             t = "~" + t[len(var):]
     t_norm = re.sub(r"/+", "/", t)
     if t_norm in ("/", "/*", "/.", "/..", "~", "~/", "~/*", "~/.", "~/.*"):
+        return True
+    # Windows: raíz de una unidad (C:\, C:/, /c en Git Bash, /mnt/c en WSL) o carpetas del sistema.
+    if RE_RAIZ_WIN.match(t_norm.replace("\\", "/")):
         return True
     if t_norm.rstrip("/*") in (home.rstrip("/"),) and home not in ("", "/"):
         return True
@@ -472,7 +508,8 @@ def analizar(comando, cwd, res, profundidad=0):
 def main():
     try:
         payload = json.loads(sys.stdin.read() or "{}")
-        if not isinstance(payload, dict) or payload.get("tool_name") != "Bash":
+        herramienta = payload.get("tool_name") if isinstance(payload, dict) else None
+        if herramienta not in ("Bash", "PowerShell"):
             return
         comando = (payload.get("tool_input") or {}).get("command")
         if not isinstance(comando, str) or not comando.strip():
@@ -481,7 +518,13 @@ def main():
         if not os.path.isdir(cwd):
             cwd = os.getcwd()
         res = Resultado()
-        analizar(comando, cwd, res)
+        revisar_windows(comando, res)
+        try:
+            # El análisis fino (rm, dd, git add/commit/push) usa sintaxis de bash; en PowerShell las reglas
+            # de git siguen sirviendo. Si no se puede interpretar, se conserva lo que ya encontró lo de arriba.
+            analizar(comando, cwd, res)
+        except Exception:
+            pass
         if res.denegar:
             decision, razon = "deny", res.denegar[0]
         elif res.preguntar:

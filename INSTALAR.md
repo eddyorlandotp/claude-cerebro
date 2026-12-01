@@ -10,6 +10,21 @@
 - No instales nada que no esté en esta lista. No cambies la configuración del usuario fuera de esto.
 - Pregunta solo lo del paso 0. Todo lo demás hazlo sin preguntar, salvo donde un paso diga que necesitas el "sí" del usuario.
 
+## Si estás en Windows (léelo antes del paso 0)
+
+Sabes que estás en Windows si `uname -s` empieza con `MINGW` o `MSYS`, o si tu única herramienta de comandos es PowerShell.
+
+1. **Git para Windows es obligatorio.** Los hooks de estos plugins están escritos para bash; Claude Code en Windows los corre con Git Bash. Sin Git Bash los corre con PowerShell, fallan, y un hook que falla antes de una herramienta puede **bloquear** tus comandos. Comprueba: `git --version` y que tengas herramienta Bash. Si falta, **detente** y pídele al usuario que corra en una terminal `winget install --id Git.Git -e` y reinicie Claude Code. No instales ningún plugin hasta entonces.
+2. **Node 20 o más nuevo** (para la araña y el panel) y **Python 3** (para el guardián): `node --version`, y `python --version` o `py --version`. Ojo: en Windows `python3` puede ser un acceso a la Tienda que no funciona; el guardián ya prueba `python3`, `python` y `py`. Lo que falte, que lo instale el usuario: `winget install --id OpenJS.NodeJS.LTS -e` y `winget install --id Python.Python.3.13 -e` (confirma el id con `winget search Python.Python`).
+3. Usa la herramienta **Bash** (Git Bash) para todos los comandos de este archivo. Las rutas `~` funcionan igual (`~` es `C:\Users\<usuario>`).
+4. Cambios respecto a los pasos de abajo:
+   - **`cerebro-linux`**: instálalo y déjalo apagado (`claude plugin disable cerebro-linux@cerebro --scope user`); es de CachyOS/Hyprland.
+   - **Paso 5b (RTK)**: no uses el script `curl | sh`. Si el usuario dijo que sí: `winget install rtk-ai.rtk`, luego `rtk --version && rtk gain` y `rtk init --help` antes de conectar el hook. RTK en Windows nativo **no está verificado** por este repo: si algo no cuadra, sáltalo y dilo.
+   - **Paso 5d (copias de documentación)**: la lista de unidades sale de `node "$ARANA" espejo ruta` igual que en Linux (verás `C:\`, `D:\`…).
+   - **Paso 6**: en lugar de `pacman`, comprueba `git`, `node`, `python`/`py` y `ffmpeg`; lo que falte: `winget install --id Gyan.FFmpeg -e`. Los servidores de lenguaje: `npm install -g typescript-language-server typescript pyright`.
+   - **El panel** se abre con `/cerebro-panel:abrir-panel`, que en Windows usa `servidor/abrir.mjs` (ruta aún sin probar en una máquina real; ver `plugins/cerebro-panel/docs/PROMPT-LOCAL.md`, sección Windows).
+5. **App de escritorio de Claude**: su pestaña Code lee la misma configuración (`~/.claude`) que la terminal, así que los plugins instalados aquí deberían aparecer ahí en **+ → Plugins → Manage plugins**, en sesiones locales (no en sesiones de WSL ni en la nube). Compruébalo con el usuario al final y repórtalo; no lo des por hecho.
+
 ## Paso 0: preguntas antes de empezar
 
 Hazlas juntas, en un solo mensaje. Si el usuario ya contestó alguna en su mensaje, no la repitas.

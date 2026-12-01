@@ -1,13 +1,13 @@
 {
-  "description": "cerebro-guardia: guardia contra comandos destructivos y secretos en git (fail-open si no hay python3)",
+  "description": "cerebro-guardia: guardia contra comandos destructivos y secretos en git (Linux, macOS y Windows; fail-open si no hay Python)",
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "command -v python3 >/dev/null 2>&1 && python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/guardia.py\" || exit 0",
+            "command": "for p in python3 python py; do if \"$p\" -c \"import sys\" >/dev/null 2>&1; then \"$p\" \"${CLAUDE_PLUGIN_ROOT}/scripts/guardia.py\"; exit $?; fi; done; exit 0",
             "timeout": 30
           }
         ]

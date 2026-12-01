@@ -76,3 +76,16 @@ Escribe `local/telarana/REPORTE.md` (en español, corto, sin datos privados) con
 6. **Qué opina el usuario** de cómo se ve y qué quiere cambiar (pregúntale al final y cítalo).
 
 Después: `node --test` en verde, `claude plugin validate ~/claude-cerebro`, commit en tu rama y `git push -u origin <rama>`. Si el push falla por permisos, no fuerces nada: deja el commit local y dile al usuario que corra `gh auth login` o que suba la rama él. Nunca hagas push a `main` ni force-push.
+
+## 8. Si esta máquina es Windows
+
+Todo lo anterior aplica (cambia `grim` por la captura de Windows y `hyprctl` por lo de abajo). Además, estas piezas se escribieron en Linux y **nunca han corrido en Windows**; pruébalas una por una y corrige lo que falle:
+
+1. **Hooks bajo Git Bash**: confirma que Claude Code usa Git Bash (no PowerShell) para los hooks. Corre `python3 plugins/cerebro-guardia/scripts/probar-guardia-windows.py` (o con `python`/`py`) y `bash plugins/cerebro-guardia/scripts/probar-guardia.sh`. Después compruébalo en vivo: pídele a Claude un comando inofensivo y mira en el transcript o con `claude --debug` que el guardián corrió, y cuánto tarda (prueba tres intérpretes antes de arrancar).
+2. **Herramienta PowerShell**: el guardián asume que su aviso llega con `tool_name: "PowerShell"` y el comando en `tool_input.command`. Compruébalo en un transcript real y corrige `guardia.py` y el `matcher` de `hooks/hooks.json` si los nombres son otros.
+3. **`servidor/abrir.mjs`**: `monitores` (¿lista bien todos, con posiciones correctas en monitores a la izquierda/arriba del principal y con escalado distinto de 100 %?), `abrir --monitor …` (¿encuentra el navegador?, ¿la ventana cae en el monitor pedido y a pantalla completa?), `cerrar` (¿cierra solo la ventana del panel y el servidor?). Si `--window-position` no basta, mueve la ventana con la API de Windows desde PowerShell (`SetWindowPos`) dentro del mismo script.
+4. **La araña**: `arana indice`, `arana recomendar "…"`, `arana modo estado` y la ida y vuelta de `arana modo ligero` / `completo`. `modo.mjs` llama a `claude` con `spawn`: si en esta máquina `claude` es un `.cmd` y no un `.exe`, fallará con código 127; arréglalo (por ejemplo `shell: true` solo en Windows) y agrega prueba.
+5. **Rutas**: la carpeta de datos queda en `%USERPROFILE%\.local\state\cerebro-panel`. Revisa que el vigía encuentre los transcripts en `%USERPROFILE%\.claude\projects`, que las rutas con `\` se muestren bien en el panel (Hilo, Flujo, Actividad) y que `skill_usada` se detecte con rutas de Windows.
+6. **Pruebas**: `node --test`. Las que dependan de `sh`, `df` o rutas de Linux, hazlas portables o sáltalas en Windows con `{ skip: process.platform === 'win32' }` y dilo en el reporte.
+7. **Espejos**: `arana espejo ruta` debe listar `C:\`, `D:\`… con su espacio libre.
+8. **App de escritorio**: comprueba si la pestaña Code de la app de Claude ve los plugins instalados desde la terminal y si ahí corren los hooks (la araña y el guardián). Anota exactamente qué funciona y qué no.

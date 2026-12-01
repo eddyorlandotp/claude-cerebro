@@ -29,7 +29,27 @@ export function leerDf(salida) {
   return unidades.sort((a, b) => b.libre - a.libre);
 }
 
+/**
+ * Unidades con letra en Windows (C:\\, D:\\ …) con su espacio libre, sin programas externos.
+ * `sondear` se puede sustituir en pruebas. SIN VERIFICAR EN WINDOWS REAL.
+ */
+export function unidadesWindows(sondear = (raiz) => fs.statfsSync(raiz)) {
+  const lista = [];
+  for (let c = 67; c <= 90; c++) { // de la C a la Z
+    const punto = `${String.fromCharCode(c)}:\\`;
+    try {
+      const e = sondear(punto);
+      const libre = Number(e.bavail) * Number(e.bsize);
+      if (Number.isFinite(libre) && libre >= 1024 ** 3) lista.push({ punto, libre, tipo: 'unidad' });
+    } catch {
+      // letra sin unidad o unidad sin disco: se salta
+    }
+  }
+  return lista.sort((a, b) => b.libre - a.libre);
+}
+
 export function unidades() {
+  if (process.platform === 'win32') return unidadesWindows();
   const r = spawnSync('df', ['-B1', '--output=target,avail,fstype'], { encoding: 'utf8', timeout: 10000 });
   return r.status === 0 ? leerDf(r.stdout) : [];
 }

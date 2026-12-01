@@ -10,6 +10,7 @@ disable-model-invocation: true
    ```bash
    bash "${CLAUDE_PLUGIN_ROOT}/servidor/abrir.sh" cerrar
    ```
+   En Windows o macOS: `node "${CLAUDE_PLUGIN_ROOT}/servidor/abrir.mjs" cerrar`.
 2. Dile al usuario en una línea lo que imprimió (`Panel detenido.` o `El panel no estaba corriendo.`).
 
 El script solo detiene el proceso cuyo pid guardó al arrancar y que responde como panel en `/salud`, y solo cierra la ventana de navegador que él mismo abrió (la del perfil propio del panel). No toca el navegador del usuario ni ningún otro proceso.

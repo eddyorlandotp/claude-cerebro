@@ -76,3 +76,16 @@ test('CLI espejo: sin carpeta configurada lista unidades; `ruta <dir>` la guarda
   assert.match(mala.stderr, /La URL debe ser https/);
   assert.match(arana('actualizar').stdout, /No hay espejos que actualizar/);
 });
+
+test('unidadesWindows lista solo letras con unidad y al menos 1 GB libre, de mayor a menor', async () => {
+  const { unidadesWindows } = await import('../lib/espejos.mjs');
+  const falso = (raiz) => {
+    if (raiz === 'C:\\') return { bavail: 50_000_000, bsize: 4096 };   // ~190 GB
+    if (raiz === 'D:\\') return { bavail: 400_000_000, bsize: 4096 };  // ~1.5 TB
+    if (raiz === 'E:\\') return { bavail: 1000, bsize: 4096 };         // casi llena
+    throw new Error('sin unidad');
+  };
+  const u = unidadesWindows(falso);
+  assert.deepEqual(u.map((x) => x.punto), ['D:\\', 'C:\\']);
+  assert.ok(u[0].libre > u[1].libre);
+});
