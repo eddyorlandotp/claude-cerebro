@@ -47,6 +47,8 @@ const RE_NUMERO = /(?<![\p{L}\d_])\d(?:[\d.,\u00a0\u202f]*\d)?(?!\p{L})/gu;
 const sinAcentos = (t) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
 /** Ruta de Git Bash (`/c/Users/...`) a ruta de Windows (`c:/Users/...`) cuando se corre en Windows. */
+const ES_DATO = /\.(json|csv|tsv|md|mdx|txt|ya?ml|toml)$/i;
+
 export function deGitBash(ruta, plataforma = process.platform) {
   return plataforma === 'win32' && /^\/[A-Za-z]\//.test(ruta) ? `${ruta[1]}:${ruta.slice(2)}` : ruta;
 }
@@ -234,6 +236,25 @@ export async function revisarCitas(texto, { cwd = process.cwd(), base = null, ho
   const cache = new Map();
   const problema = (linea, tipo, ref, detalle) => problemas.push({ linea, tipo, ref, detalle });
 
+  // Archivos del proyecto (una sola pasada, perezosa; sin .git ni node_modules; tope para no tardar).
+  let listado = null;
+  const arbol = () => {
+    if (listado) return listado;
+    listado = [];
+    const pila = [cwd];
+    while (pila.length && listado.length < 40000) {
+      const dir = pila.pop();
+      let hijos = [];
+      try { hijos = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+      for (const h of hijos) {
+        if (h.name === '.git' || h.name === 'node_modules') continue;
+        const completo = path.join(dir, h.name);
+        if (h.isDirectory()) pila.push(completo);
+        else listado.push(completo.replace(/\\/g, '/'));
+      }
+    }
+    return listado;
+  };
   const abrir = (ref) => {
     const clave = ref;
     if (cache.has(clave)) return cache.get(clave);
@@ -245,6 +266,21 @@ export async function revisarCitas(texto, { cwd = process.cwd(), base = null, ho
         break;
       } catch {
         // probar la siguiente
+      }
+    }
+    // Ruta relativa escrita desde una subcarpeta ("arana/lib/x.mjs" dentro de un plugin): se busca por
+    // terminación en el árbol del proyecto. Una sola coincidencia = es ese archivo.
+    const relativa = !path.isAbsolute(ref) && !/^[A-Za-z]:/.test(ref) && /[\/]/.test(ref);
+    if (!info.existe && relativa) {
+      const cola = '/' + ref.replace(/\\/g, '/').replace(/^\.\//, '');
+      const hallados = arbol().filter((f) => f.endsWith(cola));
+      if (hallados.length === 1) {
+        try {
+          const st = fs.statSync(hallados[0]);
+          info = { existe: true, ruta: hallados[0], dir: st.isDirectory(), tam: st.size, porTerminacion: true };
+        } catch {
+          // desapareció entre el listado y ahora
+        }
       }
     }
     cache.set(clave, info);
@@ -343,6 +379,8 @@ export async function revisarCitas(texto, { cwd = process.cwd(), base = null, ho
     let fuentes = datos.refs.filter((r) => r.info.existe && !r.info.dir);
     if (!datos.refs.length && porLinea[n + 1]?.refs?.length) fuentes = porLinea[n + 1].refs.filter((r) => r.info.existe && !r.info.dir);
     const fechas = fechasDeLinea(l);
+    // Solo tiene sentido contra archivos de datos o texto: en código o imágenes los números son otra cosa.
+    fuentes = fuentes.filter((r) => ES_DATO.test(r.info.ruta ?? r.ref));
     if (fuentes.length) {
       const urls = [...l.matchAll(RE_URL)].map((m) => [m.index, m.index + m[0].length]);
       const limpia = quitarRangos(l, [...urls, ...datos.refs.map((r) => r.rango), ...fechas.map((f) => f.rango)]);
