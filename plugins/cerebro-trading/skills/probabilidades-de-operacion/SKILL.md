@@ -32,8 +32,10 @@ node "<skill>/scripts/probabilidad.mjs" --simbolo BTCUSDT --lado venta --stop 61
 
 - `--entrada` default = último precio; `--barras` = plazo en velas (48 × 5 min = 4 h); `--intervalo 15m|1h` para
   plazos de días; `--json` para guardar el resultado. Datos públicos gratis (Binance, Yahoo); no pide llaves.
-- Memecoins de Solana o tokens sin par en Binance/Yahoo: no hay velas así; usa `senales-y-backtesting`
-  (cerebro-solana) con datos de su DEX, o exporta velas a CSV y usa `--archivo velas.csv` (t,o,h,l,c).
+- Si el símbolo ya está en la base local (`datos-de-mercado`, `mercado.mjs estado`), usa `--fuente local`: lee de
+  ahí y baja solo lo que falte de los últimos 60 días, sin repetir descargas (`--db` para otra base).
+- Memecoins de Solana o tokens sin par en Binance/Yahoo: baja el pool con `datos-de-mercado` (GeckoTerminal,
+  símbolo `solana:<pool>`) y usa `--fuente local --simbolo solana:<pool>`; o `--archivo velas.csv` (t,o,h,l,c).
 
 ## Cómo leer el resultado
 
@@ -41,6 +43,11 @@ node "<skill>/scripts/probabilidad.mjs" --simbolo BTCUSDT --lado venta --stop 61
   la meta debe llegar primero en más de 33% de los casos que tocan un lado; con R 1, en más de 50%.
 - **Veredicto**: compara esa tasa contra el equilibrio. "Casi un volado" o "cerca del equilibrio" = sin ventaja
   estadística por movimiento; "se inclina al stop" = el plan pide algo que el precio rara vez hace en ese plazo.
+- **Dos líneas de Monte Carlo**: "Con la tendencia reciente" usa los movimientos tal cual (hereda si el precio
+  vino bajando o subiendo ~60 días); "Sin tendencia (solo volatilidad)" quita la deriva promedio de cada franja
+  horaria. Si difieren más de 5 puntos, el script lo dice: la ventaja (o desventaja) de un lado viene solo de la
+  tendencia y desaparece si esta cambia. Reporta ambas; no vendas como ventaja lo que es tendencia. El veredicto usa
+  la de tendencia y menciona la neutral; `--sin-tendencia` imprime solo la neutral.
 - **"Ninguno" alto** = el plazo es corto para esas distancias: o el precio decide al final, o hay que ajustar plazo
   o niveles.
 - **Repaso histórico**: si contradice al Monte Carlo, dilo (el mercado de las últimas semanas cambió de carácter).

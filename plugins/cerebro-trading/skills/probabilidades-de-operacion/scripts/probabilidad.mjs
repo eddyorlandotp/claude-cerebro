@@ -22,8 +22,10 @@ const AYUDA = `Uso: node probabilidad.mjs --simbolo X (o --archivo velas.csv) --
   --lado compra|venta  (default compra; venta = corto)
   --barras N         cuántas velas hacia adelante (default 48 = 4 h en velas de 5 min)
   --intervalo 5m|15m|1h   (default 5m)
-  --fuente auto|yahoo|binance  (default auto: termina en USDT/USDC/BUSD → binance)
+  --fuente auto|yahoo|binance|local  (default auto: termina en USDT/USDC/BUSD → binance)
+                     local = base de datos-de-mercado (baja solo lo que falta); --db archivo.db para otra base
   --simulaciones N   (default 10000)   --semilla N (default 19)   --ventana N (default 2)
+  --sin-tendencia    muestra solo la simulación sin la tendencia reciente (default: muestra ambas)
   --json`;
 
 const MS = { '1m': 60e3, '5m': 300e3, '15m': 900e3, '30m': 1800e3, '1h': 3600e3 };
@@ -72,6 +74,22 @@ export async function velasBinance(simbolo, intervalo) {
   return todas.filter((v) => !vistos.has(v.t) && vistos.add(v.t)).sort((a, b) => a.t - b.t);
 }
 
+/**
+ * --fuente local: velas de la base de datos-de-mercado (mercado.db). Antes de leer baja solo lo que falte de
+ * los últimos `dias` días con mercado.mjs (incremental), así repetir el cálculo no vuelve a bajar todo.
+ */
+export async function velasLocal(simbolo, intervalo, { db, ruta, fuente = 'auto', dias = 60, fetch, esperar, ahora = Date.now() } = {}) {
+  const m = await import('../../datos-de-mercado/scripts/mercado.mjs');
+  const base = db ?? (await m.abrirDb(ruta ?? m.rutaPorDefecto()));
+  try {
+    const desde = ahora - dias * 86400e3;
+    const r = await m.bajar(base, { simbolo, intervalo, fuente, desde, fetch, esperar, ahora });
+    return m.leerVelas(base, { simbolo, intervalo, fuente: r.fuente, desde }).map(({ t, o, h, l, c }) => ({ t, o, h, l, c }));
+  } finally {
+    if (!db) base.close();
+  }
+}
+
 /** CSV: t (ms o ISO),o,h,l,c */
 export function velasCsv(texto) {
   const filas = texto.trim().split(/\r?\n/);
@@ -98,7 +116,29 @@ export function armarPool(velas, ms) {
   return pool;
 }
 
-export function simular({ pool, ms, desde, entrada, stop, meta, barras, lado = 'compra', simulaciones = 10000, semilla = 19, ventana = 2 }) {
+/**
+ * Quita la tendencia promedio de cada franja: divide cada movimiento entre la media geométrica del cierre
+ * relativo de su franja (o, h y l por el mismo factor). Queda solo la volatilidad, sin el sesgo de las
+ * últimas semanas.
+ */
+export function quitarTendencia(pool) {
+  const out = new Map();
+  for (const [f, lista] of pool) {
+    const g = Math.exp(lista.reduce((s, x) => s + Math.log(x[3]), 0) / lista.length);
+    out.set(f, lista.map(([o, h, l, c]) => [o / g, h / g, l / g, c / g]));
+  }
+  return out;
+}
+
+/** Tendencia promedio por vela del pool (media geométrica de los cierres relativos − 1). */
+export function tendencia(pool) {
+  let s = 0, n = 0;
+  for (const lista of pool.values()) for (const x of lista) { s += Math.log(x[3]); n++; }
+  return n ? Math.exp(s / n) - 1 : 0;
+}
+
+export function simular({ pool: poolBase, ms, desde, entrada, stop, meta, barras, lado = 'compra', simulaciones = 10000, semilla = 19, ventana = 2, sinTendencia = false }) {
+  const pool = sinTendencia ? quitarTendencia(poolBase) : poolBase;
   const largo = lado !== 'venta';
   const riesgo = largo ? entrada - stop : stop - entrada;
   const recompensa = largo ? meta - entrada : entrada - meta;
@@ -186,7 +226,7 @@ export function veredicto({ pMeta, pStop, R }) {
 
 function leerArgs(argv) {
   const o = {};
-  for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) { const k = argv[i].slice(2); o[k] = k === 'json' || k === 'ayuda' ? true : argv[++i]; }
+  for (let i = 0; i < argv.length; i++) if (argv[i].startsWith('--')) { const k = argv[i].slice(2); o[k] = k === 'json' || k === 'ayuda' || k === 'sin-tendencia' ? true : argv[++i]; }
   return o;
 }
 
@@ -199,7 +239,9 @@ if (principal) {
     const ms = MS[intervalo];
     if (!ms) throw new Error(`intervalo no soportado: ${intervalo}`);
     const fuente = a.archivo ? 'archivo' : a.fuente && a.fuente !== 'auto' ? a.fuente : /USD[TC]$|BUSD$|FDUSD$/.test(a.simbolo) ? 'binance' : 'yahoo';
-    const velas = fuente === 'archivo' ? velasCsv(fs.readFileSync(a.archivo, 'utf8')) : fuente === 'binance' ? await velasBinance(a.simbolo, intervalo) : await velasYahoo(a.simbolo, intervalo);
+    const velas = fuente === 'archivo' ? velasCsv(fs.readFileSync(a.archivo, 'utf8'))
+      : fuente === 'local' ? await velasLocal(a.simbolo, intervalo, { ruta: a.db })
+      : fuente === 'binance' ? await velasBinance(a.simbolo, intervalo) : await velasYahoo(a.simbolo, intervalo);
     if (velas.length < 200) throw new Error(`solo ${velas.length} velas: muy pocas para simular`);
     const pool = armarPool(velas, ms);
     const promedio = [...pool.values()].reduce((s, l) => s + l.length, 0) / Math.max(1, pool.size);
@@ -208,19 +250,31 @@ if (principal) {
     const entrada = a.entrada ? Number(a.entrada) : ultima.c;
     const plan = { pool, ms, velas, desde: ultima.t, entrada, stop: Number(a.stop), meta: Number(a.meta), barras: Number(a.barras ?? 48), lado: a.lado ?? 'compra' };
     if (![plan.stop, plan.meta].every(Number.isFinite)) throw new Error('faltan --stop y --meta');
-    const mc = simular({ ...plan, simulaciones: Number(a.simulaciones ?? 10000), semilla: Number(a.semilla ?? 19), ventana: Number(a.ventana ?? 2) });
+    const opc = { ...plan, simulaciones: Number(a.simulaciones ?? 10000), semilla: Number(a.semilla ?? 19), ventana: Number(a.ventana ?? 2) };
+    const soloNeutral = !!a['sin-tendencia'];
+    const neutral = simular({ ...opc, sinTendencia: true });
+    const mc = soloNeutral ? neutral : simular(opc);
     const hist = repasoHistorico(plan);
     const v = veredicto(mc);
-    const salida = { simbolo: a.simbolo ?? a.archivo, fuente, intervalo, velas: velas.length, ultimaVela: new Date(ultima.t).toISOString(), entrada, stop: plan.stop, meta: plan.meta, barras: plan.barras, lado: plan.lado, montecarlo: mc, historico: hist, veredicto: v.texto };
-    if (a.json) { console.log(JSON.stringify(salida, null, 2)); process.exit(0); }
     const pc = (x) => `${(x * 100).toFixed(1)}%`;
+    const deriva = tendencia(pool);
+    const difiere = !soloNeutral && (Math.abs(mc.pMeta - neutral.pMeta) > 0.05 || Math.abs(mc.pStop - neutral.pStop) > 0.05);
+    const parteNeutral = neutral.pMeta + neutral.pStop > 0 ? neutral.pMeta / (neutral.pMeta + neutral.pStop) : null;
+    const notaTendencia = difiere ? `La ventaja viene de que el precio ha venido ${deriva < 0 ? 'bajando' : 'subiendo'} estas semanas; si la tendencia cambia, desaparece.` : null;
+    const textoVeredicto = soloNeutral ? `${v.texto} (sin tendencia: solo volatilidad)`
+      : `${v.texto}${parteNeutral !== null ? ` Sin tendencia, la meta llegaría primero en ${(parteNeutral * 100).toFixed(0)}%.` : ''}`;
+    const salida = { simbolo: a.simbolo ?? a.archivo, fuente, intervalo, velas: velas.length, ultimaVela: new Date(ultima.t).toISOString(), entrada, stop: plan.stop, meta: plan.meta, barras: plan.barras, lado: plan.lado, tendenciaPorVela: deriva, montecarlo: soloNeutral ? undefined : mc, montecarloSinTendencia: neutral, historico: hist, veredicto: textoVeredicto, notaTendencia };
+    if (a.json) { console.log(JSON.stringify(salida, null, 2)); process.exit(0); }
     const horas = (plan.barras * ms) / 3600e3;
     console.log(`${salida.simbolo} (${fuente}, velas de ${intervalo}, ${velas.length} velas, última ${salida.ultimaVela.slice(0, 16)} UTC)`);
     console.log(`${plan.lado === 'venta' ? 'Venta (corto)' : 'Compra'} en ${entrada}, stop ${plan.stop}, meta ${plan.meta} → R ${mc.R.toFixed(2)} · plazo ${plan.barras} velas (~${horas.toFixed(1)} h)\n`);
-    console.log(`Monte Carlo (${mc.simulaciones} simulaciones, semilla ${mc.semilla}): meta primero ${pc(mc.pMeta)} · stop primero ${pc(mc.pStop)} · ninguno ${pc(mc.pNinguno)}`);
+    console.log(`Monte Carlo (${mc.simulaciones} simulaciones, semilla ${mc.semilla}):`);
+    if (!soloNeutral) console.log(`  Con la tendencia reciente: meta ${pc(mc.pMeta)} · stop ${pc(mc.pStop)} · ninguno ${pc(mc.pNinguno)}`);
+    console.log(`  Sin tendencia (solo volatilidad): meta ${pc(neutral.pMeta)} · stop ${pc(neutral.pStop)} · ninguno ${pc(neutral.pNinguno)}`);
+    if (notaTendencia) console.log(`  ${notaTendencia}`);
     console.log(`  R promedio ${mc.rPromedio.toFixed(2)} · precio al final: 5% ${mc.precio.p5.toPrecision(6)} · mediana ${mc.precio.mediana.toPrecision(6)} · 95% ${mc.precio.p95.toPrecision(6)}`);
     console.log(`Repaso histórico (misma hora del día, mismas distancias): ${hist.intentos} intentos → meta ${hist.meta}, stop ${hist.stop}, ninguno ${hist.ninguno}${hist.rPromedio !== null ? ` · R promedio ${hist.rPromedio.toFixed(2)}` : ''}`);
-    console.log(`\nVEREDICTO: ${v.texto}`);
+    console.log(`\nVEREDICTO: ${textoVeredicto}`);
     console.log('Esto describe cómo se movió el precio en las últimas semanas; no predice noticias ni cambios de régimen. No es recomendación.');
   } catch (e) {
     console.error(`probabilidad.mjs: ${e.message}`);

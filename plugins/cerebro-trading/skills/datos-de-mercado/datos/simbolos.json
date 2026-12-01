@@ -1,0 +1,51 @@
+{
+  "verificado": "2026-12-01",
+  "como_se_verifico": "Cada símbolo de este catálogo se pidió una vez a su endpoint el 2026-12-01 (Binance: klines 1h limit 2; Yahoo: chart range 5d interval 1d; GeckoTerminal: ohlcv hour) y respondió con velas. Los que no respondieran se habrían quitado; respondieron los 58.",
+  "formatos": {
+    "binance": {
+      "regla": "Par pegado en mayúsculas, activo base + activo cotizado: BTCUSDT, ETHUSDC. Sin guion ni diagonal.",
+      "fuente": "https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints (parámetro symbol, ejemplo BNBUSDT)"
+    },
+    "binance-futuros": {
+      "regla": "Igual que spot para perpetuos USDⓈ-M: BTCUSDT. El funding se baja con --fuente binance-futuros --funding.",
+      "fuente": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Kline-Candlestick-Data"
+    },
+    "yahoo": {
+      "regla": "Forex: PAR=X (EURUSD=X, USDMXN=X). Índices: ^ al inicio (^GSPC). Futuros de materias primas: RAÍZ=F (GC=F). Acciones de EUA: ticker solo (AAPL). Bolsa Mexicana: TICKER+SERIE.MX (WALMEX.MX, AMXB.MX). Cripto en Yahoo: BTC-USD.",
+      "fuente": "Formato observado en las respuestas reales de https://query2.finance.yahoo.com/v8/finance/chart/ (API no oficial, sin documentación pública)"
+    },
+    "geckoterminal": {
+      "regla": "red:direccion_del_pool (sin red se asume solana). Es la dirección del POOL, no la del token: búscala en geckoterminal.com o con /api/v2/networks/solana/pools.",
+      "fuente": "https://docs.coingecko.com/reference/pool-ohlcv-contract-address y https://docs.coingecko.com/docs/keyless-public-api"
+    }
+  },
+  "catalogo": {
+    "binance": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "AVAXUSDT", "LINKUSDT", "BTCUSDC"],
+    "binance-futuros": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "BNBUSDT"],
+    "yahoo": {
+      "forex": ["EURUSD=X", "USDMXN=X", "GBPUSD=X", "USDJPY=X", "EURMXN=X", "AUDUSD=X", "USDCAD=X", "USDCHF=X"],
+      "indices": { "^GSPC": "S&P 500", "^NDX": "Nasdaq 100", "^IXIC": "Nasdaq Composite", "^DJI": "Dow Jones", "^RUT": "Russell 2000", "^VIX": "VIX", "^MXX": "S&P/BMV IPC" },
+      "materias_primas": { "GC=F": "oro", "SI=F": "plata", "CL=F": "petróleo WTI", "BZ=F": "petróleo Brent", "NG=F": "gas natural", "HG=F": "cobre" },
+      "acciones_eua": ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "TSLA", "SPY", "QQQ"],
+      "acciones_mexico": ["WALMEX.MX", "AMXB.MX", "GFNORTEO.MX", "CEMEXCPO.MX", "FEMSAUBD.MX", "GMEXICOB.MX", "BIMBOA.MX"],
+      "cripto": ["BTC-USD", "ETH-USD", "SOL-USD"]
+    },
+    "geckoterminal": {
+      "solana:Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE": "SOL / USDC en Orca (el pool con más liquidez de la primera página de pools de Solana el 2026-12-01; solo es un ejemplo de formato)"
+    }
+  },
+  "limites": [
+    { "dato": "Binance spot klines: máximo 1000 velas por petición, peso 2", "fuente": "https://developers.binance.com/docs/binance-spot-api-docs/rest-api/market-data-endpoints" },
+    { "dato": "Binance futuros klines: máximo 1500 por petición; peso 5 entre 500 y 1000 (el script usa 1000)", "fuente": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Kline-Candlestick-Data" },
+    { "dato": "Binance funding: máximo 1000 por petición; con limit mayor a 200 comparte 100 peticiones/5 min por IP", "fuente": "https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Get-Funding-Rate-History" },
+    { "dato": "Binance 429 = exceso de peticiones; 418 = IP bloqueada (de 2 minutos a 3 días); Retry-After dice cuántos segundos esperar", "fuente": "https://developers.binance.com/docs/binance-spot-api-docs/rest-api/limits" },
+    { "dato": "Yahoo: 1m solo los últimos ~30 días, 5m y 15m ~60 días, 1h ~730 días; 1d trae décadas. No da 4h.", "fuente": "Probado contra la API el 2026-12-01 (respuesta 422 'The requested range must be within the last…' al pasarse)" },
+    { "dato": "GeckoTerminal sin llave: ~5 llamadas/min (dinámico, compartido por IP); OHLCV máximo 1000 por petición; solo los últimos 180 días (401 si pides más)", "fuente": "https://docs.coingecko.com/docs/keyless-public-api ; https://docs.coingecko.com/reference/pool-ohlcv-contract-address ; el límite de 180 días se vio en la respuesta 401 real del 2026-12-01" }
+  ],
+  "sin_verificar": [
+    "Que los símbolos sigan cotizando después de 2026-12-01 (pueden deslistarse o cambiar de serie en la BMV).",
+    "El límite exacto de peticiones por minuto de Yahoo: no está publicado; el script espera 1 s entre peticiones.",
+    "La documentación de CoinGecko se contradice en el límite sin llave (otra página decía 30/min); el script usa 12 s entre peticiones.",
+    "Que la vela 1d de Yahoo para acciones represente la sesión regular completa (Yahoo no documenta su API)."
+  ]
+}
