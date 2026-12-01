@@ -16,6 +16,9 @@ const CASTIGO_APAGADA = 0.85; // en modo completo una skill apagada debe ganar p
 // Ahí solo cuenta si dos conceptos distintos aparecen cerca uno del otro (la intención va junta).
 export const LARGO = 12; // términos distintos a partir de los cuales un mensaje es "largo"
 export const UMBRAL_LARGO = 0.85; // puntaje mínimo en mensajes largos
+// Nombres de plugin que son palabras comunes: nombrarlas en una charla no dice que se quiera ese plugin.
+const TEMA_GENERICO = new Set(terminos('base skills skill panel web codigo code apps app vida casa ia dev plugin plugins document documentos setup management official tools negocio empresa diseno guardia juegos linux review report session creator simplifier feature security guidance frontend design server api'));
+const UMBRAL_TEMA = 0.5; // puntaje mínimo cuando el mensaje nombra el tema del plugin
 const MIN_HISTORIA = 12; // términos previos necesarios para juzgar si un tema es nuevo en la conversación
 const DISTINTIVO = 0.03; // una palabra es distintiva si aparece en ≤ 3% de las skills (mínimo 3)
 const VENTANA = 6; // posiciones (términos) dentro de las que dos conceptos cuentan como cercanos
@@ -63,6 +66,7 @@ function corpus(indice) {
         ruta: s.ruta ?? null,
         enNombre: new Set(terminos(s.nombre ?? '')),
         tema: new Set([...terminos(s.nombre ?? ''), ...terminos(String(p.nombre ?? '').replace(/^cerebro-/, ''))]),
+        temaPlugin: new Set(terminos(String(p.nombre ?? '').replace(/^cerebro-/, '')).filter((t) => !TEMA_GENERICO.has(t))),
         pesos,
         largo,
       });
@@ -160,6 +164,8 @@ export function puntuar(indice, texto, { historia = null } = {}) {
       distintivos: directos.size,
       // palabras del mensaje que están en el nombre de la skill o de su plugin
       enTema: propios.filter((t) => d.tema.has(t)).length,
+      // el mensaje nombra el tema del plugin ("trading", "amazon"): señal fuerte de que sus skills aplican
+      enPlugin: propios.filter((t) => d.temaPlugin.has(t)).length,
       temaConocido,
       respuesta,
       enNombre: nombreDirecto,
@@ -196,6 +202,8 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
       // abrirlo pide más evidencia: dos palabras del nombre de la skill o de su plugin ("roblox" y "linux"), o una
       // y tres conceptos juntos. Así "márcalo en rojo" no trae Roblox a un chat sobre el panel.
       if (conContexto && c.temaConocido === false) return c.cercanos >= 2 && (c.enTema >= 2 || (c.enTema >= 1 && c.cercanos >= 3));
+      // Nombrar el tema del plugin y tocar otro concepto de la skill basta, aunque no estén juntos.
+      if (c.enPlugin >= 1) return true;
       return c.cercanos >= 2;
     }
     return c.conceptos >= 2 || c.enNombre || (c.enNombreSinonimo && c.conceptosConsulta <= 2);
@@ -218,7 +226,7 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     }
     // Además del umbral fijo, nada que quede muy por debajo de la mejor.
     // En charla larga se exige más: ahí casi todo comparte alguna palabra con algo.
-    const piso = c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
+    const piso = c.enPlugin >= 1 ? Math.min(umbral, UMBRAL_TEMA) : c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
     if (puntaje < piso || puntaje < mejor * RELATIVO) continue;
     const usados = porPlugin.get(c.clavePlugin) ?? 0;
     if (usados >= maxPorPlugin) continue;
