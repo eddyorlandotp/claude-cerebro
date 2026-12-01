@@ -143,6 +143,17 @@ test('casos reales: un tema que nunca salió en la conversación pide más evide
   assert.ok(pide.includes('cerebro-juegos:roblox-en-linux-con-rojo'), pide.join(', '));
 });
 
+test('casos reales: nombrar el tema del plugin en un mensaje largo trae sus skills', opciones, () => {
+  const { configDir, base } = configConRepo();
+  const indice = construirIndice({ configDir, cwd: base });
+  // Mensaje real: largo, de plática, y solo dice "trading" una vez.
+  const p = 'Ok, dale una revisada. Este proyecto ya lo llevaba a cabo. Te puse ahorita el modelo más alto. Quiero que des razones, quiero que veas. Si tienes que cambiar el enfoque, tú hazlo. Porque el primer día nos fue medio meh. Quiero ganancias. Y con todo esto del trading también te instalé unas nuevas skills y bases de datos que puedes leer.';
+  const ids = recomendar(indice, p).map((r) => r.id);
+  assert.ok(ids.some((id) => id.startsWith('cerebro-trading:')), ids.join(', ') || '(nada)');
+  // Palabras comunes que también son nombre de plugin ("base", "skills") no cuentan como tema.
+  assert.ok(!ids.includes('cerebro-base:arrancar-proyecto'), ids.join(', '));
+});
+
 test('casos reales: plugin apagado', opciones, () => {
   const { configDir, base } = configConRepo({ apagados: ['cerebro-diseno', 'cerebro-juegos'] });
   const indice = construirIndice({ configDir, cwd: base });
