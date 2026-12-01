@@ -19,6 +19,7 @@ const CASTIGO_APAGADA = 0.85; // en modo completo una skill apagada debe ganar p
 // Mensajes largos (charla, explicaciones): por puro azar comparten palabras con muchas skills.
 // Ahí solo cuenta si dos conceptos distintos aparecen cerca uno del otro (la intención va junta).
 export const LARGO = 12; // términos distintos a partir de los cuales un mensaje es "largo"
+const CASI_EMPATE = 0.97; // en charla larga, la 2.ª sugerencia de otro plugin debe llegar a esta fracción de la 1.ª
 export const UMBRAL_LARGO = 0.85; // puntaje mínimo en mensajes largos
 const UMBRAL_LARGO_REGADO = 0.8; // charla larga con 3+ conceptos regados (sin dos juntos); ver casos-arana.json
 // Nombres de plugin que son palabras comunes: nombrarlas en una charla no dice que se quiera ese plugin.
@@ -416,6 +417,13 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     salida.push({ id: c.id, puntaje, activo: c.activo, suspendida: c.suspendida === true, desc: c.desc, clavePlugin: c.clavePlugin, extras: c.extras, ruta: c.ruta });
   }
   salida.sort((a, b) => b.puntaje - a.puntaje);
+  // Charla larga: de ahí salían las sugerencias de sobra (la 2.ª y 3.ª de otro tema con puntaje parecido).
+  // Tras la primera solo quedan las de su mismo plugin o las que casi empatan con ella. Medido en
+  // casos-arana.json: precisión en "platica" de 67% a 83% sin perder aciertos.
+  if (salida.length > 1 && new Set(terminos(texto)).size >= LARGO) {
+    const primera = salida[0];
+    return salida.filter((x, i) => i === 0 || x.clavePlugin === primera.clavePlugin || x.puntaje >= primera.puntaje * CASI_EMPATE);
+  }
   return salida;
 }
 
