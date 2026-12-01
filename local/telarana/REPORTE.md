@@ -103,3 +103,43 @@ Otras decisiones suyas en esta sesión: el modo por defecto debe ser **completo*
 ## Capturas
 
 `capturas/<monitor>-<n>-<momento>.png`, todas con `--demo`: `1-reposo`, `2-arana-entregando`, `3-mitad-de-turno`, `4-error`, `5-espera`, `6-dos-zonas-minimizadas`, `7-todo-minimizado`, para `ultrawide-3440x1440` y `vertical-1440x2560`.
+
+---
+
+## 7. Windows 11 (sección 8 de PROMPT-LOCAL)
+
+Máquina: Windows 11 Pro, Git Bash (MINGW64), Node 26.13.1, Claude Code 2.1.332 instalado con winget (`claude.exe`), Python solo como `py` (`python3` y `python` son los atajos de la Microsoft Store). Dos monitores: 3440x1440 principal y 2560x1440 a la izquierda. Probado desde la pestaña Code de la app de escritorio, el 30 nov 2026.
+
+| # | Pieza | Resultado |
+|---|---|---|
+| 1 | Hooks bajo Git Bash | **Funciona.** La app corre los hooks con Git Bash. `probar-guardia-windows.py` pasa 19/19 con `py`. En vivo, `git add .env` en un repo de prueba quedó **bloqueado** por el guardián. El hook tarda ~350 ms por comando: ~240 ms se van en probar `python3` y `python` (atajos de la Store) antes de llegar a `py`; solo `py` tarda ~110 ms. `probar-guardia.sh` falla 48 casos porque llama `python3` directo (el atajo de la Store), no por el guardián. |
+| 2 | Herramienta PowerShell | **Confirmado** en un transcript real: `"name":"PowerShell","input":{"command":…}`. El `matcher: "Bash\|PowerShell"` y `guardia.py` ya son correctos. |
+| 3 | `servidor/abrir.mjs` | **Funciona.** `monitores` lista los dos con la posición correcta (el de la izquierda en `-2560,0`). `abrir --monitor DISPLAY2 --ventana` encontró Edge (no hay Chrome ni Brave) y la ventana cayó exactamente en `x=-2560 y=0 2560x1440` (medido con `GetWindowRect`); no hizo falta `SetWindowPos`. `cerrar` cerró solo esa ventana (su pid) y detuvo el servidor. Sin probar: monitores con escalado distinto de 100 % y `--start-fullscreen`. |
+| 4 | La araña | **Funciona.** `indice`, `recomendar`, `modo estado` (≈ 0.9 s). Ida y vuelta real `modo ligero` (30 apagados, 812 tokens fijos, 16 s) → `modo completo` (30 restaurados, 18 s): `enabledPlugins` quedó **idéntico** al respaldo previo. Los hooks UserPromptSubmit de la araña corren en vivo en la app (se vio su sugerencia de skills). |
+| 5 | Rutas | Datos en `%USERPROFILE%\.local\state\cerebro-panel`. El vigía encuentra los transcripts en `%USERPROFILE%\.claude\projects`. **Había 3 fallas** con rutas `\` (ver abajo), corregidas. |
+| 6 | Pruebas | `node --test` en `plugins/cerebro-panel`: **101/101** (antes 91/96). Nada se saltó en Windows: lo que fallaba se hizo portable. |
+| 7 | Espejos | `unidades()` lista `D:\`, `C:\` y `E:\` con su espacio libre. Las 15 copias se bajaron a `E:\espejos-docs`. **Problema encontrado:** Git for Windows trae git-lfs, y la copia de Roblox bajó ~21 GB de imágenes LFS; corregido (ver abajo), falta rehacer esa copia. |
+| 8 | App de escritorio | La pestaña Code ve los plugins instalados desde la terminal (skills, agentes y servidores MCP disponibles en la sesión). Hooks: guardián y araña corren; RTK también (`rtk gain` registra ahorro). Matiz: con la app en **modo auto**, un `ask` del guardián (force-push a main) no mostró confirmación; el `deny` sí bloquea siempre. |
+
+### Cambios de esta pasada
+
+- `arana/lib/modo.mjs`: en Windows `claude` puede ser `.cmd` (npm) y `spawn` sin shell no lo encuentra (código 127). Ahora en win32 se llama con `shell: true` y una sola línea ya armada con los argumentos entre comillas (así Node 24+ no avisa `DEP0190`). Linux/macOS sin cambio.
+- `arana/lib/espejos.mjs`: `GIT_LFS_SKIP_SMUDGE=1` al clonar y actualizar: las copias son de documentación y no deben bajar binarios LFS.
+- `servidor/lib/transcript.mjs`:
+  - `skillPorRuta` reconoce `…\skills\<nombre>\SKILL.md` y `arana leer` con ruta `\` y desde la herramienta `PowerShell`;
+  - `PowerShell` cuenta como clase `comando` y se resume con su texto;
+  - `rutaRelativa` acorta rutas de Windows sin importar mayúsculas ni separador; `recortarRuta` corta también en `\`.
+- Pruebas:
+  - `arana/test/modo.test.mjs` crea un `claude.cmd` en Windows y reemplaza la variable `Path` (no agrega otra `PATH`);
+  - `arana/test/ganchos.test.mjs` acepta rutas `C:\…` y en Windows corre el lanzador con `bash` (no hay bit de ejecución);
+  - nuevo `servidor/test/rutas-windows.test.mjs` (5 pruebas, puras, corren en cualquier sistema).
+
+### Pendiente en Windows
+
+- **Guardián, fuera del alcance de esta rama:** en `cerebro-guardia/hooks/hooks.json`, probar `py` antes que `python3`/`python` en Windows ahorraría ~240 ms por comando; `probar-guardia.sh` debería usar el mismo bucle de intérpretes que el hook.
+- **Playwright MCP** conecta, pero pide Google Chrome (`chrome.exe`), que esta máquina no tiene. Sin instalar todavía.
+- **Copia de Roblox:** hay que borrarla y volver a bajarla para recuperar ~21 GB.
+- Escalado de pantalla distinto de 100 % y pantalla completa con `abrir`, sin probar.
+- El hook Stop de la araña (que escribe el hilo) no se vio todavía para la sesión de la app; la sesión venía de antes del reinicio y aún no terminaba un turno.
+
+Captura (modo `--demo`, Edge sin ventana, 1920x1080): `capturas/windows-1920x1080-demo.png`.

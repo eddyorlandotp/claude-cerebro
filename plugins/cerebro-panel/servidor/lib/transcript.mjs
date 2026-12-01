@@ -21,14 +21,14 @@ function recortarRuta(ruta, max) {
   const t = String(ruta ?? '');
   if (t.length <= max) return t;
   const cola = t.slice(t.length - (max - 1));
-  const corte = cola.indexOf('/');
+  const corte = cola.search(/[\\/]/); // en Windows el separador puede ser \
   return '…' + (corte >= 0 && corte < 20 ? cola.slice(corte) : cola);
 }
 
 const CLASES = {
   Read: 'leer', NotebookRead: 'leer',
   Grep: 'buscar', Glob: 'buscar', ToolSearch: 'buscar', LS: 'buscar',
-  Bash: 'comando', BashOutput: 'comando', KillShell: 'comando', Monitor: 'comando', TaskStop: 'comando', TaskOutput: 'comando',
+  Bash: 'comando', PowerShell: 'comando', BashOutput: 'comando', KillShell: 'comando', Monitor: 'comando', TaskStop: 'comando', TaskOutput: 'comando',
   Edit: 'editar', Write: 'editar', MultiEdit: 'editar', NotebookEdit: 'editar',
   WebFetch: 'web', WebSearch: 'web',
   Task: 'agente', Agent: 'agente',
@@ -46,7 +46,14 @@ export function clasificar(nombre) {
 
 function rutaRelativa(ruta, cwd) {
   const r = String(ruta ?? '');
-  if (cwd && r.startsWith(cwd + '/')) return r.slice(cwd.length + 1);
+  if (!cwd) return r;
+  if (r.startsWith(cwd + '/')) return r.slice(cwd.length + 1);
+  // Windows: no importan mayúsculas ni si el separador es \ o / (mismo largo, se puede cortar igual)
+  if (/^[A-Za-z]:[\\/]/.test(cwd)) {
+    const normal = (x) => x.replace(/\\/g, '/').toLowerCase();
+    const base = normal(cwd).replace(/\/+$/, '');
+    if (normal(r).startsWith(base + '/')) return r.slice(base.length + 1);
+  }
   return r;
 }
 
@@ -59,7 +66,7 @@ export function resumir(nombre, input, cwd) {
   let r = '';
   if (clase === 'leer' || clase === 'editar') {
     r = recortarRuta(rutaRelativa(i.file_path ?? i.notebook_path ?? i.path ?? '', cwd), 80);
-  } else if (nombre === 'Bash') {
+  } else if (nombre === 'Bash' || nombre === 'PowerShell') {
     r = recortarMedio(texto(i.command), 80);
   } else if (nombre === 'BashOutput' || nombre === 'KillShell' || nombre === 'TaskStop' || nombre === 'TaskOutput') {
     r = recortar(texto(i.bash_id ?? i.shell_id ?? i.task_id), 80);
@@ -146,11 +153,11 @@ function tamanoDe(contenido) {
 export function skillPorRuta(nombre, input) {
   const i = input && typeof input === 'object' ? input : {};
   if (nombre === 'Read' && typeof i.file_path === 'string') {
-    const m = /\/skills\/(?:[^/]+\/)*?([^/]+)\/SKILL\.md$/.exec(i.file_path);
+    const m = /[\\/]skills[\\/](?:[^\\/]+[\\/])*?([^\\/]+)[\\/]SKILL\.md$/.exec(i.file_path);
     if (m) return { ruta: i.file_path, nombre: m[1] };
   }
-  if (nombre === 'Bash' && typeof i.command === 'string') {
-    const m = /(?:^|[\s;&|(])(?:\S*\/)?arana(?:\.mjs)?\s+leer\s+["']?([A-Za-z0-9_:.@/-]+)["']?/.exec(i.command);
+  if ((nombre === 'Bash' || nombre === 'PowerShell') && typeof i.command === 'string') {
+    const m = /(?:^|[\s;&|(])(?:\S*[\\/])?arana(?:\.mjs)?\s+leer\s+["']?([A-Za-z0-9_:.@/-]+)["']?/.exec(i.command);
     if (m) return { id: m[1].replace(/^\//, '') };
   }
   return null;
