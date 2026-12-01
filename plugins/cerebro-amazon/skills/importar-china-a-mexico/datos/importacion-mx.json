@@ -1,0 +1,56 @@
+{
+  "_leeme": "Datos de importación a México verificados el 2026-12-01. Los aranceles (IGI) cambian por decreto: la fracción arancelaria exacta y su tasa SIEMPRE las confirma el agente aduanal antes de comprar. 'secundaria' = prensa o consultora, no la ley.",
+  "verificado": "2026-12-01",
+  "padron_importadores": {
+    "fuente": "https://www.sat.gob.mx/minisitio/PadronImportadoresExportadores/pi_inscripcion.html",
+    "costo": "gratis",
+    "respuesta_sat_dias_habiles": 6,
+    "requisitos": ["RFC activo", "e.firma vigente", "al corriente en obligaciones fiscales", "domicilio fiscal localizado", "buzón tributario validado", "agente aduanal o representante designado", "no estar en listas 69 / 69-B del CFF"],
+    "padron_sectorial": "Calzado, textil y confección, siderúrgico, automotriz, químicos, entre 16 sectores (ficha 6/LA). Juguetes no está en la lista."
+  },
+  "amazon_no_es_importador": {
+    "regla": "Amazon no actúa como importador de registro (IOR) en envíos FBA a México: tú (con RFC y padrón) o un tercero contratado.",
+    "fuente": "https://sellercentral.amazon.com.mx/seller-forums/discussions/t/83d2a900-2124-4425-9b83-38f3d8102865 (respuesta de Amazon en foro)",
+    "amazon_global_logistics_a_mexico": false,
+    "fuente_agl": "https://sell.amazon.com/programs/amazon-global-logistics"
+  },
+  "igi_china": {
+    "decreto": "DOF 29-dic-2025, reforma a la TIGIE; vigente desde 1-ene-2026 para países sin tratado con México (China incluida)",
+    "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5777376&fecha=29/12/2025",
+    "tasas": "5% a 50% según fracción; la mayoría ~35%; hasta 50% en autos, textil, ropa, acero, plásticos (secundaria: EY)",
+    "fuente_resumen": "https://www.ey.com/es_mx/technical/tax/boletines-fiscales/nuevos-aranceles-importacion",
+    "segundo_decreto": "23-abr-2026: 5-35% en 185 fracciones, vigente 24-abr-2026 (secundaria)",
+    "regla": "Nunca supongas la tasa: pídela al agente aduanal con la fracción arancelaria del producto."
+  },
+  "iva_importacion_pct": 16,
+  "iva_base": "valor en aduana + IGI + DTA",
+  "dta": { "pct": 0.8, "nota": "8 al millar del valor en aduana, con cuota mínima fija (monto 2026 sin verificar: RMF 2026 Anexo 4)" },
+  "mensajeria_regimen_simplificado": {
+    "tasa_global_pct": 33.5,
+    "tasa_global_19_pct": "19% para mercancía de más de USD 117 con guía aérea o conocimiento de embarque y sin restricciones no arancelarias",
+    "vigente_desde": "2025-08-15",
+    "limite_usd_por_destinatario": 2500,
+    "fuente": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2025/rgce/rgce/4taRMRGCE_2025.pdf",
+    "ojo": "Confirma que siguen igual en las RGCE 2026 antes de depender de esto."
+  },
+  "nom_etiquetado": {
+    "NOM-050-SCFI-2004": "etiquetado comercial general (información en español, importador, contenido)",
+    "NOM-024-SCFI-2013": "electrónicos y electrodomésticos",
+    "se_revisa_en_aduana": "RGCE Anexo 26; si la etiqueta no cumple, la aduana retiene",
+    "fuente": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2026/rgce/anexos/Anexo26delasRGCEpara2026.pdf"
+  },
+  "fiscal_plataformas_2026": {
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LIF_2026.pdf (LIF 2026 art. 25-VI)",
+    "retencion_isr_pct": 2.5,
+    "retencion_iva": "50% del IVA cobrado a personas físicas; 100% sin RFC",
+    "sin_rfc_isr_pct": 20,
+    "resico": "ingresos hasta 3.5 millones MXN al año, ISR 1-2.5% sin deducciones (LISR 113-E); con costos altos de importación conviene comparar con Actividad Empresarial: decide un contador"
+  },
+  "incoterms": {
+    "fuente": "https://iccwbo.org/business-solutions/incoterms-rules/incoterms-2020/",
+    "EXW": "tú te encargas de todo desde la puerta de la fábrica",
+    "FOB": "el proveedor lo sube al barco en el puerto chino; desde ahí el riesgo es tuyo (solo marítimo)",
+    "CIF": "el proveedor paga flete y seguro mínimo hasta el puerto mexicano, pero el riesgo ya es tuyo desde que se carga",
+    "DDP": "el proveedor tendría que importar en México: impráctico para uno chino sin RFC mexicano; desconfía si lo ofrece barato"
+  }
+}
