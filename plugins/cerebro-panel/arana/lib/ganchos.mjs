@@ -11,7 +11,6 @@ import { buscarRecetas, avisoDeRecetas, marcarUsadas } from './recetas.mjs';
 const MAX_COMPLETO = 230; // caracteres del aviso en modo completo (≈ 60 tokens)
 const MAX_LIGERO = 450; // caracteres del aviso en modo ligero (≈ 120 tokens)
 const ENCAJE_FUERTE = 0.9; // puntaje desde el que la sugerencia pide leer la skill antes de responder
-// // caracteres del aviso en modo ligero (≈ 120 tokens)
 
 const rutaSesion = (sesion) => path.join(dirDatos(), 'sesiones', `${idSeguro(sesion)}.json`);
 

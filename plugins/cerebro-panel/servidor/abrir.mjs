@@ -130,8 +130,31 @@ function navegador() {
   return null;
 }
 
+/**
+ * Cierra todo proceso de navegador que use el perfil propio del panel (y solo ese perfil: nunca toca el
+ * navegador del usuario). Devuelve cuántos procesos principales cerró.
+ */
+function cerrarVentanasDelPerfil() {
+  try {
+    if (WIN) {
+      // Se compara por la carpeta del perfil en la línea de comandos; -like no necesita escapar diagonales.
+      const guion = `$p = Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*--user-data-dir=${PERFIL.replace(/'/g, "''")}*' }; ` +
+        `$n = @($p | Where-Object { $_.CommandLine -notlike '*--type=*' }).Count; ` +
+        `$p | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; $n`;
+      const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', guion], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+      return Number(String(r.stdout ?? '').trim().split(/\s+/).pop()) || 0;
+    }
+    const r = spawnSync('pkill', ['-f', `--user-data-dir=${PERFIL}`], { timeout: 5000 });
+    return r.status === 0 ? 1 : 0;
+  } catch {
+    return 0;
+  }
+}
+
 async function abrir() {
   if (!(await iniciar())) process.exit(1);
+  // Una sola ventana: si quedó una abierta de antes (reinstalación, doble clic), se cierra primero.
+  cerrarVentanasDelPerfil();
   const url = `http://127.0.0.1:${op.puerto}`;
   const nav = navegador();
   if (!nav) { decir(`No encontré Chrome, Brave ni Edge. Abre a mano: ${url}`); return; }
@@ -169,6 +192,10 @@ async function cerrar() {
     }
     if (cerrada) decir('Cerré la ventana del panel.');
   }
+  // El pid guardado puede ser un lanzador que ya terminó (el navegador reusa su proceso si el perfil
+  // ya estaba abierto): se cierran todas las ventanas que usan el perfil del panel.
+  const extra = cerrarVentanasDelPerfil();
+  if (extra) decir(`Cerré ${extra} proceso(s) del navegador del panel que seguían abiertos.`);
   fs.rmSync(ARCHIVO_NAV, { force: true });
   const v = await panelVivo();
   if (v) {
