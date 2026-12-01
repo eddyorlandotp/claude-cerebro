@@ -112,6 +112,7 @@ Configuración en `~/.local/state/cerebro-panel/config.json`:
 ```
 
 - Cambiar de modelo: descárgalo tú con `ollama pull <modelo>` y pon su nombre en `modelo`. Un `num_ctx` mayor deja meter trozos más grandes pero gasta más memoria de video.
+- Se prende solo al abrir o retomar una sesión de Claude (en segundo plano) y el vigilante lo apaga al cerrar Claude. Para que solo se prenda cuando se use: `"alAbrir": false`.
 - Apagarlo todo: `"activo": false`. `resumir`, `preguntar` y `prender` responden con un aviso de una línea y no arrancan nada (`apagar` sigue funcionando).
 
 ## Modo ligero

@@ -328,12 +328,36 @@ function indexarBibliotecaSiToca() {
   }
 }
 
+/**
+ * Prende Ollama (y con él su vigilante) al abrir Claude. Se apaga con `arana.local.activo: false` o
+ * `arana.local.alAbrir: false`. Nunca dentro de las pruebas (arrancaría el Ollama real).
+ */
+function prenderLocalAlAbrir() {
+  try {
+    if (process.env.NODE_TEST_CONTEXT || process.env.ARANA_SIN_LOCAL) return;
+    const c = leerConfig().arana?.local ?? {};
+    if (c.activo === false || c.alAbrir === false) return;
+    const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'arana.mjs');
+    import('node:child_process').then(({ spawn }) => {
+      const hijo = spawn(process.execPath, [bin, 'local', 'prender'], { detached: true, stdio: 'ignore', windowsHide: true });
+      hijo.on('error', () => {});
+      hijo.unref();
+    }).catch(() => {});
+  } catch {
+    // el modelo local es opcional
+  }
+}
+
 export async function alIniciarSesion(entrada) {
   const origen = entrada.source ?? 'startup';
   const sesion = entrada.session_id;
   agregarEvento({ ts: Date.now(), evento: 'SessionStart', sesion: sesion ?? null, origen });
   // Tras compactar o limpiar, Claude ya no recuerda qué se le sugirió.
   if (sesion && origen !== 'resume') olvidarSugeridas(sesion);
+
+  // El modelo local vive mientras Claude esté abierto: se prende al abrir o retomar una sesión
+  // (en segundo plano, sin retrasar) y el vigilante lo apaga cuando Claude se cierra.
+  if (origen !== 'compact') prenderLocalAlAbrir();
 
   if (origen === 'compact' || origen === 'resume') {
     if (leerConfig().arana?.hilo === false || !sesion) return '';
