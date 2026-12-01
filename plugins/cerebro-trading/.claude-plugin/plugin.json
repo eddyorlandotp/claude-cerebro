@@ -1,0 +1,10 @@
+{
+  "name": "cerebro-trading",
+  "description": "Trading con números: probabilidad de meta antes que stop con velas reales (cripto, forex, acciones), tamaño de posición y diario, análisis técnico con volumen, fundamental y forex sin estafas.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": ["skills", "espanol", "trading", "cripto", "forex"]
+}
