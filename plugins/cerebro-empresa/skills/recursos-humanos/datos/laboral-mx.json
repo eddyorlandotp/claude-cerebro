@@ -1,0 +1,96 @@
+{
+  "_leeme": "Parámetros laborales y de seguridad social de México verificados el 2026-12-01 contra la ley vigente (Cámara de Diputados), el DOF, el INEGI y la CONASAMI. Los usa scripts/costo-empleado.mjs. Si pasaron más de 3 meses o cambió el año, reabre las fuentes: salario mínimo y UMA cambian cada año, la cuota de cesantía y vejez sube cada 1 de enero hasta 2030 y la jornada baja cada año hasta 2030.",
+  "verificado": "2026-12-01",
+  "salario_minimo_2026": {
+    "general_diario": 315.04,
+    "zona_libre_frontera_norte_diario": 440.87,
+    "general_mensual_segun_resolucion": 9582.47,
+    "vigente_desde": "2026-01-01",
+    "nota": "Mensual = diario x 365 / 12 (así lo convierte la propia resolución).",
+    "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5775534&fecha=09/12/2025",
+    "fuente_conasami": "https://www.gob.mx/conasami/articulos/incremento-a-los-salarios-minimos-para-2026"
+  },
+  "uma_2026": {
+    "diaria": 117.31,
+    "mensual": 3566.22,
+    "anual": 42794.64,
+    "vigente_desde": "2026-02-01",
+    "uma_enero_2026_diaria": 113.14,
+    "nota": "Del 1 al 31 de enero de 2026 siguió la UMA 2025 (113.14). Variación 3.69%.",
+    "fuente": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/uma/uma2026.docx"
+  },
+  "imss_cuotas_patronales": {
+    "_nota": "Porcentajes a cargo del patrón sobre el salario base de cotización (SBC) diario, salvo la cuota fija (sobre UMA). Ley del Seguro Social, texto vigente (última reforma DOF 15-01-2026). El SBC tiene tope de 25 veces (art. 28; hoy se aplica en UMA por la desindexación) y piso de un salario mínimo. Se pagan por mes vencido a más tardar el día 17 del mes siguiente (art. 39).",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LSS.doc",
+    "enfermedad_maternidad_cuota_fija_pct_uma": 20.4,
+    "enfermedad_maternidad_cuota_fija_calculo": "13.9% (art. 106-I) + 0.65 puntos por año 1998-2007 (transitorio Décimo Noveno) = 20.40% de la UMA diaria por cada día cotizado",
+    "enfermedad_maternidad_excedente_3uma_pct": 1.1,
+    "enfermedad_maternidad_excedente_calculo": "6% (art. 106-II) - 0.49 puntos por año 1998-2007 (transitorio Décimo Noveno) = 1.10% sobre lo que el SBC pase de 3 UMA",
+    "enfermedad_maternidad_prestaciones_dinero_pct": 0.7,
+    "prestaciones_dinero_calculo": "1% del SBC, 70% a cargo del patrón (art. 107)",
+    "gastos_medicos_pensionados_pct": 1.05,
+    "gastos_medicos_pensionados_articulo": "art. 25",
+    "invalidez_y_vida_pct": 1.75,
+    "invalidez_y_vida_articulo": "art. 147",
+    "guarderias_y_prestaciones_sociales_pct": 1.0,
+    "guarderias_articulo": "arts. 211 y 212",
+    "retiro_pct": 2.0,
+    "retiro_articulo": "art. 168-I",
+    "riesgos_de_trabajo_prima_media_por_clase_pct": { "I": 0.54355, "II": 1.13065, "III": 2.5984, "IV": 4.65325, "V": 7.58875 },
+    "riesgos_de_trabajo_nota": "Art. 73: al inscribirse por primera vez la empresa paga la prima media de su clase; después se revisa cada año según su siniestralidad. La clase la define el Reglamento según la actividad: confirma con el contador o en el IDSE.",
+    "cesantia_y_vejez_2026": {
+      "_nota": "Transitorio Segundo del decreto DOF 16-12-2020: la cuota patronal sube cada 1 de enero de 2023 a 2030. Tabla para 2026 leída de la imagen publicada en el DOF. Rangos por SBC: el primer renglón es exactamente 1 salario mínimo; los demás en veces la UMA.",
+      "fuente": "https://dof.gob.mx/nota_detalle.php?codigo=5607729&fecha=16/12/2020",
+      "fuente_tabla_imagen": "https://dof.gob.mx/imagenes_diarios/2020/12/16/MAT/shcp11_Cimg_858340.png",
+      "rangos": [
+        { "hasta_uma": 0, "descripcion": "1.00 salario mínimo", "pct": 3.15 },
+        { "hasta_uma": 1.5, "descripcion": "1.01 SM a 1.50 UMA", "pct": 3.676 },
+        { "hasta_uma": 2.0, "descripcion": "1.51 a 2.00 UMA", "pct": 4.851 },
+        { "hasta_uma": 2.5, "descripcion": "2.01 a 2.50 UMA", "pct": 5.556 },
+        { "hasta_uma": 3.0, "descripcion": "2.51 a 3.00 UMA", "pct": 6.026 },
+        { "hasta_uma": 3.5, "descripcion": "3.01 a 3.50 UMA", "pct": 6.361 },
+        { "hasta_uma": 4.0, "descripcion": "3.51 a 4.00 UMA", "pct": 6.613 },
+        { "hasta_uma": null, "descripcion": "4.01 UMA en adelante", "pct": 7.513 }
+      ],
+      "final_2030_pct_4uma_o_mas": 11.875
+    }
+  },
+  "infonavit": {
+    "aportacion_patronal_pct": 5.0,
+    "base": "salario base de cotización con el mismo tope que el IMSS",
+    "articulo": "Ley del INFONAVIT art. 29-II (última reforma de la ley DOF 21-02-2025)",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LIFNVT.doc"
+  },
+  "lft": {
+    "_nota": "Ley Federal del Trabajo, texto vigente (última reforma DOF 14-05-2026).",
+    "fuente": "https://www.diputados.gob.mx/LeyesBiblio/doc/LFT.doc",
+    "aguinaldo_dias_minimo": 15,
+    "aguinaldo_regla": "Antes del 20 de diciembre; proporcional si no cumplió el año (art. 87).",
+    "prima_vacacional_pct_minimo": 25,
+    "prima_vacacional_articulo": "art. 80",
+    "vacaciones_regla": "Art. 76 (reforma DOF 27-12-2022): 12 días el primer año, +2 por año hasta 20 (año 5); desde el sexto año +2 por cada 5 años. Al menos 12 días continuos (art. 78).",
+    "vacaciones_dias_por_anio_de_servicio": { "1": 12, "2": 14, "3": 16, "4": 18, "5": 20, "6-10": 22, "11-15": 24, "16-20": 26, "21-25": 28, "26-30": 30 },
+    "periodo_de_prueba": "Solo en relaciones por tiempo indeterminado o de más de 180 días; máximo 30 días; hasta 180 días para puestos de dirección, gerenciales o técnicos/profesionales especializados. Con salario, seguridad social y prestaciones completas (art. 39-A).",
+    "contrato_escrito_contenido": "Art. 25: datos de las partes (incluye CURP y RFC), tipo de relación y si hay periodo de prueba, servicios, lugar, jornada, salario, día y lugar de pago, capacitación, otras condiciones, beneficiarios.",
+    "tipos_de_relacion": "Obra o tiempo determinado, temporada o tiempo indeterminado; a falta de estipulación expresa es por tiempo indeterminado (art. 35).",
+    "indemnizacion_despido_injustificado": "Tres meses de salario (art. 48) más, en su caso, 20 días por año (art. 50) y salarios vencidos; prima de antigüedad de 12 días por año (art. 162) con el tope salarial de los arts. 485-486.",
+    "prima_antiguedad": "12 días de salario por año (art. 162); en renuncia voluntaria solo con 15 años o más.",
+    "jornada_maxima_semanal_horas_por_anio": { "2026": 48, "2027": 46, "2028": 44, "2029": 42, "2030": 40 },
+    "horas_extra_semanales_por_anio": { "2026": 9, "2027": 9, "2028": 10, "2029": 11, "2030": 12 },
+    "jornada_fuente": "Decreto de reducción de la jornada laboral, DOF 01-05-2026, transitorios Segundo y Cuarto; la reducción no puede bajar salarios (transitorio Séptimo).",
+    "registro_electronico_jornada": "Art. 132-XXXIV: registrar electrónicamente inicio y fin de jornada; las disposiciones de la STPS rigen desde el 1 de enero de 2027 (transitorio Quinto).",
+    "ptu": "Los trabajadores participan con el porcentaje que fija la Comisión Nacional (art. 117). Tope individual: 3 meses de salario o el promedio de lo recibido en los últimos 3 años, lo que convenga más al trabajador (art. 127-VIII). Directores, administradores y gerentes generales no participan (art. 127-I). Empresas de nueva creación exentas el primer año (art. 126-I).",
+    "subcontratacion": "Prohibida la subcontratación de personal (art. 12). Solo servicios u obras especializadas que no sean parte del objeto social ni de la actividad preponderante del cliente, con contrato escrito y contratista registrado ante la STPS (REPSE), registro que se renueva cada 3 años; el cliente es responsable solidario si el contratista incumple (arts. 13-15)."
+  },
+  "isn": {
+    "nota": "El impuesto sobre nóminas es estatal: cada estado fija tasa y base en su ley. No hay valor por defecto en el script: pide la tasa del estado al contador o en la ley de hacienda estatal vigente.",
+    "parametro_script": "--isn <porcentaje>"
+  },
+  "sin_verificar": [
+    "Tasa de ISN 2026 por estado. Fuentes secundarias dicen que CDMX cobra 4% desde 2025 (art. 158 del Código Fiscal de la CDMX); no se revisó la Gaceta Oficial.",
+    "Porcentaje de PTU: la práctica y la resolución de la Comisión Nacional dicen 10% de la renta gravable; no se abrió la resolución vigente en esta verificación.",
+    "Los factores exactos de integración del SBC (art. 27 LSS: qué conceptos se integran y cuáles no) dependen de las prestaciones de cada empresa; el script solo integra aguinaldo y prima vacacional mínimos.",
+    "Prima mínima de riesgo de trabajo para empresas ya clasificadas (art. 74 LSS) y su revisión anual: no se extrajo.",
+    "Subsidio al empleo y tablas de retención de ISR por salarios 2026 (Anexo 8 RMF): no se verificaron; el script no calcula retenciones del trabajador."
+  ]
+}

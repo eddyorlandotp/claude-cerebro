@@ -21,7 +21,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 
 ## Qué trae
 
-### Plugins propios (marketplace `cerebro`): 18 plugins, 107 skills + Telaraña
+### Plugins propios (marketplace `cerebro`): 18 plugins, 118 skills + Telaraña
 
 | Plugin | Para qué |
 |---|---|
