@@ -332,17 +332,17 @@ function indexarBibliotecaSiToca() {
  * Prende Ollama (y con él su vigilante) al abrir Claude. Se apaga con `arana.local.activo: false` o
  * `arana.local.alAbrir: false`. Nunca dentro de las pruebas (arrancaría el Ollama real).
  */
-function prenderLocalAlAbrir() {
+async function prenderLocalAlAbrir() {
   try {
     if (process.env.NODE_TEST_CONTEXT || process.env.ARANA_SIN_LOCAL) return;
     const c = leerConfig().arana?.local ?? {};
     if (c.activo === false || c.alAbrir === false) return;
     const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'arana.mjs');
-    import('node:child_process').then(({ spawn }) => {
-      const hijo = spawn(process.execPath, [bin, 'local', 'prender'], { detached: true, stdio: 'ignore', windowsHide: true });
-      hijo.on('error', () => {});
-      hijo.unref();
-    }).catch(() => {});
+    // Se espera el import: el hook termina con process.exit y, sin esperar, el hijo nunca se lanzaba.
+    const { spawn } = await import('node:child_process');
+    const hijo = spawn(process.execPath, [bin, 'local', 'prender'], { detached: true, stdio: 'ignore', windowsHide: true });
+    hijo.on('error', () => {});
+    hijo.unref();
   } catch {
     // el modelo local es opcional
   }
@@ -357,7 +357,7 @@ export async function alIniciarSesion(entrada) {
 
   // El modelo local vive mientras Claude esté abierto: se prende al abrir o retomar una sesión
   // (en segundo plano, sin retrasar) y el vigilante lo apaga cuando Claude se cierra.
-  if (origen !== 'compact') prenderLocalAlAbrir();
+  if (origen !== 'compact') await prenderLocalAlAbrir();
 
   if (origen === 'compact' || origen === 'resume') {
     if (leerConfig().arana?.hilo === false || !sesion) return '';
