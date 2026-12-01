@@ -48,9 +48,11 @@ en('uso', () => avisar('contexto'));
 en('hilo', () => avisar('hilo'));
 en('herramienta', (ev) => {
   const mal = ev.fase === 'fin' && ev.ok === false;
-  avisar('flujo', mal ? 'rosa' : 'cian'); avisar('actividad', mal ? 'rosa' : 'cian');
+  const tono = !mal ? 'cian' : ev.origen === 'propio' ? 'rosa' : 'amarillo'; // rosa solo si falló algo nuestro
+  avisar('flujo', tono); avisar('actividad', tono);
   if (ev.clase === 'editar' || ev.clase === 'leer') avisar('hilo');
 });
+en('falla_sistema', () => avisar('actividad', 'rosa'));
 en('pensamiento', () => avisar('actividad'));
 en('dicho', () => avisar('actividad'));
 

@@ -37,6 +37,22 @@ const CLASES = {
   AskUserQuestion: 'pregunta',
 };
 
+// Piezas de este sistema (si una de ellas truena, es falla nuestra: rojo en el panel).
+const ES_PROPIO = /arana(\.mjs)?\b|cerebro-panel|cerebro-guardia|guardia\.py|(^|[\s/\\"'])rtk(\.exe)?(\s|$|:)/i;
+
+/**
+ * ¿De quién es un fallo de herramienta? 'propio' = un hook nuestro falló (no por decisión: por error);
+ * 'proceso' = tropiezo normal del trabajo de Claude (un comando que salió mal, un permiso negado, una
+ * página que no abrió, el guardián bloqueando a propósito).
+ */
+export function origenDeFallo(texto) {
+  const t = String(texto ?? '');
+  // Bloquear o pedir confirmación es el trabajo del guardián, no una falla.
+  if (/\[cerebro-guardia\]\s*(Bloqueado|Confirmación)/.test(t)) return 'proceso';
+  if (/hook (error|failed)|failed with non-blocking status|PreToolUse:|PostToolUse:|UserPromptSubmit|command not found|Traceback/i.test(t) && ES_PROPIO.test(t)) return 'propio';
+  return 'proceso';
+}
+
 /** Clase de una herramienta según el contrato. */
 export function clasificar(nombre) {
   const n = String(nombre ?? '');
@@ -418,6 +434,15 @@ export class Interprete {
    */
   #adjunto(r, ts, salida) {
     const a = r.attachment && typeof r.attachment === 'object' ? r.attachment : null;
+    if (a && a.type === 'hook_non_blocking_error') {
+      // Un hook falló sin bloquear. Solo se muestra si es de una pieza nuestra (araña, guardián, RTK):
+      // los de otros plugins no son falla de este sistema y llenarían la actividad de ruido.
+      const texto = `${a.command ?? ''}\n${a.stderr ?? ''}`;
+      if (!ES_PROPIO.test(texto)) return;
+      const linea = String(a.stderr ?? '').replace(/^Failed with non-blocking status code:\s*/i, '').split('\n').map((l) => l.trim()).find(Boolean) ?? '';
+      salida.push(this.#evento('falla_sistema', ts, { hook: String(a.hookName ?? a.hookEvent ?? 'hook'), detalle: recortar(linea, 160), origen: 'propio' }));
+      return;
+    }
     if (!a || a.type !== 'queued_command') return;
     if (!a.origin || a.origin.kind !== 'human' || (a.commandMode && a.commandMode !== 'prompt')) return;
     const t = limpiarPedido(textoDeContenido(a.prompt));
@@ -443,8 +468,10 @@ export class Interprete {
       agente: abierta.agente,
     });
     if (!ok) {
-      const primera = textoDeContenido(b.content).split('\n').map((l) => l.trim()).find(Boolean) ?? '';
+      const completo = textoDeContenido(b.content);
+      const primera = completo.split('\n').map((l) => l.trim()).find(Boolean) ?? '';
       if (primera) evento.detalle = recortar(primera.replace(/<\/?tool_use_error>/g, ''), 120);
+      evento.origen = origenDeFallo(completo);
     }
     if (abierta.nombre === 'TaskCreate' && ok) {
       const cruda = textoDeContenido(b.content);

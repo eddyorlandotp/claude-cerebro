@@ -255,3 +255,13 @@
   .monito * { animation: none !important; }
   .bloque, .ficha { animation-duration: 1ms; }
 }
+
+/* Tropiezo: algo del trabajo de Claude falló (un script, un permiso, una página). Es normal: amarillo.
+   El rosa queda para fallas de nuestro sistema (panel, araña, guardián, RTK). */
+.registro li.tropiezo .verbo, .registro li.tropiezo .detalle { color: var(--amarillo); }
+.regla-barra i.tropiezo { background: var(--amarillo); }
+.regla-mayor.tropiezo { color: var(--amarillo); }
+.hist-celdas i.tropiezo { background: var(--amarillo); border: 0; }
+.bloque.tropiezo { border-color: var(--amarillo); }
+.bloque.tropiezo .bloque-cab { border-bottom-color: var(--amarillo); }
+.bloque.tropiezo .bloque-clase, .bloque.tropiezo .bloque-dat { color: var(--amarillo); }

@@ -88,10 +88,12 @@ en('herramienta', (ev) => {
     }
   } else {
     const p = porId.get(ev.id); if (!p) return;
-    p.estado = ev.ok === false ? 'fallo' : 'ok';
+    // Rojo ('fallo') solo si falló algo de nuestro sistema; un tropiezo del trabajo de Claude va en amarillo.
+    const claseFallo = ev.origen === 'propio' ? 'fallo' : 'tropiezo';
+    p.estado = ev.ok === false ? claseFallo : 'ok';
     p.ms += ev.ms || 0; p.tamano += ev.tamano || 0;
     if (p.tramo && p.tramo.b == null) p.tramo.b = p.tramo.a + (ev.ms || Math.max(0, (ev.ts || 0) - t0 - p.tramo.a));
-    if (ev.ok === false) { p.fallo = true; if (ev.detalle) p.detalle = String(ev.detalle); }
+    if (ev.ok === false) { p.fallo = true; p.claseFallo = claseFallo; if (ev.detalle) p.detalle = String(ev.detalle); }
   }
   pintar();
 });
@@ -128,7 +130,7 @@ en('fin_turno', (ev) => {
   // (evento 'cosido'); si no llega (no hay biblioteca), se cose solo a los 4.5 s
   pendienteCoser = {
     turno: estado.turno, n: finTurno.pasos, ms: finTurno.ms, texto: pedido,
-    celdas: pasos.filter((p) => p.clase !== 'prompt' && p.clase !== 'respuesta').map((p) => ({ clase: p.clase, fallo: !!p.fallo, tono: p.tono || null, ms: p.ms, cuenta: p.cuenta })),
+    celdas: pasos.filter((p) => p.clase !== 'prompt' && p.clase !== 'respuesta').map((p) => ({ clase: p.clase, fallo: !!p.fallo, claseFallo: p.claseFallo || null, tono: p.tono || null, ms: p.ms, cuenta: p.cuenta })),
   };
   if (reloj.rapido) coser(); else despues(4500, () => { if (pendienteCoser) coser(); });
   pintar();
@@ -181,9 +183,9 @@ function textoDato(p) {
   if (p.estado === 'curso') return 'en curso · ' + duracion(Math.max(0, reloj.t - p.inicio));
   if (p.estado === 'espera') return 'espera tu permiso';
   const partes = [];
-  if (p.estado === 'fallo') partes.push('falló');
+  if (p.fallo) partes.push('falló');
   if (p.ms) partes.push(duracion(p.ms));
-  if (p.estado === 'fallo' && p.detalle) partes.push(p.detalle);      // primera línea del error
+  if (p.fallo && p.detalle) partes.push(p.detalle);      // primera línea del error
   else if (p.tamano) partes.push(miles(p.tamano));
   return partes.join(' · ');
 }
@@ -266,7 +268,7 @@ function pintarRegla() {
   let mayor = null;
   for (const p of pasos) for (const t of p.tramos) {
     const b = t.b ?? Math.max(t.a, transcurrido());
-    const s = el('i', p.fallo ? 'fallo' : t.b == null ? (p.estado === 'espera' ? 'espera' : 'curso') : p.clase === 'editar' ? 'cambio' : '');
+    const s = el('i', p.fallo ? (p.claseFallo || 'fallo') : t.b == null ? (p.estado === 'espera' ? 'espera' : 'curso') : p.clase === 'editar' ? 'cambio' : '');
     s.style.left = ((Math.max(0, t.a) / T) * 100).toFixed(2) + '%';
     s.style.width = Math.max(0.15, ((b - t.a) / T) * 100).toFixed(2) + '%';
     if (p.tono) s.style.background = p.tono;
@@ -277,7 +279,7 @@ function pintarRegla() {
   pie.append(el('span', '', '0 s'));
   if (mayor && mayor.d > 800) {
     // se nombra el paso que más tiempo se llevó
-    const m = el('span', 'regla-mayor' + (mayor.p.fallo ? ' fallo' : ''), `${truncarMedio(mayor.p.resumen || mayor.p.nombre, 30)} · ${duracion(mayor.d)}`);
+    const m = el('span', 'regla-mayor' + (mayor.p.fallo ? ' ' + (mayor.p.claseFallo || 'fallo') : ''), `${truncarMedio(mayor.p.resumen || mayor.p.nombre, 30)} · ${duracion(mayor.d)}`);
     m.style.left = limitarPct(((mayor.a + mayor.b) / 2 / T) * 100) + '%';
     pie.append(m);
   }
@@ -296,7 +298,7 @@ function pintarHistoria() {
     h.nueva = false;
     const tira = el('span', 'hist-celdas');
     for (const c of h.celdas) {
-      const i = el('i', 'c-' + c.clase + (c.fallo ? ' fallo' : ''));
+      const i = el('i', 'c-' + c.clase + (c.fallo ? ' ' + (c.claseFallo || 'fallo') : ''));
       i.style.width = Math.round(7 + Math.min(22, (c.ms || 0) / 260)) + 'px';      // más ancha cuanto más tardó
       if (c.tono && !c.fallo) i.style.background = c.tono;
       tira.append(i);
@@ -424,13 +426,13 @@ export function iniciar() {
       const b = P[i], pts = conector(P[i - 1], b);
       const est = b.paso ? b.paso.estado : 'ok';
       const vivo = est === 'curso' || est === 'espera';
-      ctx.strokeStyle = est === 'curso' ? COLOR.cianTenue : est === 'espera' ? rgba('ambar', 0.5) : est === 'fallo' ? rgba('rosa', 0.6) : COLOR.linea2;
+      ctx.strokeStyle = est === 'curso' ? COLOR.cianTenue : est === 'espera' ? rgba('ambar', 0.5) : est === 'fallo' ? rgba('rosa', 0.6) : est === 'tropiezo' ? rgba('amarillo', 0.6) : COLOR.linea2;
       trazar(ctx, pts);
       const fin = pts[pts.length - 1];
-      ctx.fillStyle = est === 'curso' ? COLOR.cian : est === 'espera' ? COLOR.ambar : est === 'fallo' ? COLOR.rosa : COLOR.tinta3;
+      ctx.fillStyle = est === 'curso' ? COLOR.cian : est === 'espera' ? COLOR.ambar : est === 'fallo' ? COLOR.rosa : est === 'tropiezo' ? COLOR.amarillo : COLOR.tinta3;
       ctx.fillRect(Math.round(fin[0]) - 4, Math.round(fin[1]) - 2, 3, 3);
       if (vivo) pulsos(ctx, pts, est === 'espera' ? t * 0.35 : t, est === 'espera' ? 'ambar' : 'cian');
-      else if (b.paso ? b.paso.cosido > 0 : true) { ctx.strokeStyle = est === 'fallo' ? rgba('rosa', 0.8) : COLOR.cianTenue; puntadas(ctx, pts, b.paso ? b.paso.cosido : 1); }
+      else if (b.paso ? b.paso.cosido > 0 : true) { ctx.strokeStyle = est === 'fallo' ? rgba('rosa', 0.8) : est === 'tropiezo' ? rgba('amarillo', 0.8) : COLOR.cianTenue; puntadas(ctx, pts, b.paso ? b.paso.cosido : 1); }
     }
     // subagentes: bifurcación hacia abajo y regreso
     ctx.setLineDash([3, 3]);

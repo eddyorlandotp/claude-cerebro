@@ -45,11 +45,15 @@ en('herramienta', (ev) => {
     li.classList.remove('curso');
     li.children[3].textContent = ev.ms ? duracion(ev.ms) : '';
     if (ev.ok === false) {
-      li.classList.add('error'); li.children[1].textContent = 'Error';
+      // Rojo = falla de nuestro sistema; amarillo = tropiezo normal del trabajo de Claude.
+      const propio = ev.origen === 'propio';
+      li.classList.add(propio ? 'error' : 'tropiezo'); li.children[1].textContent = propio ? 'Sistema' : 'Error';
       if (ev.detalle) { li.children[2].textContent += ' — ' + ev.detalle; li.title = ev.detalle; }
     }
   }
 });
+// Falla de una pieza nuestra (hook de la araña, guardián, RTK): siempre en rojo, aunque no haya bloque en el flujo.
+en('falla_sistema', (ev) => { const li = linea(ev, 'Sistema', `${ev.hook || 'hook'} — ${ev.detalle || ''}`, ''); li.classList.add('error'); li.title = ev.detalle || ''; });
 en('subagente', (ev) => linea(ev, 'Agente', (ev.fase === 'inicio' ? 'sale ' : 'vuelve ') + (ev.tipoAgente || '') + ' · ' + truncar(ev.descripcion || '', 60), 'tenue'));
 en('espera', (ev) => linea(ev, 'Espera', ev.motivo === 'permiso' ? 'necesita tu permiso' : ev.motivo === 'respuesta' ? 'te toca responder' : 'sin actividad', 'espera'));
 en('fin_turno', (ev) => linea(ev, 'Fin', `turno terminado · ${ev.pasos ?? '?'} pasos · ${duracion(ev.ms || 0)}`, 'tenue'));
