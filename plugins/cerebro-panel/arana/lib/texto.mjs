@@ -11,6 +11,8 @@ export function normalizar(texto) {
 }
 
 const STOP_ES = `
+creo digo dije verdad basicamente basico basica normal aja neta orale osea sea tipo onda chido ahorita
+
 a al algo algun alguna algunas alguno algunos ante antes aqui asi aun aunque bien bueno cada casi como con contra cual
 cuales cuando de del desde donde dos el ella ellas ello ellos en entonces entre era eran eres es esa esas ese eso esos
 esta estaba estan estar estas este esto estos estoy fue fueron ha habia hace hacen hacer hacia han has hasta hay haz

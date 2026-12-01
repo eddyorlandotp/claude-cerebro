@@ -306,6 +306,18 @@ async function cmdEspejo() {
   uso(2);
 }
 
+async function cmdAprender() {
+  const { aprenderDeHistorial, leerAprendizaje, factorDe } = await import('../lib/aprendizaje.mjs');
+  const { dirConfig } = await import('../lib/rutas.mjs');
+  if (args[1] !== 'ver') {
+    const r = await aprenderDeHistorial({ configDir: dirConfig() });
+    decir(`Aprendí de ${r.archivos} conversaciones: ${r.turnos} turnos con sugerencias, ${r.skills} skills con historial.`);
+  }
+  const a = leerAprendizaje();
+  const filas = Object.entries(a.skills).sort((x, y) => y[1].sug - x[1].sug).slice(0, 25);
+  for (const [id, r] of filas) decir(`  ${String(r.sug).padStart(3)} sugerida  ${String(r.uso).padStart(3)} usada  ×${factorDe(r).toFixed(2)}  ${id}`);
+}
+
 async function cmdReceta() {
   const r = await import('../lib/recetas.mjs');
   const sub = args[1];
@@ -356,6 +368,7 @@ function uso(codigo = 0) {
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
     '  arana receta listar | buscar "<texto>" | quitar <id>',
     '  arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"] [--global]',
+    '  arana aprender [ver]   recalcula qué sugerencias sirvieron (de las conversaciones guardadas)',
     '  arana hook <Evento>   (uso interno de los hooks)',
   ].join('\n');
   (codigo ? quejarse : decir)(texto);
@@ -363,7 +376,7 @@ function uso(codigo = 0) {
 }
 
 const COMANDOS = {
-  indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta,
+  indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
 };
 
 if (comando === 'hook') {

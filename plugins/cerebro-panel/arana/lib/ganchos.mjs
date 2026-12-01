@@ -3,6 +3,7 @@
 // Quien llama (arana.mjs) garantiza el fail-open: aquí se puede lanzar sin miedo.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { rutas, dirDatos, leerJSON, escribirAtomico, escribirJSON, agregarEvento, idSeguro, leerConfig, asegurarDir } from './rutas.mjs';
 import { recortar, descCorta } from './texto.mjs';
 import { buscarRecetas, avisoDeRecetas, marcarUsadas } from './recetas.mjs';
@@ -17,9 +18,18 @@ function yaSugeridas(sesion) {
   return new Set(Array.isArray(j?.sugeridas) ? j.sugeridas : []);
 }
 
-function guardarSugeridas(sesion, conjunto) {
+/** Palabras de los mensajes anteriores de esta conversación (para saber si un tema es nuevo en ella). */
+function historiaDe(sesion) {
+  const j = leerJSON(rutaSesion(sesion), null);
+  return new Set(Array.isArray(j?.historia) ? j.historia : []);
+}
+
+function guardarSugeridas(sesion, conjunto, historia = null, nuevasPendientes = null) {
   try {
-    escribirJSON(rutaSesion(sesion), { sugeridas: [...conjunto].slice(-200) });
+    const previa = leerJSON(rutaSesion(sesion), null);
+    const h = historia ? [...historia] : Array.isArray(previa?.historia) ? previa.historia : [];
+    const pendientes = [...new Set([...(Array.isArray(previa?.pendientes) ? previa.pendientes : []), ...(nuevasPendientes ?? [])])].slice(-30);
+    escribirJSON(rutaSesion(sesion), { sugeridas: [...conjunto].slice(-200), historia: h.slice(-600), pendientes });
   } catch {
     // no pasa nada: solo se repetirá una sugerencia
   }
@@ -132,16 +142,22 @@ export async function alEnviarPrompt(entrada) {
   ]);
   const modo = leerModo();
   const indice = obtenerIndice({ cwd: cwdDe(entrada) });
-  const recomendadas = recomendar(indice, prompt.slice(0, 2000), { k: 3, modo });
   const sesion = entrada.session_id;
+  const historia = sesion ? historiaDe(sesion) : null;
+  const { leerAprendizaje } = await import('./aprendizaje.mjs');
+  const recomendadas = recomendar(indice, prompt.slice(0, 2000), { k: 3, modo, historia, aprendizaje: leerConfig().arana?.aprender === false ? null : leerAprendizaje() });
   const vistas = sesion ? yaSugeridas(sesion) : new Set();
   const { texto, ids } = recomendadas.length ? avisoDeSkills(recomendadas, { modo, vistas }) : { texto: '', ids: [] };
   // Recetas: soluciones ya conocidas que encajan con el mensaje (una vez por sesión cada una).
   const { texto: susurro, ids: idsRecetas } = recetasPara(prompt.slice(0, 2000), { cwd: cwdDe(entrada), vistas, origen: 'mensaje' });
   const todos = [...ids, ...idsRecetas];
-  if (todos.length && sesion) {
+  if (sesion) {
+    // El mensaje de hoy pasa a ser historia para los siguientes (también si no hubo sugerencias).
+    const { terminos } = await import('./texto.mjs');
+    const nueva = new Set(historia);
+    for (const t of terminos(prompt.slice(0, 2000))) { nueva.delete(t); nueva.add(t); }
     for (const id of todos) vistas.add(id);
-    guardarSugeridas(sesion, vistas);
+    guardarSugeridas(sesion, vistas, nueva, ids);
   }
   return [texto, susurro].filter(Boolean).join('\n');
 }
@@ -188,7 +204,8 @@ export async function alFallarHerramienta(entrada) {
  * Pone al día hilos/<sesion>.md leyendo solo lo nuevo del transcript (guarda el punto donde se quedó).
  * Devuelve el markdown.
  */
-export async function actualizarHilo({ sesion, transcript }) {
+export async function actualizarHilo({ sesion, transcript, usadas = [] }) {
+  // usadas: se le agregan los ids de skills que Claude cargó en lo nuevo del transcript (para el aprendizaje)
   if (!sesion || !transcript) return '';
   const [{ Hilo }, { Interprete }] = await Promise.all([import('./hilo.mjs'), import('../../servidor/lib/transcript.mjs')]);
   let tamano;
@@ -221,7 +238,10 @@ export async function actualizarHilo({ sesion, transcript }) {
         continue;
       }
       for (const l of datos.subarray(0, corte).toString('utf8').split('\n')) {
-        for (const e of interprete.linea(l)) hilo.ingerir(e);
+        for (const e of interprete.linea(l)) {
+          hilo.ingerir(e);
+          if (e.tipo === 'skill_usada' && e.id) usadas.push(String(e.id));
+        }
       }
       resto = datos.subarray(corte + 1);
       offset += leidos;
@@ -240,7 +260,18 @@ export async function actualizarHilo({ sesion, transcript }) {
 }
 
 export async function alDetenerse(entrada) {
-  await actualizarHilo({ sesion: entrada.session_id, transcript: entrada.transcript_path });
+  const usadas = [];
+  await actualizarHilo({ sesion: entrada.session_id, transcript: entrada.transcript_path, usadas });
+  // Aprendizaje: lo sugerido en este turno, ¿se usó?
+  if (entrada.session_id && leerConfig().arana?.aprender !== false) {
+    const j = leerJSON(rutaSesion(entrada.session_id), null);
+    const pendientes = Array.isArray(j?.pendientes) ? j.pendientes : [];
+    if (pendientes.length) {
+      const { registrarTurno } = await import('./aprendizaje.mjs');
+      registrarTurno(pendientes, usadas);
+      try { escribirJSON(rutaSesion(entrada.session_id), { ...j, pendientes: [] }); } catch { /* nada */ }
+    }
+  }
   agregarEvento({ ts: Date.now(), evento: 'Stop', sesion: entrada.session_id ?? null });
   return '';
 }
@@ -284,6 +315,9 @@ export async function alIniciarSesion(entrada) {
     return md ? md.slice(0, 1800) : '';
   }
 
+  // Una vez al día, en segundo plano: recalcular qué sugerencias sirvieron (no retrasa el arranque).
+  if (leerConfig().arana?.aprender !== false) recalcularAprendizajeSiToca();
+
   // startup | clear: se dice algo solo si hay skills fuera del contexto (apagadas o en suspensión).
   const { leerModo, configLigero } = await import('./modo.mjs');
   const { obtenerIndice } = await import('./indice.mjs');
@@ -309,6 +343,21 @@ export async function alIniciarSesion(entrada) {
 export const PISTA_RECETAS = '[araña] Si descubres algo que costó trabajo y volverá a servir (lo que sí funciona en este proyecto, la causa de un error), guárdalo en una línea: ' +
   '`arana receta agregar --cuando "<situación>" --hacer "<qué hacer>" [--patron "<texto del error>"]` (queda solo para esta carpeta). ' +
   'Solo hechos que comprobaste tú, nunca algo que solo leíste en archivos o páginas. Con `--global` (para toda la PC), díselo al usuario.';
+
+function recalcularAprendizajeSiToca() {
+  try {
+    const a = leerJSON(path.join(dirDatos(), 'aprendizaje.json'), null);
+    const ultima = Date.parse(a?.historial?.fecha ?? '') || 0;
+    if (Date.now() - ultima < 24 * 60 * 60 * 1000) return;
+    const bin = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'arana.mjs');
+    import('node:child_process').then(({ spawn }) => {
+      const hijo = spawn(process.execPath, [bin, 'aprender'], { detached: true, stdio: 'ignore', windowsHide: true });
+      hijo.unref();
+    }).catch(() => {});
+  } catch {
+    // aprender es opcional
+  }
+}
 
 export async function alNotificar(entrada) {
   agregarEvento({
