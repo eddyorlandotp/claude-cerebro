@@ -21,7 +21,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 
 ## Qué trae
 
-### Plugins propios (marketplace `cerebro`): 15 plugins, 86 skills + Telaraña
+### Plugins propios (marketplace `cerebro`): 15 plugins, 89 skills + Telaraña
 
 | Plugin | Para qué |
 |---|---|
@@ -30,7 +30,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 | `cerebro-panel` | **Telaraña**: panel local sin IA para ver a Claude trabajar (cara que piensa, araña que entrega skills, flujo, contexto, hilo) y **modo ligero**: la araña elige las skills por ti y el contexto fijo baja de ~10,700 a ~700 tokens. |
 | `cerebro-solana` | Fundamentos de Solana, swaps y comisiones con Jupiter, Helius en tiempo real, envío rápido de transacciones, bot de copy trading, riesgo de memecoins, montos y decimales, billeteras sin custodia, señales y backtesting. |
 | `cerebro-cripto` | EVM y Base, Solidity básico y seguridad, análisis on-chain, conceptos DeFi y seguridad cripto personal. |
-| `cerebro-web` | Cloudflare Tunnel y dominio, decisiones del plan gratis de Cloudflare, bases de datos, cobros y suscripciones, SEO técnico y landings. |
+| `cerebro-web` | Cloudflare Tunnel y dominio, decisiones del plan gratis de Cloudflare, bases de datos, cobros y suscripciones, SEO técnico, landings y micro-SaaS en un VPS. |
 | `cerebro-codigo` | TypeScript/Node, Python con uv, React/Next.js, APIs y webhooks, testing, Docker y GitHub Actions, rendimiento y refactors. |
 | `cerebro-ia` | Apps con LLMs, chatbots de WhatsApp/Telegram, RAG, n8n, MCP propios, prompts, modelos locales y ML de series de tiempo. |
 | `cerebro-apps` | Apps móviles con Expo, PWA, publicar en tiendas, extensiones de Chrome, Tauri y bots de Discord. |
@@ -38,7 +38,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 | `cerebro-diseno` | Blender low-poly para Roblox, UI/UX, branding y logos, miniaturas e imágenes por terminal. |
 | `cerebro-linux` | CachyOS + Hyprland + fish, servicios 24/7, home lab y red, Minecraft Bedrock y respaldos. |
 | `cerebro-casa` | Home Assistant, ESPHome, servidor multimedia y Wi-Fi doméstico. |
-| `cerebro-negocio` | Contenido para redes, video con ffmpeg y clipping, copy en español MX, propuestas freelance y validación de ideas. |
+| `cerebro-negocio` | Contenido para redes, video con ffmpeg y clipping, videos y anuncios con IA generativa, tienda online y productos, copy en español MX, propuestas freelance y validación de ideas. |
 | `cerebro-vida` | CV y entrevistas, estudiar, finanzas personales básicas, trámites en México, seguridad de cuentas y productividad. |
 
 ### Curados de otros (los instala Claude siguiendo `INSTALAR.md`)
