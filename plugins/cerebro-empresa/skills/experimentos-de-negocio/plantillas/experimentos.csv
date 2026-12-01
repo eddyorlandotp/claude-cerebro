@@ -1,0 +1,6 @@
+id,hipotesis,presupuesto,gastado,ingresos,inicio,fin,metrica,meta,valor,estado
+E1,"Si publico el producto X en un marketplace, vendo 20 unidades en 30 días",3000,1800,4200,2026-11-01,2026-12-01,unidades vendidas,20,24,activo
+E2,"Si ofrezco el servicio Y por mensaje directo, consigo 3 clientes de pago",500,300,0,2026-11-10,2026-12-20,clientes de pago,3,0,activo
+E3,"Si pruebo un anuncio para el producto Z, el costo por venta queda bajo 120",2000,2300,900,2026-11-05,2026-12-05,ventas,10,7,activo
+E4,"Si abro una lista de espera para el curso W, junto 50 correos",0,0,0,2026-11-25,2027-01-10,correos en lista,50,,activo
+E5,"Si vendo el kit V en ferias, vendo 15 piezas por fin de semana",800,800,1100,2026-09-01,2026-10-01,piezas por fin de semana,15,12,cortado
