@@ -14,7 +14,7 @@ import path from 'node:path';
 import { dirConfig, rutas, leerJSON, escribirJSON } from './rutas.mjs';
 import { terminos } from './texto.mjs';
 
-const VERSION_INDICE = 4;
+const VERSION_INDICE = 5; // 5: raíces nuevas (verbos, qu/gu, "base de datos"); el índice guardado trae las viejas
 const UN_DIA = 24 * 60 * 60 * 1000;
 const MAX_DESC = 1536; // tope que usa Claude Code para descripción + when_to_use
 

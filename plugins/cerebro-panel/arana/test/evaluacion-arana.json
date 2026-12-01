@@ -1,0 +1,224 @@
+{
+  "nota": "Evaluación de la araña sobre casos-arana.json con el índice del repo. antes = código del commit e005aab; después = esta versión. ajuste = casos sin reserva (con los que se afinó); reserva = 25% apartado antes de afinar y medido una sola vez al final. Regenerar con: arana evaluar --json (índice instalado) o node --test arana/test/casos-arana.test.mjs.",
+  "fecha": "2026-12-01",
+  "casos": {
+    "total": 337,
+    "ajuste": 255,
+    "reserva": "82 (24.3%)"
+  },
+  "antes": {
+    "ajuste": {
+      "total": {
+        "casos": 255,
+        "recall": "79.3%",
+        "precision": "70.0%",
+        "silencio": "76.2%",
+        "completos": "85.0%",
+        "aprobados": "74.5%"
+      },
+      "directo": {
+        "casos": 88,
+        "recall": "98.9%",
+        "precision": "74.8%",
+        "aprobados": "98.9%"
+      },
+      "platica": {
+        "casos": 50,
+        "recall": "36.0%",
+        "precision": "76.7%",
+        "aprobados": "36.0%"
+      },
+      "continuidad": {
+        "casos": 37,
+        "recall": "68.6%",
+        "precision": "61.7%",
+        "silencio": "50.0%",
+        "aprobados": "64.9%"
+      },
+      "ambiguo": {
+        "casos": 20,
+        "recall": "100.0%",
+        "precision": "61.5%",
+        "aprobados": "65.0%"
+      },
+      "multitema": {
+        "casos": 20,
+        "recall": "100.0%",
+        "precision": "77.6%",
+        "completos": "85.0%",
+        "aprobados": "85.0%"
+      },
+      "confirmacion": {
+        "casos": 17,
+        "precision": "0.0%",
+        "silencio": "94.1%",
+        "aprobados": "94.1%"
+      },
+      "negativo": {
+        "casos": 23,
+        "precision": "20.0%",
+        "silencio": "65.2%",
+        "aprobados": "65.2%"
+      }
+    },
+    "reserva": {
+      "total": {
+        "casos": 82,
+        "recall": "76.8%",
+        "precision": "69.6%",
+        "silencio": "92.3%",
+        "completos": "85.7%",
+        "aprobados": "76.8%"
+      },
+      "directo": {
+        "casos": 29,
+        "recall": "96.6%",
+        "precision": "70.2%",
+        "aprobados": "96.6%"
+      },
+      "platica": {
+        "casos": 17,
+        "recall": "41.2%",
+        "precision": "87.5%",
+        "aprobados": "41.2%"
+      },
+      "continuidad": {
+        "casos": 10,
+        "recall": "50.0%",
+        "precision": "55.6%",
+        "aprobados": "50.0%"
+      },
+      "ambiguo": {
+        "casos": 6,
+        "recall": "100.0%",
+        "precision": "50.0%",
+        "aprobados": "83.3%"
+      },
+      "multitema": {
+        "casos": 7,
+        "recall": "100.0%",
+        "precision": "92.9%",
+        "completos": "85.7%",
+        "aprobados": "85.7%"
+      },
+      "confirmacion": {
+        "casos": 5,
+        "precision": "0.0%",
+        "silencio": "80.0%",
+        "aprobados": "80.0%"
+      },
+      "negativo": {
+        "casos": 8,
+        "silencio": "100.0%",
+        "aprobados": "100.0%"
+      }
+    }
+  },
+  "despues": {
+    "ajuste": {
+      "total": {
+        "casos": 255,
+        "recall": "91.1%",
+        "precision": "75.8%",
+        "silencio": "92.9%",
+        "completos": "90.0%",
+        "aprobados": "90.6%"
+      },
+      "directo": {
+        "casos": 88,
+        "recall": "98.9%",
+        "precision": "80.0%",
+        "aprobados": "98.9%"
+      },
+      "platica": {
+        "casos": 50,
+        "recall": "72.0%",
+        "precision": "66.7%",
+        "aprobados": "72.0%"
+      },
+      "continuidad": {
+        "casos": 37,
+        "recall": "88.6%",
+        "precision": "76.7%",
+        "silencio": "100.0%",
+        "aprobados": "89.2%"
+      },
+      "ambiguo": {
+        "casos": 20,
+        "recall": "100.0%",
+        "precision": "75.0%",
+        "aprobados": "100.0%"
+      },
+      "multitema": {
+        "casos": 20,
+        "recall": "100.0%",
+        "precision": "81.6%",
+        "completos": "90.0%",
+        "aprobados": "90.0%"
+      },
+      "confirmacion": {
+        "casos": 17,
+        "silencio": "100.0%",
+        "aprobados": "100.0%"
+      },
+      "negativo": {
+        "casos": 23,
+        "precision": "0.0%",
+        "silencio": "87.0%",
+        "aprobados": "87.0%"
+      }
+    },
+    "reserva": {
+      "total": {
+        "casos": 82,
+        "recall": "89.9%",
+        "precision": "70.1%",
+        "silencio": "92.3%",
+        "completos": "85.7%",
+        "aprobados": "89.0%"
+      },
+      "directo": {
+        "casos": 29,
+        "recall": "96.6%",
+        "precision": "75.0%",
+        "aprobados": "96.6%"
+      },
+      "platica": {
+        "casos": 17,
+        "recall": "76.5%",
+        "precision": "71.4%",
+        "aprobados": "76.5%"
+      },
+      "continuidad": {
+        "casos": 10,
+        "recall": "80.0%",
+        "precision": "66.7%",
+        "aprobados": "80.0%"
+      },
+      "ambiguo": {
+        "casos": 6,
+        "recall": "100.0%",
+        "precision": "50.0%",
+        "aprobados": "100.0%"
+      },
+      "multitema": {
+        "casos": 7,
+        "recall": "100.0%",
+        "precision": "81.3%",
+        "completos": "85.7%",
+        "aprobados": "85.7%"
+      },
+      "confirmacion": {
+        "casos": 5,
+        "precision": "0.0%",
+        "silencio": "80.0%",
+        "aprobados": "80.0%"
+      },
+      "negativo": {
+        "casos": 8,
+        "silencio": "100.0%",
+        "aprobados": "100.0%"
+      }
+    }
+  }
+}

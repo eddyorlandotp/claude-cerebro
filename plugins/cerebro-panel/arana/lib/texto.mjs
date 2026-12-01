@@ -25,7 +25,11 @@ ayudame ahora ahorita rato cosa cosas tipo parte vez veces manera forma tema eje
 usa usar usala usalo usando uso
 revisa revisar revisalo arregla arreglar arreglalo crea crear agrega agregar pon poner cambia cambiar quita quitar
 muestra mostrar checa checar explica explicame sabes falta nuevo nueva quede queda menos
+aora tarde tardes noche hoy ayer manches cuento sincero honesto cuate nomas todavia siempre nunca alguien nadie
+renombra renombrar
 `;
+// Fila de arriba: palabras de charla que se colaban como tema (clase: palabras genéricas que coinciden por accidente).
+// "tarde/tardes" (de la tarde) compartía raíz con "tarda" (lento); "cuento" (te cuento) con "cuenta".
 
 const STOP_EN = `
 a an and any are as at be been but by can could did do does for from had has have how i if in into is it its just
@@ -35,6 +39,22 @@ using was we were what when where which who why will with would you your
 
 export const STOPWORDS = new Set((STOP_ES + ' ' + STOP_EN).split(/\s+/).filter(Boolean));
 
+// Verbos de decisión y de acción genérica ("¿me conviene cerrar la anterior?", "meter una nueva", "qué es mejor"):
+// no son stopwords porque a veces sí dicen algo ("cierra la sesión"), pero no son un tema. Puntúan poco y no
+// cuentan como concepto. Caso real: en un chat de trading, "conviene… cerrar… decidido" trajo servidores-mcp-propios
+// y cloudflare-gratis-decisiones solo porque sus descripciones dicen "Decidir si conviene…".
+// Clase: palabras genéricas de charla que coinciden por accidente.
+const GENERICAS_TXT = `conviene convenga convendria conveniente convenir decidir decide decidi decidido decidimos decision decisiones
+mejor peor cerrar cierra cierro cerrarla abrir abre abro abrirlo meter mete meterle metemos poner pone pongo ponerle dejar dejo deja
+dejarlo seguir sigue seguimos viejo vieja viejos anterior anteriores primero primera elegir elige opcion opciones`;
+
+let cacheGenericas = null;
+/** Raíces de palabras que no hacen tema por sí solas (puntúan poco y no cuentan como concepto). */
+export function genericas() {
+  if (!cacheGenericas) cacheGenericas = new Set(GENERICAS_TXT.split(/\s+/).filter(Boolean).map((p) => raiz(p)));
+  return cacheGenericas;
+}
+
 // Sufijos que se quitan, del más largo al más corto. La raíz que queda debe tener al menos 3 letras.
 const SUFIJOS = [
   'amientos', 'imientos', 'amiento', 'imiento', 'aciones', 'adores', 'adoras', 'idades', 'mente', 'acion', 'adora',
@@ -42,6 +62,10 @@ const SUFIJOS = [
   'arse', 'erse', 'irse', 'adas', 'ados', 'idas', 'idos', 'itud', 'ment', 'ada', 'ado', 'ida', 'ido', 'ing', 'ar',
   'er', 'ir', 'ed', 'ly', 'a', 'o', 'e',
 ];
+
+// Terminaciones verbales de nosotros/tú en pasado ("trabajamos", "hicimos", "pasaste"): se quitan antes que el plural,
+// si no "gastemos" quedaba "gastemo" y no juntaba con "gastar". Clase: charla larga (el tema descrito con verbos).
+const VERBALES = ['ariamos', 'eriamos', 'iriamos', 'aremos', 'eremos', 'iremos', 'abamos', 'ibamos', 'amos', 'emos', 'imos', 'aste', 'iste'];
 
 const cacheRaices = new Map();
 
@@ -51,8 +75,10 @@ export function raiz(token) {
   if (previa !== undefined) return previa;
   let t = token;
   if (t.length > 3 && !/\d/.test(t)) {
+    const verbal = VERBALES.find((s) => t.length - s.length >= 3 && t.endsWith(s));
+    if (verbal) t = t.slice(0, -verbal.length);
     // 1) plural
-    if (t.length >= 6 && /[^aeiou]es$/.test(t)) t = t.slice(0, -2);
+    else if (t.length >= 6 && /[^aeiou]es$/.test(t)) t = t.slice(0, -2);
     else if (t.length === 5 && /[dlnrz]es$/.test(t)) t = t.slice(0, -2);
     else if (t.length >= 4 && t.endsWith('s') && !/(ss|us|is)$/.test(t)) t = t.slice(0, -1);
     // 2) un sufijo (una sola vocal final solo se quita si quedan 4 letras o más: "pago" no es "pages")
@@ -65,6 +91,10 @@ export function raiz(token) {
     }
     // 3) consonante doble al final ("debugg" -> "debug") y terminación -i de verbos ("copi" se queda)
     if (t.length > 3 && /([b-df-hj-np-tv-z])\1$/.test(t)) t = t.slice(0, -1);
+    // 4) ortografía de la conjugación: "publiqué" -> "public" (como "publicar"), "pagué" -> "pag", "busque" -> "busc".
+    // Clase: charla larga (el usuario conjuga; la descripción dice el infinitivo).
+    if (t.length > 4 && t.endsWith('qu')) t = t.slice(0, -2) + 'c';
+    else if (t.length > 4 && t.endsWith('gu')) t = t.slice(0, -1);
   }
   cacheRaices.set(token, t);
   return t;
@@ -80,14 +110,25 @@ export function tokenizar(texto) {
 // "copiar" operaciones: se reescribe a respaldo/espejo antes de sacar raíces, para que no jale copy trading.
 const COPIA_SUSTANTIVO = /\bcopias?\s+(locales?|de\s+(seguridad|respaldo|documentacion|docs|archivos?|datos|la|las|los|mis?|tus?|sus?|el))\b/g;
 
-export function terminos(texto) {
-  texto = normalizar(texto).replace(COPIA_SUSTANTIVO, 'respaldo espejo $1');
+// Frases hechas de la charla que no dicen tema ("te cuento", "me di cuenta", "la vez pasada", "en base a"):
+// se borran antes de sacar palabras. Clase: palabras genéricas ("cuenta" jalaba skills de cuentas de Amazon/trading).
+const FRASES_CHARLA = /\b(te cuento|(me|te|se|nos|le) (di|dio|dimos|diste|doy|dan|das|daba) cuenta|dar(me|te|se|nos)? cuenta|tomar en cuenta|la vez pasada|cada (vez|rato)|a cada rato|hace (un )?rato|no manches|la neta|ya que estamos|nada que ver|tiene que ver|en base a|lo que pasa es que|(me|te|nos|le|les) (paso|pasaron|pasaste|pasa))\b/g;
+// "base de datos" es un solo concepto: suelto, "base" jalaba evm-y-base y "datos" medio catálogo. Clase: palabra de dos sentidos.
+const BASE_DE_DATOS = /\bbases? de datos\b/g;
+
+/** Palabras útiles de un texto sin sacar raíz (después de reescribir frases y quitar stopwords). */
+export function palabras(texto) {
+  texto = normalizar(texto).replace(COPIA_SUSTANTIVO, 'respaldo espejo $1').replace(BASE_DE_DATOS, 'database').replace(FRASES_CHARLA, ' ');
   const salida = [];
   for (const t of tokenizar(texto)) {
     if (t.length < 2 || STOPWORDS.has(t) || /^\d+$/.test(t)) continue;
-    salida.push(raiz(t));
+    salida.push(t);
   }
   return salida;
+}
+
+export function terminos(texto) {
+  return palabras(texto).map(raiz);
 }
 
 // Grupos de palabras que este usuario usa como equivalentes. Una palabra de un grupo
@@ -102,7 +143,9 @@ const GRUPOS = [
   'token tokens contexto context compactar compact',
   'test tests prueba pruebas probar testing vitest pytest',
   'error errores bug bugs falla fallo fallando crash truena trono rompe roto debug debugging depurar',
-  'database db bd sql sqlite postgres datos data',
+  // sin "datos/data": eran demasiado comunes ("datos de mercado", "datos on-chain") y "base de datos" de pasada
+  // jalaba la skill de bases de datos (clase: palabra de dos sentidos).
+  'database db bd sql sqlite postgres tabla tablas esquema esquemas',
   'billetera billeteras wallet wallets cartera phantom',
   'memecoin memecoins shitcoin pump rug',
   'pago pagos cobro cobros cobrar suscripcion suscripciones stripe mercadopago payment checkout',
@@ -118,11 +161,11 @@ const GRUPOS = [
   'contrasena contrasenas password passwords 2fa hackearon hackeo',
   'secreto secretos secret secrets apikey llave llaves credencial credenciales env',
   'git commit commits rama branch revert github',
-  'cv curriculum empleo vacante entrevista trabajo',
+  'cv curriculum empleo vacante entrevista', // sin "trabajo": "cada vez que trabajamos" no es buscar empleo
   'sat rfc impuestos factura cfdi tramite tramites',
   'estudiar examen tarea escuela aprender clase',
   'dinero presupuesto gastos ahorro finanzas',
-  'app apps aplicacion movil celular iphone android expo',
+  'app apps aplicacion movil iphone android expo', // sin "celular": "que me avise al celular" no es hacer una app
   'escritorio desktop tauri electron exe',
   'extension extensiones chrome navegador browser',
   'whatsapp telegram chatbot chatbots mensajes',
@@ -160,6 +203,35 @@ const GRUPOS = [
   'pdf pdfs',
   'review revision pr pullrequest',
   'transaccion transacciones transaction transactions tx txs',
+  // Cómo lo dice el usuario en charla (clase: charla larga que describe el tema sin la palabra clave de la skill).
+  'compu computadora pc laptop minipc',
+  'lana varo dinero guardadito ahorros ahorrar',
+  'deshacer revertir undo revert rollback',
+  'caer cae caiga caido cayo caen tumbo uptime',
+  'queja quejas reclamo reclamos reclamar enojado enojados',
+  'devolver devolucion devoluciones reembolso reembolsos refund',
+  'caro barato barata descuento rebaja regatear',
+  'empleado empleados trabajador trabajadores ayudante contratar contratacion',
+  'freelance freelancer freelancers workana fiverr upwork',
+  'publicidad promocion promocionar difusion marketing',
+  'traducir traduccion localizacion idioma idiomas ingles',
+  'extranjero exterior internacional exportar',
+  'comprimir compresion pesan pesado ligera ligeras',
+  'ubicacion gps exif metadatos',
+  'correo correos email mail',
+  'bloqueen bloquear bloqueo bloqueos banean ban',
+  'guardar guardado partida progreso',
+  'retencion regresan vuelven volver aburren aburrido',
+  'deseos festival nextfest',
+  'driver drivers controlador nvidia',
+  'recuperar recupero restore',
+  'prendido encendido always',
+  'logs log bitacora journalctl',
+  'xbox playstation consola consolas crossplay',
+  'pedacito pedacitos recorte recortes',
+  'repasar repaso ejercicios',
+  'cta boton conversion convierte',
+  'externamente externally managed administrado',
 ];
 
 // Alias de una sola dirección: lo que este usuario casi siempre necesita cuando menciona la palabra de la izquierda.
@@ -168,6 +240,48 @@ const ALIAS = {
   'prenda prender arranque arrancar reinicie reiniciar': 'systemd servicio',
   'cae caiga caido tumba': 'reconexion error',
 };
+
+// Palabras de dos sentidos (clase: palabra con dos significados que elegía la skill equivocada).
+// [palabra, pistas del OTRO sentido, skills (id o prefijo) que pierden la palabra, pistas del sentido de esas skills].
+// Si el mensaje (o la conversación) trae una pista del otro sentido y ninguna del propio, la palabra no cuenta
+// para esas skills: "márcalo en rojo… amarillo" no es la herramienta Rojo; "las tx no aterrizan (landing)" no es una landing.
+const SENTIDOS = [
+  ['rojo', 'color colores amarillo verde azul gris pinta pintar pinte marca marcar semaforo fondo boton alerta', 'cerebro-juegos:roblox-en-linux-con-rojo', 'roblox studio luau rokit wally sincronizar'],
+  ['landing', 'tx transaccion transacciones aterriza aterrizan aterrizar confirma confirman bundle jito priority congestion', 'cerebro-web:landing-que-convierte', 'pagina ventas cta hero conversion visitas curso'],
+  ['token', 'holders holder freeze mint rug memecoin memecoins comprar compro compra precio desbloqueo desbloqueos tokenomics wallet billetera liquidez pump spl', 'cerebro-base:ahorrar-tokens', 'contexto sesion limite compact compactar consumo claude gastando'],
+  ['token', 'contexto sesion limite compact compactar consumo claude', 'cerebro-solana: cerebro-cripto: cerebro-trading:', 'holders mint wallet solana memecoin precio comprar spl'],
+  ['marca', 'impi registrar registro registrarla patente', 'cerebro-diseno:branding-y-logos', 'logo logos colores tipografia favicon paleta'],
+  ['red', 'sociales publicar publico post posts seguidores tiktok instagram facebook reels contenido', 'cerebro-casa:wifi-y-red-domestica cerebro-linux:homelab-y-red cerebro-base:red-de-seguridad-git', 'wifi router internet modem lan cable'],
+  ['red', 'wifi router internet modem casa conexion desconecta focos ip lan', 'cerebro-negocio:contenido-para-redes cerebro-base:red-de-seguridad-git', 'publicar post tiktok reels seguidores sociales'],
+  ['flujo', 'billetera wallet wallets onchain cartera token tokens dinero', 'cerebro-empresa:finanzas-del-negocio', 'efectivo negocio semanas'],
+  ['pantalla', 'segunda segundo negra negro monitor monitores hdmi driver nvidia hyprland', 'cerebro-diseno:ui-ux-basico', 'usabilidad dashboard botones diseno ux'],
+  ['operacion', 'stop short long apalancamiento trade trades entrada take profit bitcoin btc velas futuros trading', 'cerebro-empresa:operaciones-y-procesos', 'proceso procesos sop almacen equipo checklist'],
+  ['modelo', '3d blender malla mesh low poly textura fbx cofre espada', 'cerebro-ia:', 'entrenar llm ollama'],
+  ['modelo', 'entrenar entrenamiento senales features sobreajusta walk forward dataset', 'cerebro-diseno:blender-low-poly-roblox cerebro-ia:modelos-locales', 'blender ollama vram gguf'],
+  ['servidor', 'mcp claude herramientas tools', 'cerebro-linux:minecraft-bedrock-servidor cerebro-casa:servidor-multimedia cerebro-linux:homelab-y-red', 'minecraft bedrock jellyfin plex mundo'],
+  ['volumen', 'audio clip clips video sonido bajito', 'cerebro-trading:analisis-tecnico-y-volumen', 'grafica velas vwap trading soporte'],
+  ['vela', 'aromaticas aromatica vender amazon producto cera', 'cerebro-trading:', 'ohlcv grafica trading btc precio'],
+  ['tienda', 'roblox robux juego gamepass', 'cerebro-negocio:tienda-online-y-productos cerebro-apps:publicar-en-tiendas', 'shopify dropshipping'],
+  ['migracion', 'pump pumpfun pumpswap token memecoin', 'cerebro-web:base-de-datos-practica', 'tabla tablas esquema sql'],
+  ['migracion', 'tabla tablas indice esquema sql columna usuarios', 'cerebro-solana:', 'pump token'],
+  ['contrato', 'arrendamiento firmar firmarlo clausulas clausula cliente socio nda renta local', 'cerebro-cripto:', 'solidity ethereum evm'],
+  ['contrato', 'solidity ethereum desplegar desplegarlo deploy reentrancy erc20 evm foundry', 'cerebro-empresa:legal-y-contratos', 'arrendamiento clausulas nda'],
+  ['puerto', 'serial usb esp32 flashear flashearlo', 'cerebro-linux:', 'router firewall abrir'],
+  ['copiar', 'disco respaldo respaldar recuperar carpeta archivos guardado', 'cerebro-solana:', 'trader compras wallet trades'],
+  ['cerrar', 'panel telarana ventana', 'cerebro-base:cierre-de-sesion', 'sesion pendientes manana guarda'],
+];
+
+let listaSentidos = null;
+
+/** Las palabras de dos sentidos ya en raíz: [{ palabra, otro: Set, propias: Set, skills: [prefijos] }]. */
+export function sentidos() {
+  if (listaSentidos) return listaSentidos;
+  const raices = (s) => new Set(s.split(/\s+/).filter(Boolean).map((p) => raiz(normalizar(p))));
+  listaSentidos = SENTIDOS.map(([palabra, otro, skills, propias]) => ({
+    palabra: raiz(normalizar(palabra)), otro: raices(otro), propias: raices(propias), skills: skills.split(/\s+/).filter(Boolean),
+  }));
+  return listaSentidos;
+}
 
 let mapaSinonimos = null;
 

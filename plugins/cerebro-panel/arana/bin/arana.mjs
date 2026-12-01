@@ -5,6 +5,7 @@
 //   arana indice [--json]              reconstruye y muestra el índice de skills
 //   arana recomendar "<texto>" [--json]
 //   arana buscar "<texto>" [-k 5]      como recomendar pero sin umbral
+//   arana evaluar [casos.json] [--json] [--fallos] [--reserva|--todo]   recall, precisión y silencio contra casos
 //   arana leer <id|nombre>             imprime una skill lista para usarse (aunque su plugin esté apagado)
 //   arana leer <id> --indice|--seccion "<texto>"   solo la lista de secciones, o solo la que encaja
 //   arana biblioteca indexar|buscar "<consulta>"|estado   búsqueda de texto completo local (SQLite FTS5)
@@ -125,6 +126,24 @@ async function cmdRecomendar() {
   }
   if (!lista.length) return decir('(sin coincidencia clara)');
   for (const r of lista) decir(`${r.puntaje.toFixed(2)}  ${r.id}${r.activo ? '' : '  (plugin apagado)'}`);
+}
+
+async function cmdEvaluar() {
+  const json = bandera('--json');
+  const conFallos = bandera('--fallos');
+  const conjunto = bandera('--reserva') ? 'reserva' : bandera('--todo') ? 'todo' : 'ajuste';
+  const { fileURLToPath } = await import('node:url');
+  const archivo = args[1] ? path.resolve(args[1]) : path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'test', 'casos-arana.json');
+  const [{ obtenerIndice }, ev, { leerModo }] = await Promise.all([
+    import('../lib/indice.mjs'), import('../lib/evaluar.mjs'), import('../lib/modo.mjs'),
+  ]);
+  const indice = obtenerIndice({ cwd: process.cwd() });
+  const casos = ev.cargarCasos(archivo);
+  const problemas = ev.validarCasos(casos, indice);
+  // Con el índice instalado puede faltar algún plugin: se avisa, pero se evalúa igual.
+  if (problemas.length && !json) quejarse(`(${problemas.length} avisos sobre los casos; el primero: ${problemas[0]})`);
+  const reporte = ev.evaluar(indice, casos, { modo: leerModo(), conjunto });
+  decir(json ? JSON.stringify(ev.aJSON(reporte, { fallos: conFallos }), null, 2) : ev.formatear(reporte, { fallos: conFallos }));
 }
 
 async function cmdBuscar() {
@@ -666,6 +685,7 @@ function uso(codigo = 0) {
     '  arana indice [--json]',
     '  arana recomendar "<texto>" [--json] [-k 3]',
     '  arana buscar "<texto>" [-k 5]',
+    '  arana evaluar [casos.json] [--json] [--fallos] [--reserva|--todo]   mide la araña contra casos escritos a mano',
     '  arana leer <id|nombre> [--indice | --seccion "<texto>"]',
     '  arana biblioteca indexar [--skills] [--docs] [--hilos N]',
     '  arana biblioteca buscar "<consulta>" [-k 5] [--tipo skill|dato|doc] [--espejo <nombre>] [--json]',
@@ -689,7 +709,7 @@ function uso(codigo = 0) {
 }
 
 const COMANDOS = {
-  indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
+  indice: cmdIndice, recomendar: cmdRecomendar, evaluar: cmdEvaluar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
   biblioteca: cmdBiblioteca, citas: cmdCitas, local: cmdLocal, resumir: cmdResumir, preguntar: cmdPreguntar, vigilante: cmdVigilante,
 };
 

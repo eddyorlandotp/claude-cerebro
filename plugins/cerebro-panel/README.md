@@ -28,6 +28,31 @@ arana espejo listar|agregar|actualizar|ruta    copias locales de documentación 
 
 **La araña elige por palabras, no entiende.** Usa BM25 con raíces de palabras y un diccionario chico de sinónimos (`arana/lib/texto.mjs`). A veces fallará; por eso existe `arana buscar`.
 
+## Evaluación de la araña
+
+`arana/test/casos-arana.json` trae 337 casos escritos como habla el usuario (dictado, largo, con faltas), que cubren cada skill de los plugins `cerebro-*` al menos dos veces, en siete clases: `directo`, `platica` (charla larga que nombra el tema una vez), `continuidad` (seguimiento dentro de una conversación), `ambiguo` (palabra de dos sentidos), `multitema`, `confirmacion` y `negativo` (se espera silencio). 82 casos (24.3%, uno de cada cuatro por clase) están marcados `reserva`: se apartaron antes de afinar y no se usan para ajustar (conteos en `arana/test/evaluacion-arana.json`).
+
+```
+arana evaluar [casos.json] [--json] [--fallos] [--reserva|--todo]
+```
+
+Mide recall@3 (una esperada entre las sugeridas), precisión (sugeridas que están en `esperadas` o `aceptables`), silencio en los casos sin esperadas y, con `--fallos`, la lista de fallos por clase y por plugin. La CLI usa el índice instalado (con skills de terceros compitiendo, la precisión sale más baja); la referencia es el índice del repo, que usa `arana/test/casos-arana.test.mjs` para fijar pisos por clase.
+
+Conjunto de ajuste (255 casos), antes → después (índice del repo, dic 2026; fuente: `arana/test/evaluacion-arana.json`):
+
+| clase | recall@3 | precisión | silencio |
+|---|---|---|---|
+| directo | 98.9% → 98.9% | 74.8% → 80.0% | — |
+| platica | 36.0% → 72.0% | 76.7% → 66.7% | — |
+| continuidad | 68.6% → 88.6% | 61.7% → 76.7% | 50.0% → 100.0% |
+| ambiguo (aprobados: sin prohibidas) | 65.0% → 100.0% aprobados | 61.5% → 75.0% | — |
+| multitema (completos: los dos temas) | 85.0% → 90.0% completos | 77.6% → 81.6% | — |
+| confirmacion | — | — | 94.1% → 100.0% |
+| negativo | — | — | 65.2% → 87.0% |
+| **total** | 79.3% → 91.1% | 70.0% → 75.8% | 76.2% → 92.9% |
+
+Reserva (82 casos, medida una sola vez al final; misma fuente): recall 76.8% → 89.9%, precisión 69.6% → 70.1%, silencio 92.3% → 92.3%. En `platica` la precisión bajó (de 87.5% a 71.4% en la reserva) y también en `platica` del ajuste: la araña ahora habla más en charlas largas y a veces sugiere una skill vecina.
+
 ## Cuánto contexto agrega
 
 Medido con los hooks reales (caracteres exactos; tokens estimados a ~3.5 caracteres por token):
