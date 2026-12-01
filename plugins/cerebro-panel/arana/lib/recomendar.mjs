@@ -151,6 +151,9 @@ export function puntuar(indice, texto, { historia = null } = {}) {
       temaConocido = false;
       for (const t of d.tema) if (historia.has(t)) { temaConocido = true; break; }
     }
+    // ¿La conversación ya venía tratando del tema de este plugin ("trading", "amazon")?
+    let pluginEnHistoria = false;
+    if (historia && historia.size) for (const t of d.temaPlugin) if (historia.has(t)) { pluginEnHistoria = true; break; }
     salida.push({
       id: d.id,
       puntaje: Math.round((1 - Math.exp(-suma / ESCALA)) * 100) / 100,
@@ -167,6 +170,7 @@ export function puntuar(indice, texto, { historia = null } = {}) {
       // el mensaje nombra el tema del plugin ("trading", "amazon"): señal fuerte de que sus skills aplican
       enPlugin: propios.filter((t) => d.temaPlugin.has(t)).length,
       temaConocido,
+      pluginEnHistoria,
       respuesta,
       enNombre: nombreDirecto,
       enNombreSinonimo: nombreSinonimo,
@@ -192,8 +196,16 @@ export function puntuar(indice, texto, { historia = null } = {}) {
 export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'completo', incluirManuales = false, historia = null, aprendizaje = null } = {}) {
   // historia: palabras de los mensajes anteriores de la misma conversación (Set de términos).
   const conContexto = historia && historia.size >= MIN_HISTORIA;
-  const candidatas = puntuar(indice, texto, { historia: conContexto ? historia : null }).filter((c) => {
+  const todas = puntuar(indice, texto, { historia: conContexto ? historia : null });
+  // Continuidad: si la conversación ya trata del tema de un plugin y este mensaje toca una de sus skills,
+  // esas van primero y lo de otros temas necesita más evidencia ("la siguiente operación" en un chat de
+  // trading es un trade, no un proceso de empresa).
+  const delTema = (c) => c.pluginEnHistoria && !c.respuesta && (c.enNombre || c.conceptos >= 2);
+  const hayTema = todas.some(delTema);
+  const candidatas = todas.filter((c) => {
     if (c.manual && !incluirManuales) return false;
+    if (delTema(c)) return true;
+    if (hayTema && !c.pluginEnHistoria && !(c.enPlugin >= 1) && c.cercanos < 3) return false;
     // Coincidencia clara: dos conceptos distintos del mensaje, o uno solo si cae en el nombre de la skill
     // (por sinónimo solo cuenta en mensajes cortos, donde no hay más de dónde agarrarse).
     if (c.respuesta) return c.conceptos >= 2; // "sí, súbela": confirmar no es pedir una skill
@@ -208,6 +220,7 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     }
     return c.conceptos >= 2 || c.enNombre || (c.enNombreSinonimo && c.conceptosConsulta <= 2);
   });
+  if (hayTema) candidatas.sort((a, b) => Number(delTema(b)) - Number(delTema(a)));
   const ligero = modo === 'ligero';
   const salida = [];
   const porPlugin = new Map();
@@ -226,8 +239,10 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     }
     // Además del umbral fijo, nada que quede muy por debajo de la mejor.
     // En charla larga se exige más: ahí casi todo comparte alguna palabra con algo.
-    const piso = c.enPlugin >= 1 ? Math.min(umbral, UMBRAL_TEMA) : c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
-    if (puntaje < piso || puntaje < mejor * RELATIVO) continue;
+    const piso = c.enPlugin >= 1 || delTema(c) ? Math.min(umbral, UMBRAL_TEMA) : c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
+    // Tema de la conversación + palabra del mensaje en el nombre de la skill: entra aunque puntúe bajo.
+    const segura = delTema(c) && c.enNombre;
+    if (!segura && (puntaje < piso || puntaje < mejor * RELATIVO)) continue;
     const usados = porPlugin.get(c.clavePlugin) ?? 0;
     if (usados >= maxPorPlugin) continue;
     porPlugin.set(c.clavePlugin, usados + 1);

@@ -154,6 +154,20 @@ test('casos reales: nombrar el tema del plugin en un mensaje largo trae sus skil
   assert.ok(!ids.includes('cerebro-base:arrancar-proyecto'), ids.join(', '));
 });
 
+test('casos reales: en un chat de trading, "la siguiente operación" es un trade y no un proceso de empresa', opciones, () => {
+  const { configDir, base } = configConRepo();
+  const indice = construirIndice({ configDir, cwd: base });
+  const { terminos } = texto;
+  const historia = new Set(terminos('revisa mi proyecto de trading de bitcoin en futuros, el primer día nos fue mal con el short, quiero ver el riesgo por operación y cuánto arriesgar de la cuenta con apalancamiento'));
+  const p = 'Ok, mira. Necesito que me ayudes. Vamos a decidir en base a la siguiente operación. La siguiente operación, independientemente de la primera, sin limitación si es short o long, suba o baje. Hazte la investigación y dime cuál es la operación de hoy. Plantéame las situaciones de manera sencilla y ahí yo decido.';
+  const ids = recomendar(indice, p, { historia }).map((r) => r.id);
+  assert.ok(ids[0]?.startsWith('cerebro-trading:'), ids.join(', ') || '(nada)');
+  assert.ok(ids.includes('cerebro-trading:probabilidades-de-operacion'), ids.join(', '));
+  assert.ok(!ids.includes('cerebro-empresa:operaciones-y-procesos'), ids.join(', '));
+  // Sin esa historia, un mensaje de procesos de empresa pone primero la skill de procesos.
+  assert.equal(recomendar(indice, 'documenta la operación diaria del almacén como un proceso paso a paso para el equipo')[0]?.id, 'cerebro-empresa:operaciones-y-procesos');
+});
+
 test('casos reales: plugin apagado', opciones, () => {
   const { configDir, base } = configConRepo({ apagados: ['cerebro-diseno', 'cerebro-juegos'] });
   const indice = construirIndice({ configDir, cwd: base });
