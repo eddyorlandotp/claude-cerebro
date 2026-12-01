@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// La araña: utilidad local (sin IA, sin red) que indexa las skills instaladas, recomienda
+// La araña: utilidad local (sin red; la única IA es el modelo local opcional en 127.0.0.1) que indexa las skills instaladas, recomienda
 // las que encajan con un texto, las entrega por ruta y guarda el hilo de la sesión.
 //
 //   arana indice [--json]              reconstruye y muestra el índice de skills
@@ -14,6 +14,10 @@
 //   arana espejo listar|agregar <url>|actualizar [nombre]|ruta [carpeta]
 //   arana receta agregar|listar|buscar|quitar   soluciones ya conocidas que la araña susurra
 //   arana citas <archivo|-> [--red]    revisa las referencias de un texto antes de entregarlo
+//   arana local estado|prender|apagar  modelo local (Ollama, solo 127.0.0.1:11434), bajo demanda
+//   arana resumir <archivo|-> [--palabras 150] [--enfoque "..."]   resumen local (map-reduce si es largo)
+//   arana preguntar <archivo|-> "<pregunta>"   respuesta local solo con el texto, citando líneas
+//   arana vigilante estado|iniciar|detener|correr   apaga Ollama y el panel cuando Claude se cierra
 //   arana hook <Evento>                lo llaman los hooks del plugin (JSON por stdin)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -413,7 +417,16 @@ async function cmdAprender() {
   const { aprenderDeHistorial, leerAprendizaje, factorDe } = await import('../lib/aprendizaje.mjs');
   const { dirConfig } = await import('../lib/rutas.mjs');
   if (args[1] !== 'ver') {
-    const r = await aprenderDeHistorial({ configDir: dirConfig() });
+    // Archivo de pid para que el vigilante pueda detenerlo si Claude se cierra a media corrida.
+    const { dirDatos, asegurarDir } = await import('../lib/rutas.mjs');
+    const archivoPid = path.join(asegurarDir(dirDatos()), 'aprender.pid');
+    fs.writeFileSync(archivoPid, `${process.pid}\n`);
+    let r;
+    try {
+      r = await aprenderDeHistorial({ configDir: dirConfig() });
+    } finally {
+      fs.rmSync(archivoPid, { force: true });
+    }
     decir(`Aprendí de ${r.archivos} conversaciones: ${r.turnos} turnos con sugerencias, ${r.skills} skills con historial.`);
   }
   const a = leerAprendizaje();
@@ -484,9 +497,172 @@ async function cmdCitas() {
   process.exitCode = r.problemas.length ? 2 : 0;
 }
 
+// ---------------------------------------------------------------- modelo local (Ollama en 127.0.0.1)
+
+const gb = (n) => `${(n / 1e9).toFixed(1)} GB`;
+
+/** generar() del modelo local que además acumula tiempos y tokens para el renglón final. */
+function generadorConCuenta(local) {
+  const cuenta = { evalCount: 0, evalDuration: 0, llamadas: 0 };
+  const gen = async (op) => {
+    const r = await local.generar(op);
+    cuenta.llamadas++;
+    cuenta.evalCount += r.evalCount;
+    cuenta.evalDuration += r.evalDuration;
+    return r;
+  };
+  const velocidad = () => (cuenta.evalDuration ? ` · ${(cuenta.evalCount / (cuenta.evalDuration / 1e9)).toFixed(1)} tok/s` : '');
+  return { gen, cuenta, velocidad };
+}
+
+async function cmdLocal() {
+  const sub = args[1] ?? 'estado';
+  const local = await import('../lib/local.mjs');
+  const { vigilanteVivo } = await import('../lib/vigilante.mjs');
+  if (sub === 'estado') {
+    const e = await local.estado();
+    decir(`Modelo local: ${e.activo ? 'activo' : 'DESACTIVADO (arana.local.activo: false)'} · modelo ${e.modelo} · num_ctx ${e.numCtx}`);
+    decir(e.version
+      ? `Ollama: corriendo (v${e.version}) en ${local.HOST}${e.propio ? ` · lo arrancó la araña (pid ${e.propio})` : ' · arrancado por fuera de la araña'}`
+      : 'Ollama: detenido');
+    if (e.version) {
+      if (!e.modelos.length) decir('Cargado: ningún modelo en memoria');
+      for (const m of e.modelos) decir(`Cargado: ${m.nombre} · ${gb(m.size)} · ${m.donde} (size_vram ${gb(m.sizeVram)} de ${gb(m.size)})`);
+    }
+    const v = vigilanteVivo();
+    decir(`Vigilante: ${v ? `vivo (pid ${v})` : 'no corre'}`);
+    return;
+  }
+  if (sub === 'prender') {
+    const r = await local.asegurar();
+    decir(r.arrancado ? `Ollama arrancado en ${r.segundos.toFixed(1)} s (pid ${r.pid}).` : `Ollama ya estaba corriendo (v${r.version}).`);
+    const c = local.configLocal();
+    const p = await local.precargar();
+    decir(`Modelo ${c.modelo} cargado en ${p.segundos.toFixed(1)} s (se descarga solo tras 5 min sin uso).`);
+    for (const m of await local.cargados()) decir(`  ${m.nombre} · ${gb(m.size)} · ${m.donde}`);
+    decir('El vigilante apaga Ollama cuando cierres Claude.');
+    return;
+  }
+  if (sub === 'apagar') {
+    const r = await local.apagar();
+    decir(`Ollama apagado.${r.descargados.length ? ` Descargué ${r.descargados.join(', ')}.` : ''} Detuve: ${r.detenidos.join(', ') || 'nada (no corría)'}.`);
+    if (r.quedan) {
+      decir(`OJO: quedan ${r.quedan} procesos ollama (¿sin permiso para cerrarlos?). Revisa con: tasklist | findstr /i ollama`);
+      process.exitCode = 1;
+    }
+    if (r.quedaApi) {
+      decir('OJO: la API sigue respondiendo en 127.0.0.1:11434 (¿lo arrancó otro usuario o servicio?).');
+      process.exitCode = 1;
+    }
+    return;
+  }
+  uso(2);
+}
+
+/** Lee <archivo|-> con tope de 2 MB; null y mensaje si falla. */
+async function leerFuenteLocal(local, fuente) {
+  try {
+    return local.leerEntrada(fuente);
+  } catch (e) {
+    quejarse(e.code === 'ENOENT' ? `No existe ${fuente}` : e.message);
+    process.exitCode = 1;
+    return null;
+  }
+}
+
+async function cmdResumir() {
+  const palabras = Math.floor(Number(opcion(['--palabras'], 150))) || 150;
+  const enfoque = opcion(['--enfoque'], '');
+  const fuente = args[1];
+  if (!fuente) {
+    quejarse('Uso: arana resumir <archivo|-> [--palabras 150] [--enfoque "<qué importa>"]');
+    process.exitCode = 2;
+    return;
+  }
+  const local = await import('../lib/local.mjs');
+  const c = local.configLocal();
+  if (!c.activo) {
+    quejarse(new local.LocalApagado().message);
+    process.exitCode = 1;
+    return;
+  }
+  const texto = await leerFuenteLocal(local, fuente);
+  if (texto === null) return;
+  const t0 = Date.now();
+  const { gen, velocidad } = generadorConCuenta(local);
+  const r = await local.resumir(texto, { palabras, enfoque, numCtx: c.numCtx, generar: gen, avisar: (t) => process.stderr.write(`  ${t}\n`) });
+  const kb = (Buffer.byteLength(texto) / 1024).toFixed(1);
+  decir(r.resumen);
+  decir('');
+  decir(`(${kb} KB, ${texto.split(/\r?\n/).length} líneas · ${r.trozos} trozo${r.trozos === 1 ? '' : 's'}, ${r.llamadas} llamadas · ${((Date.now() - t0) / 1000).toFixed(1)} s${velocidad()} · ${c.modelo} · ${local.NOTA_RESUMEN})`);
+}
+
+async function cmdPreguntar() {
+  const fuente = args[1];
+  const pregunta = args.slice(2).join(' ').trim();
+  if (!fuente || !pregunta) {
+    quejarse('Uso: arana preguntar <archivo|-> "<pregunta>"');
+    process.exitCode = 2;
+    return;
+  }
+  const local = await import('../lib/local.mjs');
+  const c = local.configLocal();
+  if (!c.activo) {
+    quejarse(new local.LocalApagado().message);
+    process.exitCode = 1;
+    return;
+  }
+  const texto = await leerFuenteLocal(local, fuente);
+  if (texto === null) return;
+  const t0 = Date.now();
+  const { gen, velocidad } = generadorConCuenta(local);
+  const r = await local.preguntar(texto, pregunta, { numCtx: c.numCtx, generar: gen });
+  decir(local.formatearRespuesta(r));
+  decir('');
+  decir(`(${(Buffer.byteLength(texto) / 1024).toFixed(1)} KB · leyó ${r.trozosEnviados} de ${r.trozosTotales} trozos · ${((Date.now() - t0) / 1000).toFixed(1)} s${velocidad()} · ${c.modelo} · ${local.NOTA_RESPUESTA})`);
+}
+
+async function cmdVigilante() {
+  const sub = args[1] ?? 'estado';
+  const simulado = bandera('--simular-cerrado');
+  const seg = Number(opcion(['--intervalo'], 0));
+  const v = await import('../lib/vigilante.mjs');
+  if (sub === 'estado') {
+    const pid = v.vigilanteVivo();
+    decir(pid ? `vigilante vivo (pid ${pid}) · bitácora: ${v.rutaLog()}` : `vigilante no corre · bitácora: ${v.rutaLog()}`);
+    return;
+  }
+  if (sub === 'iniciar') {
+    const r = v.iniciarVigilante();
+    decir(r.yaCorria ? `El vigilante ya corría (pid ${r.pid}).` : `Vigilante arrancado (pid ${r.pid}).`);
+    return;
+  }
+  if (sub === 'detener') {
+    const pid = v.detenerVigilante();
+    decir(pid ? `Detuve el vigilante (pid ${pid}).` : 'El vigilante no corría.');
+    return;
+  }
+  if (sub === 'correr') {
+    const op = {};
+    if (seg > 0) op.intervalo = Math.max(1, seg) * 1000;
+    if (simulado) {
+      // Prueba de la regla: actúa como si Claude ya estuviera cerrado (toma el lugar del vigilante normal).
+      const previo = v.detenerVigilante();
+      if (previo) decir(`(detuve el vigilante anterior, pid ${previo}, para la simulación)`);
+      op.simulado = true;
+      op.claudePresente = async () => false;
+    }
+    const r = await v.correr(op);
+    if (r.salida === 'otro') decir(`Ya hay un vigilante corriendo (pid ${r.pid}).`);
+    else decir(`vigilante terminó: ${r.salida === 'apagado' ? 'Claude no estaba, apagué todo' : 'no quedaba nada que vigilar'}`);
+    return;
+  }
+  uso(2);
+}
+
 function uso(codigo = 0) {
   const texto = [
-    'arana: la araña de cerebro-panel (local, sin IA)',
+    'arana: la araña de cerebro-panel (local; IA solo en resumir/preguntar, con el modelo local)',
     '  arana indice [--json]',
     '  arana recomendar "<texto>" [--json] [-k 3]',
     '  arana buscar "<texto>" [-k 5]',
@@ -502,6 +678,10 @@ function uso(codigo = 0) {
     '  arana citas <archivo.md|-> [--red] [--dias 90] [--json]   revisa archivos:línea, skills, cifras contra su fuente,',
     '                         fechas viejas y (con --red) URLs; sale con 2 si encuentra problemas',
     '  arana aprender [ver]   recalcula qué sugerencias sirvieron (de las conversaciones guardadas)',
+    '  arana local estado | prender | apagar   modelo local (Ollama en 127.0.0.1; se apaga solo al cerrar Claude)',
+    '  arana resumir <archivo|-> [--palabras 150] [--enfoque "<qué importa>"]   resumen local de un texto largo',
+    '  arana preguntar <archivo|-> "<pregunta>"   respuesta local SOLO con el texto, citando líneas',
+    '  arana vigilante estado | iniciar | detener | correr [--simular-cerrado] [--intervalo s]',
     '  arana hook <Evento>   (uso interno de los hooks)',
   ].join('\n');
   (codigo ? quejarse : decir)(texto);
@@ -510,7 +690,7 @@ function uso(codigo = 0) {
 
 const COMANDOS = {
   indice: cmdIndice, recomendar: cmdRecomendar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
-  biblioteca: cmdBiblioteca, citas: cmdCitas,
+  biblioteca: cmdBiblioteca, citas: cmdCitas, local: cmdLocal, resumir: cmdResumir, preguntar: cmdPreguntar, vigilante: cmdVigilante,
 };
 
 if (comando === 'hook') {

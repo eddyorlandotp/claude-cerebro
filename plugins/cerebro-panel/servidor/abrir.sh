@@ -49,6 +49,8 @@ panel_vivo() {
 }
 
 iniciar() {
+  # El vigilante cierra el panel y su ventana cuando Claude se cierra (nada sobrevive a Claude).
+  node "$AQUI/../arana/bin/arana.mjs" vigilante iniciar >/dev/null 2>&1 || true
   if panel_vivo; then
     decir "El panel ya estaba corriendo en http://127.0.0.1:$PUERTO"
     return 0
