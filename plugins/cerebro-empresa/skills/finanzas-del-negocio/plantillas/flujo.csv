@@ -1,0 +1,9 @@
+# Flujo a 13 semanas. Montos en MXN sin comas. semana = cuándo pasa (1 = esta semana). cada = se repite cada N semanas (vacío = una vez).
+tipo,concepto,monto,semana,cada
+saldo,Banco hoy,85000,,
+ingreso,Depósito Amazon,18000,1,2
+egreso,Renta y servicios,6000,1,4
+egreso,Anuncios Amazon,3500,1,1
+egreso,Anticipo 30% proveedor,40000,2,
+egreso,Pago 70% proveedor,92000,6,
+egreso,Flete y aduana (IGI + IVA),45000,9,
