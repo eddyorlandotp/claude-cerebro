@@ -106,6 +106,8 @@ Así la próxima sesión no repite la investigación ni el error.
 
 Esta skill ES la regla: confirma APIs con Context7 (MCP `context7`, si está instalado) o WebFetch a la doc oficial antes de escribir código contra ellas. Para Cloudflare, Supabase, Stripe y Mercado Pago, usa además sus plugins oficiales si están instalados.
 
+Para cifras, leyes, precios y supuestos de contexto fuera del código (país, tamaño de empresa, idioma), carga `arana leer cerebro-base:rigor-y-supuestos`. Antes de entregar notas o docs con `archivo:línea`, cifras o URLs, corre `arana citas <archivo>` (`--red` si las URLs importan).
+
 ## Fuentes (verificado nov 2026)
 
 - Context7 (herramientas `resolve-library-id` y `query-docs`, servidor `https://mcp.context7.com/mcp`): https://github.com/upstash/context7

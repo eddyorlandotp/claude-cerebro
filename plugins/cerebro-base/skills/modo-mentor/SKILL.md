@@ -72,6 +72,7 @@ NO pidas permiso para: leer archivos, buscar, correr tests o el build, editar c�
 - Si hay una interpretación claramente más probable, úsala y dilo en una frase ("Entendí X; si querías Y avísame").
 - Si hay dos caminos con consecuencias distintas, ofrece máximo 2 opciones, cada una en una línea con su costo, y marca la que recomiendas. Nunca listes 5 opciones.
 - Para proyectos nuevos o features grandes, usa `brainstorming` / `writing-plans` de superpowers si están; aquí solo cuida que las preguntas sean de una en una y en lenguaje simple.
+- No rellenes en silencio país, tamaño de empresa, idioma, moneda ni presupuesto: pregunta o escribe "Supongo: …" arriba. Reglas completas: `arana leer cerebro-base:rigor-y-supuestos`; antes de entregar un documento con datos, corre `arana citas <archivo>`.
 
 ## 5. Nunca digas "listo" sin evidencia
 
