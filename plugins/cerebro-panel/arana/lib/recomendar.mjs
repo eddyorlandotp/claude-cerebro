@@ -240,7 +240,9 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
     // Además del umbral fijo, nada que quede muy por debajo de la mejor.
     // En charla larga se exige más: ahí casi todo comparte alguna palabra con algo.
     const piso = c.enPlugin >= 1 || delTema(c) ? Math.min(umbral, UMBRAL_TEMA) : c.conceptosConsulta >= LARGO ? Math.max(umbral, UMBRAL_LARGO) : umbral;
-    if (puntaje < piso || puntaje < mejor * RELATIVO) continue;
+    // Tema de la conversación + palabra del mensaje en el nombre de la skill: entra aunque puntúe bajo.
+    const segura = delTema(c) && c.enNombre;
+    if (!segura && (puntaje < piso || puntaje < mejor * RELATIVO)) continue;
     const usados = porPlugin.get(c.clavePlugin) ?? 0;
     if (usados >= maxPorPlugin) continue;
     porPlugin.set(c.clavePlugin, usados + 1);
