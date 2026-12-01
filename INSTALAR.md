@@ -167,6 +167,7 @@ node "$ARANA" modo estado
 - **Por defecto, modo completo**: no cambies nada. Solo si el usuario dijo **sí al modo ligero** de forma explícita: corre `node "$ARANA" modo ligero` y luego `node "$ARANA" modo estado`; reporta los tokens fijos de antes y después. Hazlo **al final**, cuando ya esté instalado todo lo demás.
 - Si dijo que no, déjalo en modo completo. Puede cambiar cuando quiera con `arana modo ligero` o `arana modo completo`.
 - Si `node` no existe o es menor a la versión 20, no hay araña ni panel: dilo y sigue (lo demás funciona igual).
+- `docs/CLAUDE-GLOBAL.md` trae un bloque corto (rigor: no asumir contexto, cifras con fuente, `arana citas`) para el `~/.claude/CLAUDE.md` del usuario: muéstraselo y pégalo solo si él dice que sí.
 
 ## Paso 5d: copias locales de documentación (solo si dijo que sí)
 
