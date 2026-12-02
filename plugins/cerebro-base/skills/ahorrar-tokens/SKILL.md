@@ -39,6 +39,9 @@ La regla de oro: **se ahorra quitando ruido, nunca quitando pensamiento ni verif
   - Decidir, diseñar, revisar código con dinero o seguridad, escribir lo que se entrega → el modelo principal (tú).
   - Ponle límites al encargo: cuántas fuentes como máximo, largo del reporte ("menos de 600 palabras") y qué NO leer.
 - **Proyecto grande nuevo = conversación nueva.** En una conversación de cientos de miles de tokens, cada paso relee todo (aunque salga de caché, cuenta). Si el usuario cambia a un proyecto grande distinto, ofrécele empezarlo en una sesión nueva con un resumen corto; lo que se aprendió vive en recetas, memoria y archivos del proyecto.
+- **Mide antes de opinar del gasto**: `arana tokens` (los chats recientes) o `arana tokens "<transcript>"` dicen cuánto pesa el contexto y qué lo infló. Medido en dic 2026 en los chats del usuario: releer el contexto era 63–81% del costo; lo que escribe el modelo, 11% aprox. La araña avisa sola al pasar de 250k, 400k y 550k tokens.
+- **Rutinas diarias (ficha del día, revisar correo) = chat nuevo cada día**, que arranque leyendo el reporte o las notas del proyecto. Un "ya" en un chat de 570k tokens relee los 570k.
+- **Capturas de pantalla**: cada una se queda en el contexto hasta el final del chat. Para comprobar texto o estructura usa `read_page` o `get_page_text`; deja la captura para juzgar cómo se ve (diseño), y ahí sí tómala completa.
 - Prefiere CLIs (`gh`, `wrangler`, `solana`) sobre servidores MCP cuando hagan lo mismo.
 - Antes de una tarea grande, plan corto aprobado (plan mode / skill de planear): evita rehacer trabajo, que es el mayor desperdicio.
 - No repitas en tu respuesta lo que el usuario ya ve (diffs completos, archivos enteros). Resume qué cambió y dónde.
