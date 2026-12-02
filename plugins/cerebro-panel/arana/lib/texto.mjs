@@ -120,11 +120,15 @@ const BASE_DE_DATOS = /\bbases? de datos\b/g;
 // contesta los que tengas que contestar"). El verbo llega conjugado o con "-le" pegado y el canal con su marca:
 // se reescriben a "responder" y "correo", que es como lo dicen las descripciones.
 const CONTESTAR = /\b(contest(ar|a|as|an|e|en|o|amos|aste|ando)?|respond(er|e|es|en|a|an|o|emos|iendo)?|escrib(e|ir|a)|mand(a|ar|e)|avis(a|ar|e))(me|se)?(l[eo]s?)\b|\bcontest(ar|a|as|an|e|en|o|amos|aste|ando)\b/g;
-const CANAL_CORREO = /\b(gmail|outlook|hotmail|inbox|bandeja de entrada|e-?mails?|mails)\b/g;
+const CANAL_CORREO = /\b(e-?mails?|mails)\b/g;
+// El buzón de la persona ("revisa el Gmail", "checa mi correo") no es infraestructura de correo: se marca con
+// "buzon" para que la palabra "correo" no jale skills de enviar correo desde código (ver SENTIDOS).
+// Clase: palabra de dos sentidos.
+const BUZON = /\b(gmail|outlook|hotmail|inbox|bandeja de entrada|(mi|mis|tu|tus) (correos?|e-?mails?|mails?))\b/g;
 
 /** Palabras útiles de un texto sin sacar raíz (después de reescribir frases y quitar stopwords). */
 export function palabras(texto) {
-  texto = normalizar(texto).replace(COPIA_SUSTANTIVO, 'respaldo espejo $1').replace(BASE_DE_DATOS, 'database').replace(FRASES_CHARLA, ' ').replace(CONTESTAR, 'responder').replace(CANAL_CORREO, 'correo');
+  texto = normalizar(texto).replace(COPIA_SUSTANTIVO, 'respaldo espejo $1').replace(BASE_DE_DATOS, 'database').replace(FRASES_CHARLA, ' ').replace(CONTESTAR, 'responder').replace(BUZON, 'correo buzon').replace(CANAL_CORREO, 'correo');
   const salida = [];
   for (const t of tokenizar(texto)) {
     if (t.length < 2 || STOPWORDS.has(t) || /^\d+$/.test(t)) continue;
@@ -278,6 +282,7 @@ const SENTIDOS = [
   ['chat', 'claude sesion sesiones conversacion conversaciones monitorea monitorear monitoreando monitoreo nuevo otro panel transcript', 'cerebro-empresa:comunicacion-profesional cerebro-ia:chatbots-whatsapp-telegram cerebro-empresa:atencion-al-cliente', 'cliente clientes comprador compradores proveedor proveedores whatsapp telegram bot responder soporte'],
   ['monitoreando', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
   ['monitorea', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
+  ['correo', 'buzon responder', 'cloudflare:cloudflare-email-service cerebro-codigo:apis-y-webhooks cerebro-ia:automatizaciones-n8n', 'cloudflare worker dominio dns smtp routing transaccional transaccionales api webhook n8n'],
   ['cerrar', 'panel telarana ventana', 'cerebro-base:cierre-de-sesion', 'sesion pendientes manana guarda'],
 ];
 

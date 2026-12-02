@@ -350,5 +350,8 @@
 {"id":"a-nombre-chat-amazon","clase":"ambiguo","mensaje":"Ahorita estoy trabajando en uno que se llama Amazon Scale Partner. Así se llama el chat para que lo estés monitoreando.","esperadas":[],"prohibidas":["cerebro-amazon:negocio-amazon-proyecto","cerebro-amazon:amazon-listing","cerebro-amazon:amazon-ppc","cerebro-amazon:amazon-investigar-producto","cerebro-empresa:comunicacion-profesional"]},
 {"id":"a-otro-chat-claude","clase":"ambiguo","mensaje":"revisa el otro chat de Claude y dime en qué va","esperadas":[],"prohibidas":["cerebro-empresa:comunicacion-profesional","cerebro-ia:chatbots-whatsapp-telegram"]},
 {"id":"a-chat-nuevo","clase":"ambiguo","mensaje":"abre un chat nuevo y sigue ahí con la sesión","esperadas":[],"prohibidas":["cerebro-empresa:comunicacion-profesional","cerebro-ia:chatbots-whatsapp-telegram"],"reserva":true},
-{"id":"d-chat-comprador","clase":"directo","mensaje":"contesta el chat del comprador de Amazon que pregunta por su pedido","esperadas":["cerebro-empresa:comunicacion-profesional"],"aceptables":["cerebro-empresa:atencion-al-cliente","cerebro-amazon:negocio-amazon-proyecto","cerebro-amazon:amazon-listing","cerebro-amazon:amazon-ppc","cerebro-amazon:amazon-investigar-producto"]}
+{"id":"d-chat-comprador","clase":"directo","mensaje":"contesta el chat del comprador de Amazon que pregunta por su pedido","esperadas":["cerebro-empresa:comunicacion-profesional"],"aceptables":["cerebro-empresa:atencion-al-cliente","cerebro-amazon:negocio-amazon-proyecto","cerebro-amazon:amazon-listing","cerebro-amazon:amazon-ppc","cerebro-amazon:amazon-investigar-producto"]},
+{"id":"n-revisa-gmail","clase":"negativo","mensaje":"por lo mientas revisa el gmail y busaca sin o hay nevedades o pendioentes","esperadas":[]},
+{"id":"n-revisa-mi-correo","clase":"negativo","mensaje":"revisa mi correo","esperadas":[]},
+{"id":"n-checa-outlook","clase":"negativo","mensaje":"checa el outlook a ver si llegó algo","esperadas":[],"reserva":true}
 ]
