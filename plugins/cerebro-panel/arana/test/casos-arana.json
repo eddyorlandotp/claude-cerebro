@@ -353,5 +353,13 @@
 {"id":"d-chat-comprador","clase":"directo","mensaje":"contesta el chat del comprador de Amazon que pregunta por su pedido","esperadas":["cerebro-empresa:comunicacion-profesional"],"aceptables":["cerebro-empresa:atencion-al-cliente","cerebro-amazon:negocio-amazon-proyecto","cerebro-amazon:amazon-listing","cerebro-amazon:amazon-ppc","cerebro-amazon:amazon-investigar-producto"]},
 {"id":"n-revisa-gmail","clase":"negativo","mensaje":"por lo mientas revisa el gmail y busaca sin o hay nevedades o pendioentes","esperadas":[]},
 {"id":"n-revisa-mi-correo","clase":"negativo","mensaje":"revisa mi correo","esperadas":[]},
-{"id":"n-checa-outlook","clase":"negativo","mensaje":"checa el outlook a ver si llegó algo","esperadas":[],"reserva":true}
+{"id":"n-checa-outlook","clase":"negativo","mensaje":"checa el outlook a ver si llegó algo","esperadas":[],"reserva":true},
+{"id":"d-tra-decidir","clase":"directo","mensaje":"estás muy indeciso, primero dices que sí y luego que no, decídete: entro o no entro","esperadas":["cerebro-trading:decidir-una-operacion"],"aceptables":["cerebro-trading:psicologia-del-trader","cerebro-trading:riesgo-y-diario-de-trading"]},
+{"id":"d-tra-segunda-operacion","clase":"directo","mensaje":"evalúa la posibilidad de una segunda operación hoy","esperadas":["cerebro-trading:decidir-una-operacion"],"aceptables":["cerebro-trading:probabilidades-de-operacion","cerebro-trading:riesgo-y-diario-de-trading"]},
+{"id":"d-tra-venganza","clase":"directo","mensaje":"perdí dos seguidas y quiero recuperar hoy mismo","esperadas":["cerebro-trading:psicologia-del-trader"],"aceptables":["cerebro-trading:riesgo-y-diario-de-trading","cerebro-trading:decidir-una-operacion"],"reserva":true},
+{"id":"d-tra-miedo","clase":"directo","mensaje":"me da miedo entrar después de la racha mala","esperadas":["cerebro-trading:psicologia-del-trader"],"aceptables":["cerebro-trading:riesgo-y-diario-de-trading","cerebro-trading:decidir-una-operacion"]},
+{"id":"d-tra-opciones","clase":"directo","mensaje":"qué dice el mercado de opciones de bitcoin, el put call y el max pain","esperadas":["cerebro-trading:opciones-para-futuros"],"aceptables":["cerebro-trading:analisis-fundamental","cerebro-trading:datos-de-mercado"]},
+{"id":"d-tra-volatilidad-implicita","clase":"directo","mensaje":"con la volatilidad implícita de hoy, ¿mi stop está muy cerca?","esperadas":["cerebro-trading:opciones-para-futuros"],"aceptables":["cerebro-trading:riesgo-y-diario-de-trading","cerebro-trading:probabilidades-de-operacion"],"reserva":true},
+{"id":"n-indeciso-carrera","clase":"negativo","mensaje":"mi hermano está muy indeciso con qué coche comprar","esperadas":[],"prohibidas":["cerebro-trading:decidir-una-operacion","cerebro-trading:psicologia-del-trader"]},
+{"id":"a-opciones-menu","clase":"ambiguo","mensaje":"agrega un menú de opciones de configuración","esperadas":[],"prohibidas":["cerebro-trading:opciones-para-futuros"]}
 ]
