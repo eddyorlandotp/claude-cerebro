@@ -139,7 +139,9 @@ export function buscarRecetas(texto, { cwd = null, recetas = leerRecetas(), k = 
   }
   // Más coincidencia primero; empate: la de proyecto (más específica) y luego la más usada.
   salida.sort((a, b) => b.puntaje - a.puntaje || Number(Boolean(b.receta.proyecto)) - Number(Boolean(a.receta.proyecto)) || (b.receta.usos ?? 0) - (a.receta.usos ?? 0));
-  return salida.slice(0, k);
+  // Dos recetas con el mismo consejo (p. ej. una por "mini pc" y otra por "minipc") se dicen una sola vez.
+  const vistos = new Set();
+  return salida.filter((x) => !vistos.has(x.receta.hacer) && vistos.add(x.receta.hacer)).slice(0, k);
 }
 
 export function marcarUsadas(ids) {
