@@ -283,6 +283,7 @@ const SENTIDOS = [
   ['monitoreando', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
   ['monitorea', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
   ['correo', 'buzon responder', 'cloudflare:cloudflare-email-service cerebro-codigo:apis-y-webhooks cerebro-ia:automatizaciones-n8n', 'cloudflare worker dominio dns smtp routing transaccional transaccionales api webhook n8n'],
+  ['indeciso', 'hijo hija hermano hermana amigo amiga novia novio carrera coche casa ropa regalo estudiar escuela', 'cerebro-trading:decidir-una-operacion', 'trade operacion entro stop short long veredicto'],
   ['cerrar', 'panel telarana ventana', 'cerebro-base:cierre-de-sesion', 'sesion pendientes manana guarda'],
 ];
 

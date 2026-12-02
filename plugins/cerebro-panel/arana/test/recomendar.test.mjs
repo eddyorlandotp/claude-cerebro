@@ -162,7 +162,9 @@ test('casos reales: en un chat de trading, "la siguiente operación" es un trade
   const p = 'Ok, mira. Necesito que me ayudes. Vamos a decidir en base a la siguiente operación. La siguiente operación, independientemente de la primera, sin limitación si es short o long, suba o baje. Hazte la investigación y dime cuál es la operación de hoy. Plantéame las situaciones de manera sencilla y ahí yo decido.';
   const ids = recomendar(indice, p, { historia }).map((r) => r.id);
   assert.ok(ids[0]?.startsWith('cerebro-trading:'), ids.join(', ') || '(nada)');
-  assert.ok(ids.includes('cerebro-trading:probabilidades-de-operacion'), ids.join(', '));
+  // "Vamos a decidir… la siguiente operación": desde que existe decidir-una-operacion, esa es la respuesta directa
+  // (su paso 1 manda a medir probabilidades); cualquiera de las dos vale.
+  assert.ok(ids.includes('cerebro-trading:decidir-una-operacion') || ids.includes('cerebro-trading:probabilidades-de-operacion'), ids.join(', '));
   assert.ok(!ids.includes('cerebro-empresa:operaciones-y-procesos'), ids.join(', '));
   // Sin esa historia, un mensaje de procesos de empresa pone primero la skill de procesos.
   assert.equal(recomendar(indice, 'documenta la operación diaria del almacén como un proceso paso a paso para el equipo')[0]?.id, 'cerebro-empresa:operaciones-y-procesos');
