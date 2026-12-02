@@ -138,7 +138,17 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
 
 export async function alEnviarPrompt(entrada) {
   const prompt = typeof entrada.prompt === 'string' ? entrada.prompt.trim() : '';
-  if (prompt.length < 6 || prompt.startsWith('/') || prompt.startsWith('!')) return '';
+  if (prompt.startsWith('/') || prompt.startsWith('!')) return '';
+  // Chat muy cargado: se avisa una vez por escalón, también en mensajes cortos ("ya"), que son los que más
+  // pagan por releer el contexto completo.
+  const { avisoDeContexto } = await import('./contexto.mjs');
+  const cargado = avisoDeContexto({ sesion: entrada.session_id, transcript: entrada.transcript_path });
+  const sugerencias = await sugerirPara(entrada, prompt);
+  return [sugerencias, cargado].filter(Boolean).join('\n');
+}
+
+async function sugerirPara(entrada, prompt) {
+  if (prompt.length < 6) return '';
   if (leerConfig().arana?.sugerir === false) return '';
   const [{ obtenerIndice }, { recomendar }, { leerModo }] = await Promise.all([
     import('./indice.mjs'),

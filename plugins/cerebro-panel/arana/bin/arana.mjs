@@ -691,6 +691,7 @@ function uso(codigo = 0) {
     '  arana biblioteca buscar "<consulta>" [-k 5] [--tipo skill|dato|doc] [--espejo <nombre>] [--json]',
     '  arana biblioteca estado',
     '  arana hilo <transcript.jsonl> [--md]',
+    '  arana tokens [transcript.jsonl] [--json]   a dónde se fueron los tokens de un chat y cuánto pesa su contexto',
     '  arana modo ligero|completo|estado [--json]',
     '  arana espejo listar | agregar <url|nombre> | actualizar [nombre] | ruta [carpeta]',
     '  arana receta listar | buscar "<texto>" | quitar <id>',
@@ -708,7 +709,41 @@ function uso(codigo = 0) {
   process.exitCode = codigo;
 }
 
+/** arana tokens [transcript.jsonl] [--json]: a dónde se fueron los tokens de un chat; sin ruta, los 6 chats más recientes. */
+async function cmdTokens() {
+  const { medirChat, formatearMedicion } = await import('../lib/contexto.mjs');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const os = await import('node:os');
+  const ruta = args.slice(1).find((a) => !a.startsWith('--'));
+  const json = args.includes('--json');
+  if (ruta) {
+    const m = medirChat(ruta);
+    decir(json ? JSON.stringify(m, null, 2) : formatearMedicion(m));
+    return;
+  }
+  const raiz = path.join(process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude'), 'projects');
+  const chats = [];
+  for (const carpeta of fs.readdirSync(raiz, { withFileTypes: true })) {
+    if (!carpeta.isDirectory()) continue;
+    for (const f of fs.readdirSync(path.join(raiz, carpeta.name))) {
+      if (!f.endsWith('.jsonl')) continue;
+      const r = path.join(raiz, carpeta.name, f);
+      chats.push({ ruta: r, mtime: fs.statSync(r).mtimeMs });
+    }
+  }
+  chats.sort((a, b) => b.mtime - a.mtime);
+  const k = (n) => `${Math.round(n / 1000)}k`;
+  const filas = chats.slice(0, 6).map((c) => ({ ...c, m: medirChat(c.ruta) }));
+  if (json) { decir(JSON.stringify(filas.map(({ ruta: r, m }) => ({ ruta: r, ...m })), null, 2)); return; }
+  for (const { ruta: r, mtime, m } of filas) {
+    decir(`${new Date(mtime).toISOString().slice(0, 16).replace('T', ' ')} UTC · contexto ${k(m.final)} (máx ${k(m.maximo)}) · ${m.llamadas} llamadas · salida ${k(m.salida)} · releer contexto ${m.reparto.cacheLeida}% del costo\n   ${r}`);
+  }
+  decir('Detalle de uno: arana tokens "<ruta>"');
+}
+
 const COMANDOS = {
+  tokens: cmdTokens,
   indice: cmdIndice, recomendar: cmdRecomendar, evaluar: cmdEvaluar, buscar: cmdBuscar, leer: cmdLeer, hilo: cmdHilo, modo: cmdModo, espejo: cmdEspejo, receta: cmdReceta, aprender: cmdAprender,
   biblioteca: cmdBiblioteca, citas: cmdCitas, local: cmdLocal, resumir: cmdResumir, preguntar: cmdPreguntar, vigilante: cmdVigilante,
 };
