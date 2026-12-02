@@ -378,6 +378,9 @@ export function recomendar(indice, texto, { k = 3, umbral = UMBRAL, modo = 'comp
       if (c.conceptos >= 3 && c.distintivos >= 1) return true;
       return c.cercanos >= 2;
     }
+    // Clase: el mensaje solo nombra el tema del plugin ("el chat de Amazon", "ya quedó el proyecto de trading") y no
+    // toca nada más de la skill. Eso dice de qué se habla, no qué skill hace falta: antes salían tres del mismo plugin.
+    if (c.conceptos === 1 && c.enPlugin >= 1 && c.conceptosConsulta >= 3 && !delTema(c)) return false;
     return c.conceptos >= 2 || c.enNombre || (c.enNombreSinonimo && c.conceptosConsulta <= 2);
   });
   if (hayTema) candidatas.sort((a, b) => Number(delTema(b)) - Number(delTema(a)));

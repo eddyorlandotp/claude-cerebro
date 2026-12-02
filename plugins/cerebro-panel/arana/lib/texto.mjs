@@ -275,6 +275,9 @@ const SENTIDOS = [
   ['puerto', 'serial usb esp32 flashear flashearlo', 'cerebro-linux:', 'router firewall abrir'],
   ['copiar', 'disco respaldo respaldar recuperar carpeta archivos guardado', 'cerebro-solana:', 'trader compras wallet trades'],
   ['lista', 'funcion ordenar ordene ordena array arreglo codigo python javascript elementos tareas pendientes compras super', 'cerebro-amazon:amazon-listing cerebro-negocio:validar-idea', 'amazon titulo vinetas bullets asin producto espera idea validar'],
+  ['chat', 'claude sesion sesiones conversacion conversaciones monitorea monitorear monitoreando monitoreo nuevo otro panel transcript', 'cerebro-empresa:comunicacion-profesional cerebro-ia:chatbots-whatsapp-telegram cerebro-empresa:atencion-al-cliente', 'cliente clientes comprador compradores proveedor proveedores whatsapp telegram bot responder soporte'],
+  ['monitoreando', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
+  ['monitorea', 'chat chats conversacion conversaciones claude sesion transcript', 'cerebro-base:deploy-y-monitoreo', 'deploy produccion servidor uptime caido sitio app alertas'],
   ['cerrar', 'panel telarana ventana', 'cerebro-base:cierre-de-sesion', 'sesion pendientes manana guarda'],
 ];
 
