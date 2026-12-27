@@ -718,7 +718,7 @@ async function cmdTokens() {
   const ruta = args.slice(1).find((a) => !a.startsWith('--'));
   const json = args.includes('--json');
   if (ruta) {
-    const m = medirChat(ruta);
+    const m = await medirChat(ruta);
     decir(json ? JSON.stringify(m, null, 2) : formatearMedicion(m));
     return;
   }
@@ -734,7 +734,8 @@ async function cmdTokens() {
   }
   chats.sort((a, b) => b.mtime - a.mtime);
   const k = (n) => `${Math.round(n / 1000)}k`;
-  const filas = chats.slice(0, 6).map((c) => ({ ...c, m: medirChat(c.ruta) }));
+  const filas = [];
+  for (const c of chats.slice(0, 6)) filas.push({ ...c, m: await medirChat(c.ruta) });
   if (json) { decir(JSON.stringify(filas.map(({ ruta: r, m }) => ({ ruta: r, ...m })), null, 2)); return; }
   for (const { ruta: r, mtime, m } of filas) {
     decir(`${new Date(mtime).toISOString().slice(0, 16).replace('T', ' ')} UTC · contexto ${k(m.final)} (máx ${k(m.maximo)}) · ${m.llamadas} llamadas · salida ${k(m.salida)} · releer contexto ${m.reparto.cacheLeida}% del costo\n   ${r}`);

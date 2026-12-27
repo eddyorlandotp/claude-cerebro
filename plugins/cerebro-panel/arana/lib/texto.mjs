@@ -271,6 +271,12 @@ const SENTIDOS = [
   ['servidor', 'mcp claude herramientas tools', 'cerebro-linux:minecraft-bedrock-servidor cerebro-casa:servidor-multimedia cerebro-linux:homelab-y-red', 'minecraft bedrock jellyfin plex mundo'],
   ['volumen', 'audio clip clips video sonido bajito', 'cerebro-trading:analisis-tecnico-y-volumen', 'grafica velas vwap trading soporte'],
   ['vela', 'aromaticas aromatica vender amazon producto cera', 'cerebro-trading:', 'ohlcv grafica trading btc precio'],
+  // La tienda propia (catálogo, pedidos) no es App Store ni Google Play; mandar un pedido o un mensaje no es una transacción.
+  ['tienda', 'pedido pedidos catalogo mayoreo menudeo producto productos proveedor proveedores cliente clientes whatsapp publicidad local inventario existencias', 'cerebro-apps:publicar-en-tiendas', 'app apps aplicacion play store appstore android ios iphone google apple'],
+  ['publicar', 'video videos reel reels carrusel pagina catalogo voz narracion instagram facebook', 'cerebro-apps:publicar-en-tiendas', 'app apps aplicacion play store appstore android ios iphone google apple'],
+  ['enviar', 'pedido pedidos whatsapp mensaje mensajes correo paqueteria paquete cliente datos comprobante direccion', 'cerebro-solana: cerebro-amazon:amazon-fba-inventario', 'solana wallet transaccion transacciones firma jito helius amazon fba fnsku bodega swap'],
+  ['mandar', 'pedido pedidos whatsapp mensaje mensajes correo cliente datos comprobante direccion', 'cerebro-solana: cerebro-amazon:amazon-fba-inventario', 'solana wallet transaccion transacciones amazon fba fnsku bodega'],
+  ['marca', 'tapar tapas visible visibles foto fotos falso parecido imitacion', 'cerebro-amazon:amazon-marca-y-cuenta', 'amazon registry impi registrar brand'],
   ['tienda', 'roblox robux juego gamepass', 'cerebro-negocio:tienda-online-y-productos cerebro-apps:publicar-en-tiendas', 'shopify dropshipping'],
   ['migracion', 'pump pumpfun pumpswap token memecoin', 'cerebro-web:base-de-datos-practica', 'tabla tablas esquema sql'],
   ['migracion', 'tabla tablas indice esquema sql columna usuarios', 'cerebro-solana:', 'pump token'],
