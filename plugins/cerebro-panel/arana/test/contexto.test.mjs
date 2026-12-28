@@ -45,13 +45,13 @@ test('aviso del hook: sale al cruzar el escalón, no se repite, y se puede apaga
   const grande = transcript('c.jsonl', [asistente('m1', uso(95_000)), asistente('m2', uso(412_000))]);
   const t = avisoDeContexto({ sesion: 's-c', transcript: grande });
   assert.match(t, /~412k tokens/);
-  assert.match(t, /una sola vez/);
+  assert.match(t, /chat nuevo/);
   assert.equal(avisoDeContexto({ sesion: 's-c', transcript: grande }), ''); // ya se dijo
   assert.equal(avisoDeContexto({ sesion: null, transcript: grande }), '');
   assert.equal(avisoDeContexto({ sesion: 's-d', transcript: undefined }), '');
 });
 
-test('medir chat: no cuenta dos veces el mismo mensaje y reparte el costo', () => {
+test('medir chat: no cuenta dos veces el mismo mensaje y reparte el costo', async () => {
   const f = transcript('d.jsonl', [
     asistente('m1', uso(100_000, 10_000, 1_000), [{ type: 'tool_use', id: 't1', name: 'Bash', input: {} }]),
     asistente('m1', uso(100_000, 10_000, 1_000), [{ type: 'text', text: 'segundo bloque del mismo mensaje' }]),
@@ -59,7 +59,7 @@ test('medir chat: no cuenta dos veces el mismo mensaje y reparte el costo', () =
     asistente('m2', uso(400_000, 5_000, 2_000)),
     asistente('m3', uso(110_000, 0, 500)), // tras compactar
   ]);
-  const m = medirChat(f);
+  const m = await medirChat(f);
   assert.equal(m.llamadas, 3);
   assert.equal(m.salida, 3_500);
   assert.equal(m.cacheLeida, 610_000);
@@ -72,4 +72,19 @@ test('medir chat: no cuenta dos veces el mismo mensaje y reparte el costo', () =
   assert.equal(m.resultados[0].caracteres, 5000);
   assert.equal(m.reparto.salida + m.reparto.entrada + m.reparto.cacheEscrita + m.reparto.cacheLeida >= 99, true);
   assert.match(formatearMedicion(m), /Llamadas al modelo: 3/);
+});
+
+test('tras compactar no repite el aviso en las siguientes 6 horas, y no recomienda compactar', () => {
+  const grande = transcript('e1.jsonl', [asistente('m1', uso(260_000))]);
+  const chico = transcript('e2.jsonl', [asistente('m1', uso(180_000))]);
+  const t = avisoDeContexto({ sesion: 's-e', transcript: grande });
+  assert.match(t, /260k/);
+  assert.match(t, /ni sugieras compactar/);
+  assert.equal(avisoDeContexto({ sesion: 's-e', transcript: chico }), ''); // se compactó: vuelve a empezar
+  assert.equal(avisoDeContexto({ sesion: 's-e', transcript: grande }), ''); // pero descansa
+});
+
+test('halla el uso aunque el final del chat sean capturas pesadas', () => {
+  const f = transcript('f.jsonl', [asistente('m1', uso(270_000)), linea({ type: 'user', message: { content: [{ type: 'tool_result', content: [{ type: 'image', source: { data: 'x'.repeat(2_000_000) } }] }] } })]);
+  assert.equal(tamanoDeContexto(f), 270_005);
 });

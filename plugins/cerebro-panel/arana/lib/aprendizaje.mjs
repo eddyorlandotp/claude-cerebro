@@ -74,6 +74,8 @@ export function idsDeAviso(texto) {
  */
 export async function aprenderDeHistorial({ configDir, maxArchivos = 300 } = {}) {
   const fs = await import('node:fs');
+  const readline = await import('node:readline');
+  const { textoHumano } = await import('./mensaje.mjs');
   const { Interprete } = await import('../../servidor/lib/transcript.mjs');
   const raiz = path.join(configDir, 'projects');
   const archivos = [];
@@ -106,20 +108,25 @@ export async function aprenderDeHistorial({ configDir, maxArchivos = 300 } = {})
       sugeridas = [];
       usadas = [];
     };
-    let texto;
-    try { texto = fs.readFileSync(archivo, 'utf8'); } catch { continue; }
-    for (const l of texto.split('\n')) {
+    // Por líneas: hay transcripts de cientos de MB (capturas) y uno de más de 512 MB no cabe en un texto.
+    let entrada;
+    try { fs.accessSync(archivo, fs.constants.R_OK); entrada = fs.createReadStream(archivo); } catch { continue; }
+    let automatico = false; // el último mensaje fue un aviso de la app: lo sugerido ahí no cuenta contra la skill
+    for await (const l of readline.createInterface({ input: entrada, crlfDelay: Infinity })) {
       if (!l) continue;
       // El aviso de la araña llega como adjunto del hook justo después del mensaje del usuario.
       if (l.includes('[araña]') && l.includes('"hook_success"')) {
         try {
           const j = JSON.parse(l);
-          if (j.attachment?.hookEvent === 'UserPromptSubmit') sugeridas.push(...idsDeAviso(j.attachment.content ?? j.attachment.stdout));
+          if (j.attachment?.hookEvent === 'UserPromptSubmit' && !automatico) sugeridas.push(...idsDeAviso(j.attachment.content ?? j.attachment.stdout));
         } catch { /* línea rara */ }
         continue;
       }
       for (const e of it.linea(l)) {
-        if (e.tipo === 'prompt' && !e.enCola) cerrar();
+        if (e.tipo === 'prompt' && !e.enCola) {
+          cerrar();
+          automatico = typeof e.texto === 'string' && textoHumano(e.texto).length < 6;
+        }
         else if (e.tipo === 'skill_usada' && e.id) usadas.push(String(e.id));
       }
     }

@@ -13,6 +13,7 @@ import { terminos, normalizar } from './texto.mjs';
 const rutaRecetas = () => path.join(dirDatos(), 'recetas.json');
 export const MAX_HACER = 300; // caracteres de una receta: debe caber en un susurro
 export const MAX_RECETAS = 500;
+const MENSAJE_LARGO = 40; // términos distintos a partir de los cuales se pide más coincidencia
 
 const valida = (r) => r && typeof r.cuando === 'string' && typeof r.hacer === 'string';
 
@@ -134,7 +135,8 @@ export function buscarRecetas(texto, { cwd = null, recetas = leerRecetas(), k = 
     const t = [...new Set(terminos(r.cuando))];
     if (!t.length) continue;
     const comunes = t.filter((x) => q.has(x)).length;
-    const necesarias = t.length <= 2 ? t.length : Math.max(2, Math.ceil(t.length / 2));
+    // En un mensaje largo dos palabras sueltas coinciden por azar ("Claude" y "terminal" traían la receta del login).
+    const necesarias = t.length <= 2 ? t.length : Math.max(2, Math.ceil(t.length * (q.size > MENSAJE_LARGO ? 0.75 : 0.5)));
     if (comunes >= necesarias) salida.push({ receta: r, puntaje: comunes / t.length, por: 'palabras' });
   }
   // Más coincidencia primero; empate: la de proyecto (más específica) y luego la más usada.

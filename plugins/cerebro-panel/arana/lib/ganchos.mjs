@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { rutas, dirDatos, leerJSON, escribirAtomico, escribirJSON, agregarEvento, idSeguro, leerConfig, asegurarDir } from './rutas.mjs';
 import { recortar, descCorta } from './texto.mjs';
 import { buscarRecetas, avisoDeRecetas, marcarUsadas } from './recetas.mjs';
+import { textoHumano } from './mensaje.mjs';
 
 const MAX_COMPLETO = 230; // caracteres del aviso en modo completo (≈ 60 tokens)
 const MAX_LIGERO = 450; // caracteres del aviso en modo ligero (≈ 120 tokens)
@@ -25,12 +26,27 @@ function historiaDe(sesion) {
   return new Set(Array.isArray(j?.historia) ? j.historia : []);
 }
 
-function guardarSugeridas(sesion, conjunto, historia = null, nuevasPendientes = null) {
+const TURNOS_DE_TEMA = 6; // mensajes con contenido que forman "el tema" de la conversación
+const MIN_TERMINOS_TURNO = 3; // "sí, súbelo" no cuenta como turno: no empuja el tema hacia afuera
+
+/**
+ * Agrega un mensaje a la memoria de tema y devuelve { turnos, historia }. Solo cuentan los últimos mensajes con
+ * contenido: antes una sola mención de "Amazon" dejaba a la araña sugiriendo Amazon el resto del chat.
+ */
+export function avanzarTema(turnos, terminosNuevos) {
+  const previos = Array.isArray(turnos) ? turnos.filter(Array.isArray) : [];
+  const nuevos = [...new Set(terminosNuevos)].slice(0, 200);
+  const lista = nuevos.length >= MIN_TERMINOS_TURNO || !previos.length ? [...previos, nuevos] : previos;
+  const recientes = lista.slice(-TURNOS_DE_TEMA);
+  return { turnos: recientes, historia: new Set(recientes.flat()) };
+}
+
+function guardarSugeridas(sesion, conjunto, historia = null, nuevasPendientes = null, turnos = null) {
   try {
     const previa = leerJSON(rutaSesion(sesion), null);
     const h = historia ? [...historia] : Array.isArray(previa?.historia) ? previa.historia : [];
     const pendientes = [...new Set([...(Array.isArray(previa?.pendientes) ? previa.pendientes : []), ...(nuevasPendientes ?? [])])].slice(-30);
-    escribirJSON(rutaSesion(sesion), { sugeridas: [...conjunto].slice(-200), historia: h.slice(-600), pendientes });
+    escribirJSON(rutaSesion(sesion), { sugeridas: [...conjunto].slice(-200), historia: h.slice(-600), pendientes, turnos: turnos ?? previa?.turnos ?? [] });
   } catch {
     // no pasa nada: solo se repetirá una sugerencia
   }
@@ -137,7 +153,7 @@ export function avisoDeSkills(recomendadas, { modo, vistas = new Set() }) {
 }
 
 export async function alEnviarPrompt(entrada) {
-  const prompt = typeof entrada.prompt === 'string' ? entrada.prompt.trim() : '';
+  const prompt = textoHumano(entrada.prompt);
   if (prompt.startsWith('/') || prompt.startsWith('!')) return '';
   // Chat muy cargado: se avisa una vez por escalón, también en mensajes cortos ("ya"), que son los que más
   // pagan por releer el contexto completo.
@@ -169,10 +185,9 @@ async function sugerirPara(entrada, prompt) {
   if (sesion) {
     // El mensaje de hoy pasa a ser historia para los siguientes (también si no hubo sugerencias).
     const { terminos } = await import('./texto.mjs');
-    const nueva = new Set(historia);
-    for (const t of terminos(prompt.slice(0, 2000))) { nueva.delete(t); nueva.add(t); }
+    const { turnos, historia: nueva } = avanzarTema(leerJSON(rutaSesion(sesion), null)?.turnos, terminos(prompt.slice(0, 2000)));
     for (const id of todos) vistas.add(id);
-    guardarSugeridas(sesion, vistas, nueva, ids);
+    guardarSugeridas(sesion, vistas, nueva, ids, turnos);
   }
   return [texto, susurro].filter(Boolean).join('\n');
 }

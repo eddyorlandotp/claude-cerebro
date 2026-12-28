@@ -1,7 +1,7 @@
 {
   "name": "cerebro-negocio",
   "description": "Contenido para redes, clipping y video con ffmpeg, copy en español MX, propuestas freelance y validación de ideas.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "eddyorlandotp"
   },
