@@ -1,0 +1,15 @@
+{
+  "name": "cerebro-video",
+  "description": "Videos narrados y animados que no parezcan diapositivas: historia que atrape, guion y storyboard, movimiento natural y dirección de estilo. No depende de un programa de edición.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "video",
+    "storytelling",
+    "motion"
+  ]
+}

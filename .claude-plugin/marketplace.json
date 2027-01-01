@@ -33,12 +33,17 @@
     {
       "name": "cerebro-roblox",
       "source": "./plugins/cerebro-roblox",
-      "description": "Juegos de Roblox con calidad: terror narrativo, luz, sonido, escenas, animación, monstruos, cámara, mapas, celular, lobby y salas, pruebas con varios jugadores, Studio MCP, errores y publicación."
+      "description": "Juegos de Roblox con calidad: terror narrativo, luz, sonido, escenas, animación, efectos y golpes, combate, rondas, monstruos, cámara, mapas, celular, lobby y salas, pruebas con varios jugadores, Studio MCP, errores y publicación."
     },
     {
       "name": "cerebro-blender-realista",
       "source": "./plugins/cerebro-blender-realista",
       "description": "Personajes, criaturas y objetos realistas en Blender listos para el juego: esculpir, retopología, hornear, materiales, esqueleto, animación, caras, ropa, aligerar, exportar y revisar. Con scripts."
+    },
+    {
+      "name": "cerebro-video",
+      "source": "./plugins/cerebro-video",
+      "description": "Videos narrados y animados que no parezcan diapositivas: historia que atrape, guion y storyboard, movimiento natural y dirección de estilo. No depende de un programa de edición."
     },
     {
       "name": "cerebro-linux",

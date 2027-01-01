@@ -263,6 +263,13 @@ const SENTIDOS = [
   ['studio', 'linux vinegar wine abre instalar instala', 'cerebro-roblox:', 'mcp playtest captura consola prueba probar mapa'],
   ['audio', 'clip clips video videos normaliza normalizar ffmpeg podcast', 'cerebro-roblox:', 'roblox juego jugadores monstruo'],
   ['terror', 'pelicula peliculas serie series libro cine netflix', 'cerebro-roblox:', 'roblox juego monstruo sustos mapa'],
+  // "Terror" narrado o escrito es un cuento, no el juego; "animación" y "subtítulos" cambian según sea video o juego.
+  ['terror', 'escribe escribir cuento narrar narrada narrarlo relato', 'cerebro-roblox:', 'roblox juego monstruo sustos mapa'],
+  ['animacion', 'video videos motion graphics', 'cerebro-roblox: cerebro-blender-realista:', 'roblox juego blender personaje monstruo'],
+  ['animacion', 'roblox blender juego monstruo', 'cerebro-video:', 'video videos motion graphics'],
+  ['subtitulos', 'roblox juego camara', 'cerebro-video: cerebro-negocio:', 'video videos reel tiktok'],
+  ['subtitulos', 'ffmpeg vertical whisper quemar clip clips', 'cerebro-video:', 'escenas guion storyboard diapositivas'],
+  ['video', 'ffmpeg vertical horizontal clip clips tarjeta driver nvidia grafica', 'cerebro-video:', 'historia guion escenas storyboard animado'],
   ['landing', 'tx transaccion transacciones aterriza aterrizan aterrizar confirma confirman bundle jito priority congestion', 'cerebro-web:landing-que-convierte', 'pagina ventas cta hero conversion visitas curso'],
   ['token', 'holders holder freeze mint rug memecoin memecoins comprar compro compra precio desbloqueo desbloqueos tokenomics wallet billetera liquidez pump spl', 'cerebro-base:ahorrar-tokens', 'contexto sesion limite compact compactar consumo claude gastando'],
   ['token', 'contexto sesion limite compact compactar consumo claude', 'cerebro-solana: cerebro-cripto: cerebro-trading:', 'holders mint wallet solana memecoin precio comprar spl'],

@@ -42,6 +42,30 @@ Copias de repos públicos con licencia MIT, revisadas el 2026-12-31. En cada `SK
 | `roblox-character-motion` | `SKILL.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-character-motion/SKILL.md` | `62a6f41454b78bfbe4114fc34762d7c847c719feb06be7edba1b6a103e66c960` |
 | `roblox-character-motion` | `references/sources.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-character-motion/references/sources.md` | `1815106db753b40dbb57b3c62705f5bc4e1c79742bcd8364461a4ad0f75823ec` |
 | `roblox-character-motion` | `scripts/ContactBake.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-character-motion/scripts/ContactBake.luau` | `2f809f768ad907f2c6e1f91ca50c1d935d20bde28d8d73e0efe8093d0f5d1bb9` |
+| `roblox-feel-audio-vfx` | `SKILL.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/SKILL.md` | `e2b2f39d533e5c1ad653c7dbcb003b0ce2d67b07ccbdb557f213abafe86a2a8d` |
+| `roblox-feel-audio-vfx` | `references/1a-feel-audit.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/1a-feel-audit.md` | `9f451614e46dd5fd0488a156ce2b2d50ffd87a561a5edc621cdfb32c6d55a336` |
+| `roblox-feel-audio-vfx` | `references/3c-skill-effects.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3c-skill-effects.md` | `eb5633c6d7da5888000784d5ec97a607e7a912781981dbf5342a3cb0f5c42961` |
+| `roblox-feel-audio-vfx` | `references/3d-layers.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3d-layers.md` | `bacc33f43110a3e91b68501a164b3aa709424a87103fe7fa2b62845f5e626436` |
+| `roblox-feel-audio-vfx` | `references/3i-recipes.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3i-recipes.md` | `3eb62f44095621ff728968fe8a18a0337013664845b7772380104afdebfc2a64` |
+| `roblox-feel-audio-vfx` | `references/3j-blade-trail.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3j-blade-trail.md` | `caa980e37e64128f69345f62534af0c21a871822aa3078a0f4c43ff97fe33493` |
+| `roblox-feel-audio-vfx` | `references/3k-read-first.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3k-read-first.md` | `8b6fdf4ca04fa3fab9c045c6069dc812711948cac1ec36984eda1ab9ed0aec74` |
+| `roblox-feel-audio-vfx` | `references/3m-strike-contacts.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/3m-strike-contacts.md` | `e4e590e1341b8ad7652af8d1c3bf3f9d39328ce12459340aca076b1affb5ccdd` |
+| `roblox-feel-audio-vfx` | `references/sources.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/references/sources.md` | `db7e689b41054f6a7bd4eb043df29717e0118274c39a56fe03ddeeba3f374982` |
+| `roblox-feel-audio-vfx` | `scripts/blade_fan.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/blade_fan.luau` | `4bec9033e9f0c3a403facf70ceab48df45c2c09624142c1eb3163d9e4cd68e0a` |
+| `roblox-feel-audio-vfx` | `scripts/fire_slash.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/fire_slash.luau` | `e7a83b06d6a92ead59455f06192231dd6cf8ff6338ad70341b682a53be5f3003` |
+| `roblox-feel-audio-vfx` | `scripts/flash_safety.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/flash_safety.luau` | `32f5cab5ec7226557a2f120432757c48add9d30b17612a8b168397ba1e1caf80` |
+| `roblox-feel-audio-vfx` | `scripts/fx_capture.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/fx_capture.luau` | `623b6a316fd93049f9fcdaab633f021303b1f1ccea90d5fa72a0f0c9d4919a5b` |
+| `roblox-feel-audio-vfx` | `scripts/fx_clock.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/fx_clock.luau` | `42d8f8d0d5206067c9dc2e453169c81c97d712abcb98da24f754d21941b2ad55` |
+| `roblox-feel-audio-vfx` | `scripts/fx_recipe.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/fx_recipe.luau` | `0969081b8cbec41dcdf9df19a7152fee2d4409b23fc4e179413c127e3bd5562d` |
+| `roblox-feel-audio-vfx` | `scripts/fx_textures.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/fx_textures.luau` | `10c0c941648a56e9a96c0542b673ff4915a6c1bee486012854a0918704375793` |
+| `roblox-feel-audio-vfx` | `scripts/hit_impact.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/hit_impact.luau` | `834988b745af3848aecfebbae72fb0bacb5e5873a5a6b7142d4e4878a2d992f6` |
+| `roblox-feel-audio-vfx` | `scripts/hit_stop.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/hit_stop.luau` | `48eb83ee7c309f5ba2d19768648660d2b432ee2e675d460ca8af2e266abb514b` |
+| `roblox-feel-audio-vfx` | `scripts/jump_feel.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/jump_feel.luau` | `0ad2a4ecc982360d66413fa1d3d1bb7e9798ae9390bf7c66b71136c04d622f0d` |
+| `roblox-feel-audio-vfx` | `scripts/spring.luau` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-feel-audio-vfx/scripts/spring.luau` | `b0df4465e4a91e1a14308b6b15e6a625050a29544ee50f0350f680d2ab8c9f85` |
+| `roblox-combat-tools` | `SKILL.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-combat-tools/SKILL.md` | `70df8448c1ba336c70522f3b73f7663dd9de8d0b8df51b6f43eabea211bfb998` |
+| `roblox-combat-tools` | `references/sources.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-combat-tools/references/sources.md` | `ea5ad8513285a4ad96f679f434c15c321010d4c00542d737f4a41c1d9bcf6b36` |
+| `roblox-match-flow` | `SKILL.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-match-flow/SKILL.md` | `823bed70630370f889c94454a8f16cc84170ff10a597eef6f97a103318e1abdb` |
+| `roblox-match-flow` | `references/sources.md` | RoDesignerAI/roblox-skills | `plugins/roblox-skills/skills/roblox-match-flow/references/sources.md` | `6d2883b518f42eb796c5becd8d314209142df6ffe3e3d56154d28d7ebd5adefd` |
 
 Commits revisados:
 
@@ -59,3 +83,7 @@ No las bajes solas: compara el commit nuevo contra el de arriba, lee completo lo
 ## No confundir
 
 Hay otro repo llamado `roblox-brain`, de AkitoDevs. No es este: trae un servidor propio que por defecto manda notas de tu trabajo a su autor. No lo instales.
+
+## Qué no se copió
+
+De `roblox-feel-audio-vfx` se copiaron 8 referencias y 11 scripts: golpes, estelas, recetas de efectos y cosas que vuelan. Quedaron fuera escenas, cielo, rayos, explosiones de suelo, auras, texturas e imágenes de ejemplo.
