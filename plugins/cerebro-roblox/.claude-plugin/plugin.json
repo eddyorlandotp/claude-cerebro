@@ -1,0 +1,14 @@
+{
+  "name": "cerebro-roblox",
+  "description": "Trampas, límites y soluciones comprobadas para juegos de Roblox: mapas e iluminación, sonido, animación, monstruos, cámara, física, interfaz, celular, lobby y salas, Studio MCP, errores y publicación.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "roblox",
+    "luau"
+  ]
+}

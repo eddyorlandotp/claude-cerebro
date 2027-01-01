@@ -256,7 +256,7 @@ const ALIAS = {
 // Si el mensaje (o la conversación) trae una pista del otro sentido y ninguna del propio, la palabra no cuenta
 // para esas skills: "márcalo en rojo… amarillo" no es la herramienta Rojo; "las tx no aterrizan (landing)" no es una landing.
 const SENTIDOS = [
-  ['rojo', 'color colores amarillo verde azul gris pinta pintar pinte marca marcar semaforo fondo boton alerta', 'cerebro-juegos:roblox-en-linux-con-rojo', 'roblox studio luau rokit wally sincronizar'],
+  ['rojo', 'color colores amarillo verde azul gris pinta pintar pinte marca marcar semaforo fondo boton alerta', 'cerebro-juegos:roblox-en-linux-con-rojo cerebro-roblox:', 'roblox studio luau rokit wally sincronizar'],
   ['landing', 'tx transaccion transacciones aterriza aterrizan aterrizar confirma confirman bundle jito priority congestion', 'cerebro-web:landing-que-convierte', 'pagina ventas cta hero conversion visitas curso'],
   ['token', 'holders holder freeze mint rug memecoin memecoins comprar compro compra precio desbloqueo desbloqueos tokenomics wallet billetera liquidez pump spl', 'cerebro-base:ahorrar-tokens', 'contexto sesion limite compact compactar consumo claude gastando'],
   ['token', 'contexto sesion limite compact compactar consumo claude', 'cerebro-solana: cerebro-cripto: cerebro-trading:', 'holders mint wallet solana memecoin precio comprar spl'],

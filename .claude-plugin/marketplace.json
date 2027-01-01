@@ -31,6 +31,11 @@
       "description": "Roblox en Linux con Rojo, arquitectura Luau, anti-exploit, datos y monetización, diseño de juegos, Godot y Steam."
     },
     {
+      "name": "cerebro-roblox",
+      "source": "./plugins/cerebro-roblox",
+      "description": "Trampas, límites y soluciones comprobadas para juegos de Roblox: mapas e iluminación, sonido, animación, monstruos, cámara, física, interfaz, celular, lobby y salas, Studio MCP, errores y publicación."
+    },
+    {
       "name": "cerebro-linux",
       "source": "./plugins/cerebro-linux",
       "description": "CachyOS/Hyprland/fish, servicios 24/7, home lab y red, servidor de Minecraft Bedrock y respaldos."

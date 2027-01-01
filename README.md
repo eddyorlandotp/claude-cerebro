@@ -21,7 +21,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 
 ## Qué trae
 
-### Plugins propios (marketplace `cerebro`): 18 plugins, 121 skills + Telaraña
+### Plugins propios (marketplace `cerebro`): 19 plugins, 140 skills + Telaraña
 
 | Plugin | Para qué |
 |---|---|
@@ -35,6 +35,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 | `cerebro-ia` | Apps con LLMs, chatbots de WhatsApp/Telegram, RAG, n8n, MCP propios, prompts, modelos locales y ML de series de tiempo. |
 | `cerebro-apps` | Apps móviles con Expo, PWA, publicar en tiendas, extensiones de Chrome, Tauri y bots de Discord. |
 | `cerebro-juegos` | Roblox en Linux con Rojo, arquitectura Luau, anti-exploit, datos y monetización, diseño de juegos, Godot y Steam. |
+| `cerebro-roblox` | 13 skills de terceros (MIT, en inglés) con trampas y límites medidos de Roblox: mapas e iluminación, audio, animación y efectos, monstruos, cámara, física, interfaz, controles, rendimiento en celular, lobby y salas, Studio MCP, errores y publicación. Commit exacto y licencias en su `ORIGEN.md`. |
 | `cerebro-diseno` | Blender low-poly para Roblox, UI/UX, branding y logos, miniaturas e imágenes por terminal. |
 | `cerebro-linux` | CachyOS + Hyprland + fish, servicios 24/7, home lab y red, Minecraft Bedrock y respaldos. |
 | `cerebro-casa` | Home Assistant, ESPHome, servidor multimedia y Wi-Fi doméstico. |
