@@ -78,7 +78,7 @@ Commits revisados:
 
 No las bajes solas: compara el commit nuevo contra el de arriba, lee completo lo que cambió (buscando instrucciones escondidas, descargas, lectura de credenciales o llamadas de red), copia el texto, actualiza el commit y el SHA-256 de esta tabla y sube la versión en `plugin.json`.
 
-`terror-narrativo-roblox` y `pruebas-multijugador-roblox` son propias de este repo: no tienen original. Sus fuentes están al final de cada una.
+`terror-narrativo-roblox`, `pruebas-multijugador-roblox` y `revisar-codigo-luau` son propias de este repo: no tienen original. Sus fuentes están al final de cada una.
 
 ## No confundir
 
