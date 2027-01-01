@@ -51,7 +51,9 @@ claude plugin marketplace add eddyorlandotp/claude-cerebro
 
 Instala cada uno con `claude plugin install <nombre>@cerebro`:
 
-cerebro-guardia, cerebro-panel, cerebro-base, cerebro-solana, cerebro-cripto, cerebro-web, cerebro-codigo, cerebro-ia, cerebro-apps, cerebro-juegos, cerebro-diseno, cerebro-linux, cerebro-casa, cerebro-negocio, cerebro-vida
+cerebro-guardia, cerebro-panel, cerebro-base, cerebro-solana, cerebro-cripto, cerebro-web, cerebro-codigo, cerebro-ia, cerebro-apps, cerebro-juegos, cerebro-roblox, cerebro-blender-realista, cerebro-video, cerebro-diseno, cerebro-linux, cerebro-casa, cerebro-negocio, cerebro-vida
+
+Si solo vas a agregar Roblox, Blender y video a una PC con Windows que ya tiene el cerebro, usa `docs/INSTALAR-JUEGOS-Y-VIDEO.md`.
 
 ## Paso 2: oficiales de Anthropic (marketplace `claude-plugins-official`)
 

@@ -1,0 +1,15 @@
+{
+  "name": "cerebro-blender-realista",
+  "description": "Personajes, criaturas y objetos realistas en Blender listos para el juego: esculpir, retopología, hornear, materiales, esqueleto, animación, caras, ropa, aligerar, exportar y revisar. Con scripts.",
+  "version": "0.1.0",
+  "author": {
+    "name": "eddyorlandotp"
+  },
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "blender",
+    "3d",
+    "roblox"
+  ]
+}

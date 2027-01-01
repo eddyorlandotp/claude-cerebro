@@ -256,7 +256,20 @@ const ALIAS = {
 // Si el mensaje (o la conversación) trae una pista del otro sentido y ninguna del propio, la palabra no cuenta
 // para esas skills: "márcalo en rojo… amarillo" no es la herramienta Rojo; "las tx no aterrizan (landing)" no es una landing.
 const SENTIDOS = [
-  ['rojo', 'color colores amarillo verde azul gris pinta pintar pinte marca marcar semaforo fondo boton alerta', 'cerebro-juegos:roblox-en-linux-con-rojo', 'roblox studio luau rokit wally sincronizar'],
+  ['rojo', 'color colores amarillo verde azul gris pinta pintar pinte marca marcar semaforo fondo boton alerta', 'cerebro-juegos:roblox-en-linux-con-rojo cerebro-roblox:', 'roblox studio luau rokit wally sincronizar'],
+  // "Roblox" solo no pide la skill de trabajar en Linux con Rojo: si habla del juego (mapa, cámara, jugadores), gana la de ese tema.
+  ['roblox', 'mapa camara jugador jugadores monstruo celular celulares tactil tactiles mando lag actualizacion publicar iluminacion animacion voces sala lobby retencion', 'cerebro-juegos:roblox-en-linux-con-rojo', 'linux rojo vinegar sincronizar git rokit wally selene stylua instalar'],
+  ['uv', 'blender malla textura texturas retopologia escultura unwrap costuras', 'cerebro-codigo:python-moderno-uv', 'python pip venv pyproject paquete'],
+  ['studio', 'linux vinegar wine abre instalar instala', 'cerebro-roblox:', 'mcp playtest captura consola prueba probar mapa'],
+  ['audio', 'clip clips video videos normaliza normalizar ffmpeg podcast', 'cerebro-roblox:', 'roblox juego jugadores monstruo'],
+  ['terror', 'pelicula peliculas serie series libro cine netflix', 'cerebro-roblox:', 'roblox juego monstruo sustos mapa'],
+  // "Terror" narrado o escrito es un cuento, no el juego; "animación" y "subtítulos" cambian según sea video o juego.
+  ['terror', 'escribe escribir cuento narrar narrada narrarlo relato', 'cerebro-roblox:', 'roblox juego monstruo sustos mapa'],
+  ['animacion', 'video videos motion graphics', 'cerebro-roblox: cerebro-blender-realista:', 'roblox juego blender personaje monstruo'],
+  ['animacion', 'roblox blender juego monstruo', 'cerebro-video:', 'video videos motion graphics'],
+  ['subtitulos', 'roblox juego camara', 'cerebro-video: cerebro-negocio:', 'video videos reel tiktok'],
+  ['subtitulos', 'ffmpeg vertical whisper quemar clip clips', 'cerebro-video:', 'escenas guion storyboard diapositivas'],
+  ['video', 'ffmpeg vertical horizontal clip clips tarjeta driver nvidia grafica', 'cerebro-video:', 'historia guion escenas storyboard animado'],
   ['landing', 'tx transaccion transacciones aterriza aterrizan aterrizar confirma confirman bundle jito priority congestion', 'cerebro-web:landing-que-convierte', 'pagina ventas cta hero conversion visitas curso'],
   ['token', 'holders holder freeze mint rug memecoin memecoins comprar compro compra precio desbloqueo desbloqueos tokenomics wallet billetera liquidez pump spl', 'cerebro-base:ahorrar-tokens', 'contexto sesion limite compact compactar consumo claude gastando'],
   ['token', 'contexto sesion limite compact compactar consumo claude', 'cerebro-solana: cerebro-cripto: cerebro-trading:', 'holders mint wallet solana memecoin precio comprar spl'],
@@ -264,7 +277,7 @@ const SENTIDOS = [
   ['red', 'sociales publicar publico post posts seguidores tiktok instagram facebook reels contenido', 'cerebro-casa:wifi-y-red-domestica cerebro-linux:homelab-y-red cerebro-base:red-de-seguridad-git', 'wifi router internet modem lan cable'],
   ['red', 'wifi router internet modem casa conexion desconecta focos ip lan', 'cerebro-negocio:contenido-para-redes cerebro-base:red-de-seguridad-git', 'publicar post tiktok reels seguidores sociales'],
   ['flujo', 'billetera wallet wallets onchain cartera token tokens dinero', 'cerebro-empresa:finanzas-del-negocio', 'efectivo negocio semanas'],
-  ['pantalla', 'segunda segundo negra negro monitor monitores hdmi driver nvidia hyprland', 'cerebro-diseno:ui-ux-basico', 'usabilidad dashboard botones diseno ux'],
+  ['pantalla', 'segunda segundo negra negro monitor monitores hdmi driver nvidia hyprland', 'cerebro-diseno:ui-ux-basico cerebro-roblox:roblox-ui', 'usabilidad dashboard botones diseno ux'],
   ['operacion', 'stop short long apalancamiento trade trades entrada take profit bitcoin btc velas futuros trading', 'cerebro-empresa:operaciones-y-procesos', 'proceso procesos sop almacen equipo checklist'],
   ['modelo', '3d blender malla mesh low poly textura fbx cofre espada', 'cerebro-ia:', 'entrenar llm ollama'],
   ['modelo', 'entrenar entrenamiento senales features sobreajusta walk forward dataset', 'cerebro-diseno:blender-low-poly-roblox cerebro-ia:modelos-locales', 'blender ollama vram gguf'],
