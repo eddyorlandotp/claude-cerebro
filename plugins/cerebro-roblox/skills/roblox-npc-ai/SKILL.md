@@ -1,6 +1,6 @@
 ---
 name: roblox-npc-ai
-description: "Monstruos, enemigos y NPC de Roblox: perseguir y patrullar sin atorarse en puertas ni atravesar paredes, aparecer encima del jugador, muchos NPC a la vez. Pathfinding, enemy AI."
+description: "Monstruos, enemigos y NPC de Roblox: perseguir y patrullar sin atorarse en puertas ni cruzar muros, aparecer encima del jugador, muchos NPC a la vez. Pathfinding, enemy AI."
 disable-model-invocation: true
 arana: suspendida
 license: MIT

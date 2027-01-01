@@ -1,7 +1,7 @@
 {
   "name": "cerebro-roblox",
-  "description": "Trampas, límites y soluciones comprobadas para juegos de Roblox: mapas e iluminación, sonido, animación, monstruos, cámara, física, interfaz, celular, lobby y salas, Studio MCP, errores y publicación.",
-  "version": "0.1.0",
+  "description": "Juegos de Roblox con calidad: terror narrativo, luz, sonido, escenas, animación, monstruos, cámara, mapas, celular, lobby y salas, pruebas con varios jugadores, Studio MCP, errores y publicación.",
+  "version": "0.2.0",
   "author": {
     "name": "eddyorlandotp"
   },
@@ -9,6 +9,7 @@
   "keywords": [
     "skills",
     "roblox",
-    "luau"
+    "luau",
+    "terror"
   ]
 }

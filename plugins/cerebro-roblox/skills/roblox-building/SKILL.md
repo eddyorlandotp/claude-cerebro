@@ -1,6 +1,6 @@
 ---
 name: roblox-building
-description: "Mapas e iluminación de Roblox: muebles que chocan, flotan o dejan huecos, jugadores atorados en el mapa, escena plana, muy iluminada u oscura, atmósfera, niebla y sombras. Lighting, map."
+description: "Mapas e iluminación de Roblox: muebles que chocan, flotan o dejan huecos, personaje atorado en el mapa, vista plana, muy iluminada u oscura, atmósfera, niebla y sombras. Lighting, map."
 disable-model-invocation: true
 arana: suspendida
 license: MIT

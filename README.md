@@ -21,7 +21,7 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 
 ## Qué trae
 
-### Plugins propios (marketplace `cerebro`): 19 plugins, 140 skills + Telaraña
+### Plugins propios (marketplace `cerebro`): 20 plugins, 157 skills + Telaraña
 
 | Plugin | Para qué |
 |---|---|
@@ -35,7 +35,8 @@ Claude te pregunta qué perfil quieres (completo, completo + ECC o solo cerebro)
 | `cerebro-ia` | Apps con LLMs, chatbots de WhatsApp/Telegram, RAG, n8n, MCP propios, prompts, modelos locales y ML de series de tiempo. |
 | `cerebro-apps` | Apps móviles con Expo, PWA, publicar en tiendas, extensiones de Chrome, Tauri y bots de Discord. |
 | `cerebro-juegos` | Roblox en Linux con Rojo, arquitectura Luau, anti-exploit, datos y monetización, diseño de juegos, Godot y Steam. |
-| `cerebro-roblox` | 13 skills de terceros (MIT, en inglés) con trampas y límites medidos de Roblox: mapas e iluminación, audio, animación y efectos, monstruos, cámara, física, interfaz, controles, rendimiento en celular, lobby y salas, Studio MCP, errores y publicación. Commit exacto y licencias en su `ORIGEN.md`. |
+| `cerebro-roblox` | 18 skills: 2 propias en español (terror narrativo, pruebas con varios jugadores) y 16 de terceros (MIT, en inglés): luz, sonido, escenas, movimiento, animación y efectos, monstruos, cámara, física, mapas, interfaz, controles, celular, lobby y salas, Studio MCP, errores y publicación. Commit exacto y licencias en su `ORIGEN.md`. |
+| `cerebro-blender-realista` | 12 skills de terceros (MIT, en inglés, con scripts) para personajes y criaturas realistas en Blender 5.2 o 5.3: esculpir, retopología, hornear, materiales, esqueleto, animación, caras, ropa, aligerar, exportar y revisar. |
 | `cerebro-diseno` | Blender low-poly para Roblox, UI/UX, branding y logos, miniaturas e imágenes por terminal. |
 | `cerebro-linux` | CachyOS + Hyprland + fish, servicios 24/7, home lab y red, Minecraft Bedrock y respaldos. |
 | `cerebro-casa` | Home Assistant, ESPHome, servidor multimedia y Wi-Fi doméstico. |
